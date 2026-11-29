@@ -5,17 +5,12 @@ import { defineConfig } from 'vite'
 
 const src = path.resolve(import.meta.dirname, './src')
 
-export default defineConfig(({ mode }) => {
-  const sampleData = ['development', 'sample', 'mock'].includes(mode)
+// The app always talks to the real API (and database): in development through the proxy below
+export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
-    define: { __SAMPLE_DATA__: JSON.stringify(sampleData) },
     resolve: {
-      alias: [
-        // npm run dev / build:sample: the same api functions, answered from sample data in the browser
-        ...(sampleData ? [{ find: /^@\/lib\/api$/, replacement: path.join(src, 'sample-data/api.ts') }] : []),
-        { find: '@', replacement: src },
-      ],
+      alias: [{ find: '@', replacement: src }],
       dedupe: ['react', 'react-dom'],
     },
     server: {

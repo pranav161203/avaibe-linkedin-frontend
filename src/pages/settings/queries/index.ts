@@ -1,26 +1,24 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   createAccount,
-  createCompany,
-  getCompanies,
-  inviteTeamMember,
-  renewInvitation,
-  revokeInvitation,
-  updateCompany,
   getAccounts,
   getClaudeStatus,
+  getMyCompany,
   getSettings,
   getTeam,
+  inviteTeamMember,
   removeTeamMember,
+  renewInvitation,
   resetSettings,
+  revokeInvitation,
   saveSettings,
   setDefaultAccount,
-  updateTeamMember,
+  transferOwnership,
+  updateMyCompany,
   type AppSettings,
   type SettingsSection,
 } from '@/lib/api'
 import { queryClient } from '@/providers'
-import { useSettingsCompany } from '@/pages/settings/context'
 
 export const useGetAccounts = (enabled = true) => {
   return useQuery({
@@ -37,13 +35,11 @@ export const useCreateAccount = () => {
   })
 }
 
-/** companyId: defaults to the company chosen on the Settings page (owners) or your own */
-export const useGetSettings = (companyId?: number) => {
-  const chosen = useSettingsCompany()
-  const id = companyId ?? chosen
+/** Settings always belong to your own company */
+export const useGetSettings = () => {
   return useQuery({
-    queryKey: ['settings', id ?? 'mine'],
-    queryFn: () => getSettings(id),
+    queryKey: ['settings', 'mine'],
+    queryFn: getSettings,
   })
 }
 
@@ -61,10 +57,9 @@ type SaveSettingsArgs =
   | { section: SettingsSection; reset: true }
 
 export const useSaveSettings = () => {
-  const companyId = useSettingsCompany()
   return useMutation({
     mutationFn: (args: SaveSettingsArgs) =>
-      'reset' in args ? resetSettings({ section: args.section, companyId }) : saveSettings({ ...(args as { section: SettingsSection; body: never }), companyId }),
+      'reset' in args ? resetSettings({ section: args.section }) : saveSettings(args as { section: SettingsSection; body: never }),
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }
@@ -72,67 +67,33 @@ export const useSaveSettings = () => {
 const invalidateTeam = () => {
   queryClient.invalidateQueries({ queryKey: ['team'] })
   queryClient.invalidateQueries({ queryKey: ['auth', 'me'] })
+  queryClient.invalidateQueries({ queryKey: ['company'] })
 }
 
-const invalidateCompanies = () => {
-  invalidateTeam()
-  queryClient.invalidateQueries({ queryKey: ['companies'] })
-}
-
-/** companyId: a super admin looking at one company's team; undefined = your own */
-export const useGetTeam = (companyId?: number | null) => {
+export const useGetTeam = () => {
   return useQuery({
-    queryKey: ['team', companyId ?? 'mine'],
-    queryFn: () => getTeam(companyId),
+    queryKey: ['team'],
+    queryFn: getTeam,
   })
 }
 
 export const useInviteTeamMember = () => {
   return useMutation({
     mutationFn: inviteTeamMember,
-    onSuccess: invalidateCompanies,
+    onSuccess: invalidateTeam,
   })
 }
 
 export const useRevokeInvitation = () => {
   return useMutation({
     mutationFn: revokeInvitation,
-    onSuccess: invalidateCompanies,
+    onSuccess: invalidateTeam,
   })
 }
 
 export const useRenewInvitation = () => {
   return useMutation({
     mutationFn: renewInvitation,
-    onSuccess: invalidateTeam,
-  })
-}
-
-export const useGetCompanies = (enabled = true) => {
-  return useQuery({
-    queryKey: ['companies'],
-    queryFn: getCompanies,
-    enabled,
-  })
-}
-
-export const useCreateCompany = () => {
-  return useMutation({
-    mutationFn: createCompany,
-    onSuccess: invalidateCompanies,
-  })
-}
-
-export const useUpdateCompany = () => {
-  return useMutation({
-    mutationFn: updateCompany,
-    onSuccess: invalidateCompanies,
-  })
-}
-
-export const useUpdateTeamMember = () => {
-  return useMutation({
-    mutationFn: updateTeamMember,
     onSuccess: invalidateTeam,
   })
 }
@@ -144,9 +105,31 @@ export const useRemoveTeamMember = () => {
   })
 }
 
+/** Hand the owner (super admin) role to an admin. Afterwards you are an admin, so everything is reloaded. */
+export const useTransferOwnership = () => {
+  return useMutation({
+    mutationFn: transferOwnership,
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
 export const useSetDefaultAccount = () => {
   return useMutation({
     mutationFn: setDefaultAccount,
+    onSuccess: invalidateTeam,
+  })
+}
+
+export const useGetMyCompany = () => {
+  return useQuery({
+    queryKey: ['company'],
+    queryFn: getMyCompany,
+  })
+}
+
+export const useUpdateMyCompany = () => {
+  return useMutation({
+    mutationFn: updateMyCompany,
     onSuccess: invalidateTeam,
   })
 }

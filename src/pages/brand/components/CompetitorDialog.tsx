@@ -3,6 +3,8 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { DatePicker } from '@/components/date-picker'
+import { todayUae } from '@/components/period'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { SimpleSelect } from '@/components/common'
@@ -82,7 +84,7 @@ export function CompetitorDialog({
               </div>
               <div>
                 <Label className="mb-1.5 block text-xs">Checked on</Label>
-                <Input type="date" value={c.checked_on ?? ''} onChange={text('checked_on')} />
+                <DatePicker value={c.checked_on ?? ''} max={todayUae()} clearable onChange={(v) => text('checked_on')({ target: { value: v } })} />
               </div>
               <div className="sm:col-span-3">
                 <Label className="mb-1.5 block text-xs">Main topics</Label>

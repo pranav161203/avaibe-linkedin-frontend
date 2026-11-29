@@ -11,6 +11,7 @@ import {
   Kanban,
   LayoutDashboard,
   Lightbulb,
+  Plus,
   Send,
   Settings,
   Swords,
@@ -38,6 +39,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useAccount } from '@/context/account'
@@ -45,6 +47,8 @@ import { useSuggestionItems } from '@/hooks/suggestion-items'
 import { needsAction } from '@/lib/publishing'
 import { cn } from '@/lib/utils'
 import { HelpDialog } from '@/components/layout/HelpDialog'
+import { AddCompanyDialog } from '@/components/company/AddCompanyDialog'
+import { AddPageDialog } from '@/components/company/AddPageDialog'
 import { useGetPlannedPosts } from '@/pages/publishing/queries'
 
 const COPY_LABEL = import.meta.env.VITE_COPY_LABEL as string | undefined
@@ -52,22 +56,22 @@ const COPY_LABEL = import.meta.env.VITE_COPY_LABEL as string | undefined
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; role: Role }
 
 const OVERVIEW: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, role: 'viewer' },
-  { to: '/calendar', label: 'Calendar', icon: CalendarDays, role: 'viewer' },
-  { to: '/data', label: 'Data', icon: Database, role: 'viewer' },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, role: 'admin' },
+  { to: '/calendar', label: 'Calendar', icon: CalendarDays, role: 'admin' },
+  { to: '/data', label: 'Data', icon: Database, role: 'admin' },
 ]
 const CONTENT: NavItem[] = [
-  { to: '/suggestions', label: 'Suggestions', icon: Lightbulb, role: 'viewer' },
-  { to: '/publishing', label: 'Publishing', icon: Send, role: 'viewer' },
+  { to: '/suggestions', label: 'Suggestions', icon: Lightbulb, role: 'admin' },
+  { to: '/publishing', label: 'Publishing', icon: Send, role: 'admin' },
 ]
 const BRAND: NavItem[] = [
-  { to: '/brand/knowledge', label: 'Knowledge base', icon: BookOpen, role: 'viewer' },
-  { to: '/brand/competitors', label: 'Competitors', icon: Swords, role: 'viewer' },
+  { to: '/brand/knowledge', label: 'Knowledge base', icon: BookOpen, role: 'admin' },
+  { to: '/brand/competitors', label: 'Competitors', icon: Swords, role: 'admin' },
 ]
 const LEADS: NavItem[] = [
-  { to: '/leads/log', label: 'Leads log', icon: Inbox, role: 'viewer' },
-  { to: '/leads/pipeline', label: 'Pipeline', icon: Kanban, role: 'viewer' },
-  { to: '/leads/results', label: 'Results', icon: TrendingUp, role: 'viewer' },
+  { to: '/leads/log', label: 'Leads log', icon: Inbox, role: 'admin' },
+  { to: '/leads/pipeline', label: 'Pipeline', icon: Kanban, role: 'admin' },
+  { to: '/leads/results', label: 'Results', icon: TrendingUp, role: 'admin' },
 ]
 
 function useFoldingSection(prefix: string) {
@@ -178,26 +182,6 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter>
-        {__SAMPLE_DATA__ && (
-          // Small, but always there: the hosted demo's numbers are made up, never AVAIBE's real results
-          <div
-            className="px-2 text-[11px] text-muted-foreground group-data-[collapsible=icon]:hidden"
-            title="Figures are for demonstration only. Changes are stored in this browser."
-          >
-            Sample data ·{' '}
-            <button
-              type="button"
-              className="underline underline-offset-2 hover:text-foreground"
-              onClick={async () => {
-                const { resetSampleData } = await import('@/sample-data/api')
-                resetSampleData()
-                window.location.reload()
-              }}
-            >
-              reset
-            </button>
-          </div>
-        )}
         {COPY_LABEL && (
           <div
             className="px-2 text-[11px] text-muted-foreground group-data-[collapsible=icon]:hidden"
@@ -230,35 +214,55 @@ export function AppSidebar() {
 
 function WorkspaceSwitcher() {
   const { accounts, account, setAccountId } = useAccount()
-  const auth = useAuth()
+  const { hasCompany, isOwner, user } = useAuth()
+  const [adding, setAdding] = useState(false)
+  const [addingPage, setAddingPage] = useState(false)
 
+  if (!hasCompany) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton size="lg" tooltip="Add company" onClick={() => setAdding(true)}>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-dashed text-muted-foreground">
+              <Plus className="size-4" />
+            </span>
+            <span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
+              <span className="truncate text-sm font-semibold">Add company</span>
+              <span className="truncate text-xs text-muted-foreground">Set up your workspace</span>
+            </span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <AddCompanyDialog open={adding} onClose={() => setAdding(false)} />
+      </SidebarMenu>
+    )
+  }
+
+  const companyName = user?.company?.name ?? ''
   const face = (
     <>
       <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
-        {(account?.name ?? 'a').slice(0, 1).toUpperCase()}
+        {(account?.name ?? companyName ?? 'a').slice(0, 1).toUpperCase()}
       </span>
       <span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
-        <span className="truncate text-sm font-semibold">{account?.name ?? 'No account'}</span>
-        <span className="truncate text-xs text-muted-foreground">{account ? KIND_LABEL[account.kind] ?? account.kind : 'avaibe'}</span>
+        <span className="truncate text-sm font-semibold">{account?.name ?? companyName}</span>
+        <span className="truncate text-xs text-muted-foreground">{account ? KIND_LABEL[account.kind] ?? account.kind : 'No LinkedIn page yet'}</span>
       </span>
     </>
   )
 
-  if (!auth.canSwitch || accounts.length < 2) {
-    return <div className="flex items-center gap-2 p-1">{face}</div>
-  }
-
+  // Always a dropdown: the company's LinkedIn pages to switch between, and (for the owner) adding another
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" tooltip="Switch account" />}>
+          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" tooltip="LinkedIn pages" />}>
             {face}
             <ChevronsUpDown className="ml-auto size-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-64">
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Accounts</DropdownMenuLabel>
+              <DropdownMenuLabel>{companyName ? `${companyName} · LinkedIn pages` : 'LinkedIn pages'}</DropdownMenuLabel>
+              {accounts.length === 0 && <div className="px-2 py-1.5 text-xs text-muted-foreground">No pages yet</div>}
               {accounts.map((a) => (
                 <DropdownMenuItem key={a.id} onClick={() => setAccountId(a.id)}>
                   <span className="flex size-6 items-center justify-center rounded border text-xs font-medium">{a.name.slice(0, 1).toUpperCase()}</span>
@@ -273,8 +277,20 @@ function WorkspaceSwitcher() {
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
+            {isOwner && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setAddingPage(true)}>
+                  <span className="flex size-6 items-center justify-center rounded border border-dashed text-muted-foreground">
+                    <Plus className="size-3.5" />
+                  </span>
+                  Add LinkedIn page
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
+        <AddPageDialog open={addingPage} onClose={() => setAddingPage(false)} />
       </SidebarMenuItem>
     </SidebarMenu>
   )

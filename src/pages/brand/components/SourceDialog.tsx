@@ -19,7 +19,7 @@ export function SourceDialog({ id, startEditing, onClose }: { id: number; startE
   const tz = useTz()
   const { data: s, isLoading } = useGetKnowledgeSource(id)
   const update = useUpdateKnowledge()
-  const [editing, setEditing] = useState(startEditing && auth.can('editor'))
+  const [editing, setEditing] = useState(startEditing && auth.can('admin'))
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [accountIds, setAccountIds] = useState<number[]>([])
@@ -90,7 +90,7 @@ export function SourceDialog({ id, startEditing, onClose }: { id: number; startE
               <Button variant="ghost" onClick={onClose}>
                 Close
               </Button>
-              {auth.can('editor') && <Button onClick={() => setEditing(true)}>Edit</Button>}
+              {auth.can('admin') && <Button onClick={() => setEditing(true)}>Edit</Button>}
             </>
           )}
         </DialogFooter>

@@ -25,7 +25,7 @@ export function DayPanel({
   canPlan: boolean
   onClose: () => void
 }) {
-  const canEdit = useAuth().can('editor')
+  const canEdit = useAuth().can('admin')
   const items = data.items.filter((i) => covers(i, day))
   const posts = data.posts.filter((p) => p.date === day)
   const planned = data.planned.filter((p) => p.date === day)

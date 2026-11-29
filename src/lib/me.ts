@@ -57,14 +57,14 @@ export function useMe() {
     window.addEventListener('profile-changed', update)
     return () => window.removeEventListener('profile-changed', update)
   }, [])
-  const signedIn = !!auth.user && !auth.user.dev
-  const name = signedIn ? (auth.user!.name ?? auth.user!.email) : local.name || auth.demoEmail?.split('@')[0] || 'You'
+  const signedIn = !!auth.user
+  const name = signedIn ? (auth.user!.name ?? auth.user!.email) : local.name || 'You'
   return {
     name,
     initials: initials(name),
     photo: local.photo,
-    email: signedIn ? auth.user!.email : auth.demoEmail,
-    role: signedIn ? ROLE_LABELS[auth.user!.role] : null,
+    email: signedIn ? auth.user!.email : null,
+    role: signedIn && auth.user!.role ? ROLE_LABELS[auth.user!.role] : null,
     signedIn,
   }
 }

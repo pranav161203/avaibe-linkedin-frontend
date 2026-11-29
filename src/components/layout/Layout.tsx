@@ -1,5 +1,10 @@
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Building2, Plus } from 'lucide-react'
+import { AddCompanyDialog } from '@/components/company/AddCompanyDialog'
+import { AddPageDialog } from '@/components/company/AddPageDialog'
+import { PendingInvitations } from '@/components/company/PendingInvitations'
+import { Button } from '@/components/ui/button'
 import { PageLoading } from '@/components/layout/PageLoading'
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import { TopBar } from '@/components/layout/TopBar'
@@ -8,12 +13,58 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAccount } from '@/context/account'
 import { useAuth } from '@/context/auth'
 
-const DEMO = import.meta.env.VITE_DEMO_BANNER === '1'
+const SETUP_PATHS = ['/settings', '/profile', '/linkedin']
+
+function NoAccountsYet({ canAdd }: { canAdd: boolean }) {
+  const [adding, setAdding] = useState(false)
+  return (
+    <div className="mx-auto mt-16 max-w-md rounded-2xl border bg-card p-8 text-center">
+      <Building2 className="mx-auto size-6 text-muted-foreground" />
+      <h1 className="mt-4 text-xl font-semibold">Welcome to avaibe</h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {canAdd
+          ? 'Add your company’s LinkedIn page to start tracking posts, audience and results.'
+          : 'Your company owner has not added a LinkedIn page yet. Check back once it has been set up.'}
+      </p>
+      {canAdd && (
+        <>
+          <Button className="mt-6 h-10" onClick={() => setAdding(true)}>
+            <Plus /> Add a LinkedIn page
+          </Button>
+          <AddPageDialog open={adding} onClose={() => setAdding(false)} />
+        </>
+      )}
+    </div>
+  )
+}
+
+function NoCompanyYet() {
+  const [adding, setAdding] = useState(false)
+  return (
+    <div className="mx-auto mt-16 max-w-md rounded-2xl border bg-card p-8 text-center">
+      <Building2 className="mx-auto size-6 text-muted-foreground" />
+      <h1 className="mt-4 text-xl font-semibold">Add your company</h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Add your company to start tracking its LinkedIn pages, or join your team’s company if you have been invited.
+      </p>
+      <div className="mt-5 text-left">
+        <PendingInvitations />
+      </div>
+      <Button className="mt-5 h-10" onClick={() => setAdding(true)}>
+        <Plus /> Add company
+      </Button>
+      <AddCompanyDialog open={adding} onClose={() => setAdding(false)} />
+    </div>
+  )
+}
 
 export function Layout() {
   const auth = useAuth()
   const { pathname } = useLocation()
-  const { error } = useAccount()
+  const { error, accounts, isLoading: accountsLoading } = useAccount()
+  // A company that just signed up has no LinkedIn pages yet: everything except setting up shows a welcome instead
+  const noCompany = auth.signedIn && !auth.hasCompany && !pathname.startsWith('/profile')
+  const noAccounts = auth.signedIn && auth.hasCompany && !accountsLoading && !error && accounts.length === 0 && !SETUP_PATHS.some((p) => pathname.startsWith(p))
 
   if (auth.isLoading) {
     return (
@@ -41,18 +92,12 @@ export function Layout() {
       </div>
     )
   }
-  if (auth.enabled && !auth.signedIn) return <Navigate to="/signin" replace />
-  if (!auth.enabled && !auth.demoEmail) return <Navigate to="/signin" replace />
+  if (!auth.signedIn) return <Navigate to="/signin" replace />
 
   return (
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="min-w-0">
-        {DEMO && (
-          <div className="bg-primary px-4 py-1.5 text-center text-xs font-medium text-primary-foreground">
-            Sample data: figures shown are for illustration only and do not reflect AVAIBE’s results.
-          </div>
-        )}
         <header className="flex h-14 shrink-0 items-center px-4 md:px-8">
           <SidebarTrigger className="-ml-1 text-muted-foreground" />
           <TopBar />
@@ -63,6 +108,10 @@ export function Layout() {
               <p className="font-medium">Accounts could not be loaded.</p>
               <p className="mt-1 text-muted-foreground">Try again shortly.{import.meta.env.DEV && ` (${error.message})`}</p>
             </div>
+          ) : noCompany ? (
+            <NoCompanyYet />
+          ) : noAccounts ? (
+            <NoAccountsYet canAdd={auth.isOwner} />
           ) : (
             <Suspense fallback={<PageLoading />}>
               <Outlet />

@@ -178,7 +178,7 @@ export function CalendarPage() {
               day={selected}
               data={data}
               accountId={account.id}
-              canPlan={auth.can('editor') && selected >= today}
+              canPlan={auth.can('admin') && selected >= today}
               onClose={() => setSelected(null)}
             />
           ) : (

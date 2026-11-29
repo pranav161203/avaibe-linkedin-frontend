@@ -15,7 +15,7 @@ export function CsvSection({ accountId, accountName }: { accountId?: number; acc
   return (
     <Section icon={FileText}
       title="App CSV template"
-      description="For posts LinkedIn cannot export, such as founder profiles, or snapshots recorded elsewhere. Each row is one post at one checkpoint; rows with the same post URL update that post."
+      description="For posts or snapshots recorded outside LinkedIn’s export. Each row is one post at one checkpoint; rows with the same post URL update that post."
     >
       <a href="/api/import/template" download className="inline-flex items-center gap-1.5 text-sm underline">
         <Download className="size-4" /> linkedin_posts_template.csv

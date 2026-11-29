@@ -60,7 +60,7 @@ export function IdeaDetails({ idea, runId, index, accountId }: { idea: Idea; run
               <Button size="xs" variant="ghost" onClick={copy}>
                 <Copy /> Copy
               </Button>
-              {auth.can('editor') &&
+              {auth.can('admin') &&
                 (draftId ? (
                   <Link to="/publishing" className={buttonVariants({ size: 'xs', variant: 'outline' })}>
                     Open in Publishing

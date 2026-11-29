@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -9,13 +9,12 @@ import { useAuth } from '@/context/auth'
 import { login } from '@/lib/api'
 import API_ENDPOINTS from '@/lib/apiConfig'
 import { AuthShell, FormError, OrDivider } from './components/AuthShell'
-import { DemoSignIn } from './components/DemoSignIn'
 import { MicrosoftLogo } from './components/MicrosoftLogo'
 import { PasswordInput } from './components/PasswordInput'
 import { EMAIL, ERRORS } from './constants'
 
 export function SignInPage() {
-  const { signedIn, enabled, isLoading, demoEmail, me } = useAuth()
+  const { signedIn, isLoading, me } = useAuth()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const qc = useQueryClient()
@@ -26,8 +25,7 @@ export function SignInPage() {
   const error = params.get('error')
   const detail = params.get('message')
 
-  if (!isLoading && (enabled ? signedIn : !!demoEmail) && !params.get('signed_out')) return <Navigate to="/" replace />
-  if (!isLoading && !enabled) return <DemoSignIn signedOut={!!params.get('signed_out')} />
+  if (!isLoading && signedIn && !params.get('signed_out')) return <Navigate to="/" replace />
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -50,6 +48,7 @@ export function SignInPage() {
   return (
     <AuthShell title="Welcome back" subtitle="Sign in to your account.">
       {params.get('signed_out') && !error && <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm">You have been signed out.</p>}
+      {params.get('deleted') && <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm">Your account has been deleted.</p>}
       {error && (
         <FormError>
           {ERRORS[error] ?? 'Sign-in failed. Try again.'}
@@ -57,10 +56,10 @@ export function SignInPage() {
         </FormError>
       )}
 
-      <form onSubmit={submit} noValidate className="mt-6 space-y-4">
+      <form onSubmit={submit} noValidate className="mt-8 space-y-5">
         <div className="space-y-1.5">
           <Label htmlFor="email">Work email</Label>
-          <Input
+          <Input className="h-11 bg-card"
             id="email"
             type="email"
             autoComplete="username"
@@ -77,12 +76,12 @@ export function SignInPage() {
           <div className="flex items-baseline justify-between">
             <Label htmlFor="password">Password</Label>
             {me?.methods?.password_reset && (
-              <button type="button" className="text-xs text-muted-foreground underline-offset-2 hover:underline" onClick={() => navigate('/forgot-password')}>
+              <Link to="/forgot-password" className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
                 Forgot password?
-              </button>
+              </Link>
             )}
           </div>
-          <PasswordInput
+          <PasswordInput className="h-11 bg-card"
             id="password"
             autoComplete="current-password"
             value={password}
@@ -93,7 +92,7 @@ export function SignInPage() {
           />
         </div>
         {formError && <FormError>{formError}</FormError>}
-        <Button type="submit" className="h-10 w-full" disabled={busy}>
+        <Button type="submit" className="h-11 w-full" disabled={busy}>
           {busy && <Loader2 className="animate-spin" />} Sign in
         </Button>
       </form>
@@ -101,14 +100,23 @@ export function SignInPage() {
       {me?.methods?.microsoft && (
         <>
           <OrDivider />
-          <Button variant="outline" className="h-10 w-full" onClick={() => (window.location.href = API_ENDPOINTS.AUTH.MICROSOFT_URL)}>
+          <Button variant="outline" className="h-11 w-full" onClick={() => (window.location.href = API_ENDPOINTS.AUTH.MICROSOFT_URL)}>
             <MicrosoftLogo /> Sign in with Microsoft
           </Button>
         </>
       )}
-      <p className="mt-5 text-center text-xs text-muted-foreground">
-        Access is by invitation only. To join, use the invitation link from your administrator.
-      </p>
+      {me?.methods?.signup ? (
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Don’t have an account?{' '}
+          <Link to="/signup" className="font-medium text-foreground underline-offset-2 hover:underline">
+            Create an account
+          </Link>
+        </p>
+      ) : (
+        <p className="mt-5 text-center text-xs text-muted-foreground">
+          Access is by invitation only. To join, use the invitation link from your administrator.
+        </p>
+      )}
     </AuthShell>
   )
 }

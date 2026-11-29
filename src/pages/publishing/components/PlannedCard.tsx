@@ -103,17 +103,17 @@ export function PlannedCard({
           {p.topic && <Badge variant="secondary">{p.topic}</Badge>}
         </div>
         <div className="flex shrink-0 flex-wrap gap-1.5 sm:max-w-[55%] sm:justify-end">
-          {editable && auth.can('editor') && (
+          {editable && auth.can('admin') && (
             <Button size="sm" variant="outline" onClick={onEdit}>
               <Pencil /> Edit
             </Button>
           )}
-          {unpublished && auth.can('editor') && (
+          {unpublished && auth.can('admin') && (
             <Button size="sm" onClick={() => setReviewing(true)} disabled={action.isPending}>
               <CheckCircle2 /> Approve
             </Button>
           )}
-          {p.status === 'approved' && auth.can('editor') && (
+          {p.status === 'approved' && auth.can('admin') && (
             <>
               {!dueByHand(p) && (
                 <Button size="sm" variant="outline" onClick={() => run('unapprove')} disabled={action.isPending}>
@@ -155,7 +155,7 @@ export function PlannedCard({
               )}
             </>
           )}
-          {p.status !== 'publishing' && p.status !== 'published' && auth.can('editor') && (
+          {p.status !== 'publishing' && p.status !== 'published' && auth.can('admin') && (
             <Button
               size="icon-sm"
               variant="ghost"

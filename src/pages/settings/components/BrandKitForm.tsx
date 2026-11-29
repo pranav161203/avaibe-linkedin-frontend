@@ -24,7 +24,7 @@ const BRAND_LISTS: { key: BrandList; label: string; hint: string; rows: number }
 export function BrandKitForm({ current }: { current: BrandSettings }) {
   const save = useSaveSettings()
   const auth = useAuth()
-  const canEdit = auth.can('admin')
+  const canEdit = auth.isOwner
   const [summary, setSummary] = useState(current.company_summary)
   const [website, setWebsite] = useState(current.website)
   const [voice, setVoice] = useState(current.voice)

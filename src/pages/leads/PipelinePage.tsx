@@ -87,7 +87,7 @@ export function PipelinePage() {
                     {col.map((l) => (
                       <div key={l.id} className={cn('rounded-lg border bg-card p-2.5 text-sm shadow-xs', isStale(l) && 'border-warn/50')}>
                         <div className="flex items-start justify-between gap-1">
-                          <button type="button" className="text-left font-medium hover:underline" onClick={() => auth.can('editor') && setEditing(l)}>
+                          <button type="button" className="text-left font-medium hover:underline" onClick={() => auth.can('admin') && setEditing(l)}>
                             {l.company}
                           </button>
                           {l.in_uae && <span className="shrink-0 rounded-full bg-muted px-1.5 text-[10px] text-muted-foreground">UAE</span>}
@@ -105,7 +105,7 @@ export function PipelinePage() {
                             Inactive for {daysSinceUpdate(l)} days
                           </div>
                         )}
-                        {auth.can('editor') && (
+                        {auth.can('admin') && (
                           <div className="mt-2">
                             <SimpleSelect
                               label="Stage"

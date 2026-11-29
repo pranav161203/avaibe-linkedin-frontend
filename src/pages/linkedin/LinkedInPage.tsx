@@ -8,7 +8,7 @@ import { PageHeader, Section } from '@/components/common'
 import { useAccount } from '@/context/account'
 import { useAuth } from '@/context/auth'
 import { ConnectionCell } from './components/ConnectionCell'
-import { KIND_LABELS, PRODUCTS } from './constants'
+import { PRODUCTS } from './constants'
 import { useGetLinkedInConfig, useGetLinkedInConnections } from '@/pages/linkedin/queries'
 
 export function LinkedInPage() {
@@ -47,13 +47,12 @@ export function LinkedInPage() {
       <Section
         icon={Link2}
         title="Connections"
-        description="Connect a LinkedIn member to a personal or founder account to publish from the app. Connections expire after about 60 days."
+        description="Company pages are tracked by hand until LinkedIn approves the Community Management API for AVAIBE."
       >
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Account</TableHead>
-              <TableHead>Type</TableHead>
               <TableHead>LinkedIn connection</TableHead>
             </TableRow>
           </TableHeader>
@@ -63,7 +62,6 @@ export function LinkedInPage() {
                 <TableCell className="font-medium">
                   {a.name} {a.is_test && <Badge variant="outline">test</Badge>}
                 </TableCell>
-                <TableCell>{KIND_LABELS[a.kind]}</TableCell>
                 <TableCell className="whitespace-normal">
                   <ConnectionCell account={a} connection={connections.find((c) => c.account_id === a.id)} configured={!!config?.configured} />
                 </TableCell>

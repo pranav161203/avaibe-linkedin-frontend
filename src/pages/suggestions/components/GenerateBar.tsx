@@ -52,7 +52,7 @@ export function GenerateBar({ accountId, state }: { accountId: number; state: Id
 
   return (
     <div className="space-y-1.5 rounded-lg px-3 py-2.5 ring-1 ring-primary/20">
-      {auth.can('editor') && (
+      {auth.can('admin') && (
         <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
           <Input
             value={focus}

@@ -44,15 +44,16 @@ import type {
   Snapshot,
   SnapshotInput,
   SuggestionsResult,
-  TeamMember,
-  TeamMemberInput,
   TeamData,
   Invitation,
   InvitationInfo,
+  LinkRequested,
+  PersonalDetailsInput,
+  CompanyInput,
+  RegistrationInfo,
   SignedInDevice,
   InviteInput,
   Company,
-  CompanyInput,
   CompanyUpdate,
   PostAssistBody,
   PostChatBody,
@@ -84,7 +85,7 @@ function fileForm(file: File): FormData {
 export async function getMe(): Promise<Me> {
   let res = await axiosAuth.get<Me>(API_ENDPOINTS.AUTH.GET_ME)
   // The access token lasts minutes: if it has run out, renew it once with the refresh token and ask again
-  if (res.data.enabled && !res.data.user && (await tryRefresh())) res = await axiosAuth.get<Me>(API_ENDPOINTS.AUTH.GET_ME)
+  if (!res.data.user && (await tryRefresh())) res = await axiosAuth.get<Me>(API_ENDPOINTS.AUTH.GET_ME)
   return res.data
 }
 
@@ -100,6 +101,12 @@ export async function logout(): Promise<{ signed_out: boolean }> {
 
 export async function changePassword(body: { current: string; new: string }): Promise<{ changed: boolean }> {
   const res = await axiosAuth.post(API_ENDPOINTS.AUTH.POST_PASSWORD, body)
+  return res.data
+}
+
+/** Permanently delete your own account (for the company's owner: with the whole company). Signs out. */
+export async function deleteAccount(body: { password: string; company_name: string }): Promise<{ deleted: boolean; company_deleted: string | null }> {
+  const res = await axiosAuth.post(API_ENDPOINTS.AUTH.POST_DELETE_ACCOUNT, body)
   return res.data
 }
 
@@ -122,13 +129,31 @@ export async function getInvitation(token: string): Promise<InvitationInfo> {
   return res.data
 }
 
-export async function signup(body: { token: string; name: string; password: string }): Promise<{ signed_in: boolean }> {
+export async function signup(body: PersonalDetailsInput & { token: string; password: string }): Promise<{ signed_in: boolean }> {
   const res = await axiosAuth.post(API_ENDPOINTS.AUTH.POST_SIGNUP, body)
   return res.data
 }
 
+/** Create an account (a new company and its admin). Same reply whether or not the email has an account. */
+export async function register(body: PersonalDetailsInput & { email: string; password: string }): Promise<LinkRequested> {
+  const res = await axiosAuth.post(API_ENDPOINTS.AUTH.POST_REGISTER, body)
+  return res.data
+}
+
+/** What an email confirmation link is for, if it still works */
+export async function checkRegistration(token: string): Promise<RegistrationInfo> {
+  const res = await axiosAuth.get(API_ENDPOINTS.AUTH.GET_REGISTER_CHECK, { params: { token } })
+  return res.data
+}
+
+/** Confirm the email: creates the account and signs in */
+export async function confirmRegistration(token: string): Promise<{ signed_in: boolean }> {
+  const res = await axiosAuth.post(API_ENDPOINTS.AUTH.POST_REGISTER_CONFIRM, { token })
+  return res.data
+}
+
 /** Same reply whether or not the email has an account */
-export async function requestPasswordReset(email: string): Promise<{ requested: boolean }> {
+export async function requestPasswordReset(email: string): Promise<LinkRequested> {
   const res = await axiosAuth.post(API_ENDPOINTS.AUTH.POST_RESET_REQUEST, { email })
   return res.data
 }
@@ -144,14 +169,15 @@ export async function resetPassword(body: { token: string; password: string }): 
   return res.data
 }
 
-/** companyId: a super admin looking at one company's team; omitted = your own (super admins: the super admins) */
-export async function getTeam(companyId?: number | null): Promise<TeamData> {
-  const res = await axiosAuth.get(API_ENDPOINTS.TEAM.GET_TEAM, { params: { company_id: companyId ?? undefined } })
+/** The company's team: its super admin, its admins, and (for the super admin) pending invitations */
+export async function getTeam(): Promise<TeamData> {
+  const res = await axiosAuth.get(API_ENDPOINTS.TEAM.GET_TEAM)
   return res.data
 }
 
-export async function inviteTeamMember({ companyId, body }: { companyId?: number | null; body: InviteInput }): Promise<Invitation> {
-  const res = await axiosAuth.post(API_ENDPOINTS.TEAM.POST_MEMBER, body, { params: { company_id: companyId ?? undefined } })
+/** Invite an admin (super admin only) */
+export async function inviteTeamMember(body: InviteInput): Promise<Invitation> {
+  const res = await axiosAuth.post(API_ENDPOINTS.TEAM.POST_MEMBER, body)
   return res.data
 }
 
@@ -164,33 +190,43 @@ export async function renewInvitation(id: number): Promise<Invitation> {
   return res.data
 }
 
-export async function getCompanies(): Promise<{ companies: Company[] }> {
-  const res = await axiosAuth.get(API_ENDPOINTS.COMPANIES.LIST)
-  return res.data
-}
-
-export async function createCompany(body: CompanyInput): Promise<Company> {
-  const res = await axiosAuth.post(API_ENDPOINTS.COMPANIES.LIST, body)
-  return res.data
-}
-
-export async function updateCompany({ id, body }: { id: number; body: CompanyUpdate }): Promise<Company> {
-  const res = await axiosAuth.put(API_ENDPOINTS.COMPANIES.ONE(id), body)
-  return res.data
-}
-
-
-export async function updateTeamMember({ id, body }: { id: number; body: TeamMemberInput }): Promise<TeamMember> {
-  const res = await axiosAuth.put(API_ENDPOINTS.TEAM.PUT_MEMBER(id), body)
-  return res.data
-}
-
+/** Remove an admin from the company (super admin only) */
 export async function removeTeamMember(id: number): Promise<void> {
   await axiosAuth.delete(API_ENDPOINTS.TEAM.DELETE_MEMBER(id))
 }
 
-export async function setDefaultAccount({ accountId, companyId }: { accountId: number; companyId?: number | null }): Promise<{ default_account_id: number }> {
-  const res = await axiosAuth.put(API_ENDPOINTS.TEAM.PUT_DEFAULT_ACCOUNT, { default_account_id: accountId }, { params: { company_id: companyId ?? undefined } })
+/** Make an admin the super admin; the current super admin becomes an admin (super admin only) */
+export async function transferOwnership(id: number): Promise<{ company_id: number; super_admin_id: number }> {
+  const res = await axiosAuth.post(API_ENDPOINTS.TEAM.POST_TRANSFER_OWNERSHIP(id))
+  return res.data
+}
+
+export async function setDefaultAccount(accountId: number): Promise<{ default_account_id: number }> {
+  const res = await axiosAuth.put(API_ENDPOINTS.TEAM.PUT_DEFAULT_ACCOUNT, { default_account_id: accountId })
+  return res.data
+}
+
+/** Your own company's details */
+export async function getMyCompany(): Promise<Company> {
+  const res = await axiosAuth.get(API_ENDPOINTS.COMPANY.MINE)
+  return res.data
+}
+
+/** Add your company (when you have none): you become its owner */
+export async function createMyCompany(body: CompanyInput): Promise<Company> {
+  const res = await axiosAuth.post(API_ENDPOINTS.COMPANY.MINE, body)
+  return res.data
+}
+
+/** Without a company: join the one that invited you */
+export async function acceptInvitation(id: number): Promise<{ joined: boolean }> {
+  const res = await axiosAuth.post(API_ENDPOINTS.AUTH.POST_ACCEPT_INVITATION(id))
+  return res.data
+}
+
+/** Change your company's details (super admin only) */
+export async function updateMyCompany(body: CompanyUpdate): Promise<Company> {
+  const res = await axiosAuth.put(API_ENDPOINTS.COMPANY.MINE, body)
   return res.data
 }
 
@@ -407,21 +443,19 @@ export async function markLeadReplied(id: number): Promise<Lead> {
 
 // ---------------------------- Settings ---------------------------------------------------- //
 
-/** companyId: an owner managing one company; omitted = your own company */
-const companyParams = (companyId?: number) => (companyId ? { params: { company_id: companyId } } : undefined)
 
-export async function getSettings(companyId?: number): Promise<AppSettings> {
-  const res = await axiosAuth.get(API_ENDPOINTS.SETTINGS.GET_SETTINGS, companyParams(companyId))
+export async function getSettings(): Promise<AppSettings> {
+  const res = await axiosAuth.get(API_ENDPOINTS.SETTINGS.GET_SETTINGS)
   return res.data
 }
 
-export async function saveSettings<K extends SettingsSection>({ section, body, companyId }: { section: K; body: AppSettings['current'][K]; companyId?: number }): Promise<AppSettings['current'][K]> {
-  const res = await axiosAuth.put(API_ENDPOINTS.SETTINGS.PUT_SECTION(section), body, companyParams(companyId))
+export async function saveSettings<K extends SettingsSection>({ section, body }: { section: K; body: AppSettings['current'][K] }): Promise<AppSettings['current'][K]> {
+  const res = await axiosAuth.put(API_ENDPOINTS.SETTINGS.PUT_SECTION(section), body)
   return res.data
 }
 
-export async function resetSettings({ section, companyId }: { section: SettingsSection; companyId?: number }): Promise<unknown> {
-  const res = await axiosAuth.post(API_ENDPOINTS.SETTINGS.POST_RESET(section), undefined, companyParams(companyId))
+export async function resetSettings({ section }: { section: SettingsSection }): Promise<unknown> {
+  const res = await axiosAuth.post(API_ENDPOINTS.SETTINGS.POST_RESET(section))
   return res.data
 }
 

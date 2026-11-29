@@ -9,6 +9,7 @@ import { CalendarClock, ChevronDown, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { scrollWithin } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 
 const TIMES = Array.from({ length: (24 - 6) * 4 }, (_, i) => {
@@ -37,7 +38,7 @@ export function DateTimePicker({
   // Open on the chosen time (or 10:00) so it's visible without scrolling
   useEffect(() => {
     if (!open) return
-    const t = setTimeout(() => list.current?.querySelector<HTMLElement>(`[data-time="${time || '10:00'}"]`)?.scrollIntoView({ block: 'center' }), 30)
+    const t = setTimeout(() => scrollWithin(list.current, list.current?.querySelector<HTMLElement>(`[data-time="${time || '10:00'}"]`) ?? null), 30)
     return () => clearTimeout(t)
   }, [open, time])
 

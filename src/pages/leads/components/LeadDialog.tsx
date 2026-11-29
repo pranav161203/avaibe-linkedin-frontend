@@ -6,6 +6,7 @@ import { SimpleSelect } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { DatePicker, DateTimeFields } from '@/components/date-picker'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { todayUae } from '@/components/period'
@@ -13,7 +14,7 @@ import { useAccount } from '@/context/account'
 import { isoToZonedInput, UAE, zonedInputToIso } from '@/context/timezone'
 import type { Lead, LeadInput, LeadSource, LeadStage } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { SOURCE_LABEL, STAGE_LABEL, STAGES } from '../constants'
+import { SOURCE_LABEL, SOURCE_OPTIONS, STAGE_LABEL, STAGES } from '../constants'
 import { toInput } from '../utils'
 import { useGetPosts } from '@/pages/data/queries'
 import { useSaveLead } from '@/pages/leads/queries'
@@ -86,11 +87,11 @@ export function LeadDialog({ accountId, initial, onClose }: { accountId: number;
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="l-date">Received on</Label>
-            <Input id="l-date" type="date" value={f.received_on} max={todayUae()} onChange={(e) => set('received_on', e.target.value)} />
+            <DatePicker id="l-date" value={f.received_on} max={todayUae()} onChange={(v) => set('received_on', v)} />
           </div>
           <div className="space-y-1.5">
             <Label>Came from</Label>
-            <SimpleSelect value={f.source} onChange={(v) => set('source', v as LeadSource)} options={Object.entries(SOURCE_LABEL).map(([value, label]) => ({ value, label }))} />
+            <SimpleSelect value={f.source} onChange={(v) => set('source', v as LeadSource)} options={(SOURCE_OPTIONS.includes(f.source) ? SOURCE_OPTIONS : [...SOURCE_OPTIONS, f.source]).map((value) => ({ value, label: SOURCE_LABEL[value] }))} />
           </div>
           {postish && (
             <div className="space-y-1.5 sm:col-span-2">
@@ -115,7 +116,7 @@ export function LeadDialog({ accountId, initial, onClose }: { accountId: number;
               value={f.how_heard ?? ''}
               maxLength={300}
               onChange={(e) => set('how_heard', text(e.target.value))}
-              placeholder="For example: Followed the founder’s posts on school systems"
+              placeholder="For example: Saw our posts on school systems"
             />
           </div>
           <div className="space-y-1.5">
@@ -169,11 +170,11 @@ export function LeadDialog({ accountId, initial, onClose }: { accountId: number;
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="l-replied">First reply</Label>
-              <Input
+              <DateTimeFields
                 id="l-replied"
-                type="datetime-local"
+                clearable
                 value={f.replied_at ? isoToZonedInput(f.replied_at, UAE) : ''}
-                onChange={(e) => set('replied_at', e.target.value ? zonedInputToIso(e.target.value, UAE) : null)}
+                onChange={(v) => set('replied_at', v ? zonedInputToIso(v, UAE) : null)}
               />
               <p className="text-[11px] text-muted-foreground">UAE time</p>
             </div>

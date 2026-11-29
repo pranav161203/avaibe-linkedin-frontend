@@ -5,6 +5,7 @@ import { AlertTriangle, FileSpreadsheet, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { DatePicker } from '@/components/date-picker'
 import { Label } from '@/components/ui/label'
 import { Section } from '@/components/common'
 import type { ExportImportResult } from '@/lib/api'
@@ -61,7 +62,7 @@ export function LinkedInExportSection({ accountId, accountName, accountKind }: {
         </div>
         <div>
           <Label className="mb-1.5 block">Exported on (optional)</Label>
-          <Input type="date" value={exportedOn} onChange={(e) => setExportedOn(e.target.value)} className="w-40" />
+          <DatePicker value={exportedOn} clearable onChange={setExportedOn} className="w-44" />
         </div>
       </div>
       <p className="mt-1.5 text-xs text-muted-foreground">

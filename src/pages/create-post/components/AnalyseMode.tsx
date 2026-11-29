@@ -77,7 +77,7 @@ export function AnalyseMode({
   const left = status.data ? status.data.daily_limit - status.data.runs_today : null
   const stale = analysed && analysed.caption !== draft.caption
   const r = analysed?.result
-  const blocked = !configured || !auth.can('editor') || left === 0
+  const blocked = !configured || !auth.can('admin') || left === 0
 
   return (
     <div className="space-y-4">

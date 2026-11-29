@@ -125,7 +125,7 @@ export function ComparePostsPage() {
                     result={why.data?.result}
                     busy={why.isPending}
                     configured={!!status.data?.configured}
-                    canRun={auth.can('editor') && !!insightCp}
+                    canRun={auth.can('admin') && !!insightCp}
                     onRun={() => accountId && insightCp && why.mutate({ account_id: accountId, post_ids: posts.map((p) => p.id), checkpoint: insightCp })}
                   />
                 }

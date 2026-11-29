@@ -11,7 +11,7 @@ import { useSavePostAudience } from '@/pages/data/queries'
 
 export function AudienceSection({ post }: { post: Post }) {
   const tz = useTz()
-  const canEdit = useAuth().can('editor')
+  const canEdit = useAuth().can('admin')
   const [rows, setRows] = useState<EditorRow[]>(() => toEditorRows(post.audience))
   const save = useSavePostAudience(post.id, post.account_id)
   // Prefer the 7d snapshot for estimates (closest to the post's final audience), else the latest one

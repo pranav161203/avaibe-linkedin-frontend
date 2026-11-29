@@ -10,7 +10,7 @@ export const PAGE_CHECKLIST: { id: string; label: string; why: string; priority:
   { id: 'logo_banner', label: 'Update the logo and banner with a single clear message', why: 'The banner is the most prominent element on the page.', priority: 'medium' },
   { id: 'services', label: 'Complete the Services section', why: 'Makes the company discoverable in service searches.', priority: 'medium' },
   { id: 'industry_size', label: 'Verify the industry and company size', why: 'Used in LinkedIn search filters and page display.', priority: 'low' },
-  { id: 'employees', label: 'Ensure founders and staff list the company as their current employer', why: 'Employee profiles link to the page and extend its reach.', priority: 'low' },
+  { id: 'employees', label: 'Ensure staff list the company as their current employer', why: 'Employee profiles link to the page and extend its reach.', priority: 'low' },
 ]
 
 const SHARED = {

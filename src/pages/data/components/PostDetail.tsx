@@ -21,7 +21,7 @@ import { useDeletePost, useSavePost } from '@/pages/data/queries'
 
 export function PostDetail({ post }: { post: Post }) {
   const tz = useTz()
-  const canEdit = useAuth().can('editor')
+  const canEdit = useAuth().can('admin')
   const [params] = useSearchParams()
   const initialCp = params.get('checkpoint') as Checkpoint | null
   const [editingCp, setEditingCp] = useState<Checkpoint | null>(initialCp && CHECKPOINTS.includes(initialCp) ? initialCp : null)

@@ -215,7 +215,7 @@ function ProfileButton() {
   const navigate = useNavigate()
   const { theme, setTheme } = useTheme()
   const tz = useTz()
-  const canSignOut = auth.enabled || !!auth.demoEmail
+  const canSignOut = auth.signedIn
 
   return (
     <>
@@ -231,7 +231,7 @@ function ProfileButton() {
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{me.name}</span>
                 <span className="block truncate text-xs font-normal text-muted-foreground">
-                  {[me.role ?? (me.signedIn ? null : 'Local mode'), me.email].filter(Boolean).join(' · ')}
+                  {[me.role, me.email].filter(Boolean).join(' · ')}
                 </span>
               </span>
             </DropdownMenuLabel>
@@ -240,7 +240,7 @@ function ProfileButton() {
           <DropdownMenuItem onClick={() => navigate('/profile')}>
             <UserRound /> Profile
           </DropdownMenuItem>
-          {auth.can('editor') && (
+          {auth.can('admin') && (
             <DropdownMenuItem onClick={() => navigate('/linkedin')}>
               <Link2 /> LinkedIn connections
             </DropdownMenuItem>

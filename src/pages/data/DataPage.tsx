@@ -83,7 +83,7 @@ export function DataPage() {
                 <GitCompareArrows /> Compare periods
               </Link>
             )}
-            {auth.can('editor') && (
+            {auth.can('admin') && (
               <Link to="/import" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
                 <FileUp /> Import
               </Link>

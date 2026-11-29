@@ -26,10 +26,10 @@ export function ResetPasswordPage() {
     return (
       <AuthShell title="Invalid reset link">
         <FormError>{link.error instanceof Error ? link.error.message : 'This reset link is incomplete. Open the full link from the email.'}</FormError>
-        <Button className="mt-6 h-10 w-full" onClick={() => navigate('/forgot-password')}>
+        <Button className="mt-6 h-11 w-full" onClick={() => navigate('/forgot-password')}>
           Request a new link
         </Button>
-        <Button className="mt-3 h-10 w-full" variant="ghost" onClick={() => navigate('/signin')}>
+        <Button className="mt-3 h-11 w-full" variant="ghost" onClick={() => navigate('/signin')}>
           Back to sign in
         </Button>
       </AuthShell>
@@ -64,22 +64,22 @@ export function ResetPasswordPage() {
 
   return (
     <AuthShell title="Choose a new password" subtitle="You will be signed out of all other devices.">
-      <form onSubmit={submit} noValidate className="mt-6 space-y-4">
+      <form onSubmit={submit} noValidate className="mt-8 space-y-5">
         <div className="space-y-1.5">
           <Label htmlFor="email">Work email</Label>
-          <Input id="email" type="email" autoComplete="username" value={link.data.email} readOnly className="bg-muted/50" />
+          <Input id="email" type="email" autoComplete="username" value={link.data.email} readOnly className="h-11 bg-muted/50" />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="password">New password</Label>
-          <PasswordInput id="password" autoComplete="new-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput className="h-11 bg-card" id="password" autoComplete="new-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
           <p className="text-xs text-muted-foreground">{PASSWORD_HINT}</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="confirm">Confirm password</Label>
-          <PasswordInput id="confirm" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          <PasswordInput className="h-11 bg-card" id="confirm" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </div>
         {error && <FormError>{error}</FormError>}
-        <Button type="submit" className="h-10 w-full" disabled={busy}>
+        <Button type="submit" className="h-11 w-full" disabled={busy}>
           {busy && <Loader2 className="animate-spin" />} Reset password
         </Button>
       </form>

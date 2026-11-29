@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { ClipboardList } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { DatePicker } from '@/components/date-picker'
 import { Label } from '@/components/ui/label'
 import { AudienceEditor, parseNum, type EditorRow } from '@/pages/data/components/AudienceEditor'
 import { Section, SimpleSelect } from '@/components/common'
@@ -47,7 +48,7 @@ export function RecordSnapshot({ accountId, defaultType }: { accountId: number; 
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <Label className="mb-1.5 block">Date</Label>
-            <Input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} className="w-40" />
+            <DatePicker value={asOf} onChange={setAsOf} className="w-44" />
           </div>
           <SimpleSelect
             label="Audience"

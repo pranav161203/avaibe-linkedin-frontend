@@ -20,25 +20,32 @@ export const METRIC_FIELDS = [
 ] as const
 export type MetricField = (typeof METRIC_FIELDS)[number]
 
-export type Role = 'viewer' | 'editor' | 'admin' | 'superadmin'
-export const ROLES: Role[] = ['viewer', 'editor', 'admin', 'superadmin']
+/** Two roles per company: one super admin (shown as "Owner") and admins (everyone else) */
+export type Role = 'admin' | 'superadmin'
+export const ROLES: Role[] = ['admin', 'superadmin']
 
 export interface Me {
-  enabled: boolean
   /** Which sign-in options the server offers */
-  /** password_reset: a mail server is configured, so "Forgot password?" works */
-  methods?: { password: boolean; microsoft: boolean; password_reset?: boolean }
+  /** password_reset: "Forgot password?" works (a mail server is set, or local development).
+   * signup: "Create an account" is offered on the sign-in page. */
+  methods?: { password: boolean; microsoft: boolean; password_reset?: boolean; signup?: boolean }
   user: {
-    id?: number | null
+    id: number
     email: string
     name: string | null
-    role: Role
-    can_switch_accounts: boolean
-    dev: boolean
+    first_name?: string
+    last_name?: string
+    date_of_birth?: string | null
+    gender?: Gender | ''
+    gender_custom?: string
+    phone?: string
+    /** null until the person adds a company or accepts an invitation */
+    role: Role | null
     has_password?: boolean
-    /** Empty for super admins, who work across companies */
-    company?: { id: number; name: string } | null
+    company: { id: number; name: string } | null
   } | null
+  /** Without a company: invitations waiting for this email, to accept in the app */
+  invitations?: { id: number; company: string; invited_by: string | null }[]
   allowed_account_ids?: number[]
   default_account_id?: number | null
 }
@@ -48,7 +55,6 @@ export interface TeamMember {
   email: string
   name: string | null
   role: Role
-  can_switch_accounts: boolean
   active: boolean
   last_login_at: string | null
   has_password?: boolean
@@ -61,8 +67,8 @@ export interface TeamMember {
 export interface Invitation {
   id: number
   email: string
+  /** Always "admin": the super admin role is only ever handed over */
   role: Role
-  can_switch_accounts: boolean
   invited_by: string | null
   created_at: string | null
   expires_at: string | null
@@ -76,15 +82,18 @@ export interface Invitation {
 
 export interface InviteInput {
   email: string
-  role: Role
-  can_switch_accounts: boolean
 }
 
 export interface TeamData {
+  company_id: number
+  /** The company's one super admin */
+  super_admin_id: number | null
+  /** Everyone else in the company */
+  admin_ids: number[]
   members: TeamMember[]
+  /** Pending invitations (only the super admin gets them) */
   invitations: Invitation[]
-  /** The company this list is for; null = the super admins */
-  company: { id: number; name: string } | null
+  company: { id: number; name: string }
   default_account_id: number | null
   /** Invitations are emailed (a mail server is configured); otherwise links are shared by hand */
   email_enabled?: boolean
@@ -97,11 +106,8 @@ export interface Company {
   website: string | null
   country: string
   industry: string | null
-  is_active: boolean
+  super_admin_id: number | null
   default_account_id: number | null
-  users: number | null
-  accounts: number | null
-  pending_invitations: number | null
   created_at: string
   created_by: string | null
   updated_at: string
@@ -110,12 +116,14 @@ export interface Company {
 
 export interface CompanyInput {
   name: string
+  /** Its LinkedIn company page: becomes the company's first tracked page */
+  linkedin_url?: string | null
   website?: string | null
   country?: string
   industry?: string | null
 }
 
-export type CompanyUpdate = Partial<CompanyInput> & { is_active?: boolean; default_account_id?: number | null }
+export type CompanyUpdate = Partial<CompanyInput>
 
 /** One signed-in device (a sign-in session) of the current person */
 export interface SignedInDevice {
@@ -130,18 +138,38 @@ export interface SignedInDevice {
   current: boolean
 }
 
+export type Gender = 'female' | 'male' | 'custom'
+
+/** Sign-up page 1 (and joining by invitation): the person's own details */
+export interface PersonalDetailsInput {
+  first_name: string
+  last_name: string
+  /** YYYY-MM-DD */
+  date_of_birth: string
+  gender: Gender
+  gender_custom: string
+  /** International format, e.g. +971 50 123 4567 */
+  phone: string
+}
+
+/** What an email confirmation link is for (self-service sign-up) */
+export interface RegistrationInfo {
+  email: string
+  first_name: string
+  last_name: string
+}
+
+/** Reply to a sign-up or reset request. dev_link only in local development without a mail server. */
+export interface LinkRequested {
+  requested: boolean
+  email?: string
+  dev_link?: string
+}
+
 export interface InvitationInfo {
   email: string
   role: Role
-  company: string | null
-}
-
-export interface TeamMemberInput {
-  email: string
-  name: string | null
-  role: Role
-  can_switch_accounts: boolean
-  active: boolean
+  company: string
 }
 
 export interface SegmentSettings {

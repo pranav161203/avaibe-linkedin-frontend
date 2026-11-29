@@ -18,7 +18,7 @@ export function CompetitorsPage() {
   const save = useSaveAccountDoc(account?.id ?? 0, 'competitors')
   const [editing, setEditing] = useState<Competitor | 'new' | null>(null)
   const list = doc?.data.competitors ?? []
-  const canEdit = auth.can('editor')
+  const canEdit = auth.can('admin')
 
   const store = (next: Competitor[], msg: string) =>
     save.mutate({ competitors: next }, { onSuccess: () => toast.success(msg), onError: (e) => toast.error(e.message) })

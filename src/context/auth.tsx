@@ -1,7 +1,6 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { logout, ROLES, type Me, type Role } from '@/lib/api'
-import { readDemoEmail, writeDemoEmail } from '@/lib/demo-session'
 import { useGetMe } from '@/pages/auth/queries'
 
 interface AuthCtx {
@@ -9,13 +8,13 @@ interface AuthCtx {
   isLoading: boolean
   error: Error | null
   user: NonNullable<Me['user']> | null
-  enabled: boolean
   signedIn: boolean
+  /** can('admin'): anyone in a company. can('superadmin'): the company's owner. */
   can: (role: Role) => boolean
-  canSwitch: boolean
+  isOwner: boolean
+  /** False right after sign-up if the person skipped adding their company */
+  hasCompany: boolean
   signOut: () => Promise<void>
-  demoEmail: string | null
-  demoSignIn: (email: string) => void
 }
 
 const Ctx = createContext<AuthCtx | null>(null)
@@ -24,29 +23,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient()
   const { data: me, isLoading, error } = useGetMe()
   const user = me?.user ?? null
-  const [demoEmail, setDemoEmail] = useState<string | null>(readDemoEmail)
-  const enabled = !!me?.enabled
 
   const value: AuthCtx = {
     me,
     isLoading,
     error: error as Error | null,
     user,
-    enabled,
     signedIn: !!user,
-    can: (role) => !!user && ROLES.indexOf(user.role) >= ROLES.indexOf(role),
-    canSwitch: !!user?.can_switch_accounts,
+    can: (role) => !!user?.role && ROLES.indexOf(user.role) >= ROLES.indexOf(role),
+    isOwner: user?.role === 'superadmin',
+    hasCompany: !!user?.company,
     signOut: async () => {
-      if (enabled) await logout()
-      writeDemoEmail(null)
-      setDemoEmail(null)
-      qc.clear()
-      window.location.href = '/signin?signed_out=1'
-    },
-    demoEmail: enabled ? null : demoEmail,
-    demoSignIn: (email) => {
-      writeDemoEmail(email)
-      setDemoEmail(email)
+      try {
+        await logout()
+      } catch {
+        // The server couldn't be reached: the session ends there on its own; leave this device signed out anyway
+      } finally {
+        qc.clear()
+        window.location.href = '/signin?signed_out=1'
+      }
     },
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
@@ -58,22 +53,13 @@ export function useAuth() {
   return ctx
 }
 
+/** The stored role is "superadmin"; people see it as Owner */
 export const ROLE_LABELS: Record<Role, string> = {
-  viewer: 'Viewer',
-  editor: 'Editor',
   admin: 'Admin',
   superadmin: 'Owner',
 }
 
 export const ROLE_HELP: Record<Role, string> = {
-  viewer: 'View dashboards and posts',
-  editor: 'Create, schedule and publish posts; record metrics and leads',
-  admin: 'Manage accounts, settings and members',
-  superadmin: 'Manage all companies, admins and owners',
-}
-
-/** Who may manage whom (the server enforces the same): admins manage viewers and editors, super admins everyone */
-export function canManageRole(myRole: Role | undefined, target: Role): boolean {
-  if (myRole === 'superadmin') return true
-  return myRole === 'admin' && ROLES.indexOf(target) < ROLES.indexOf('admin')
+  admin: 'Posts, publishing, data, suggestions and leads',
+  superadmin: 'Everything admins do, plus the team, LinkedIn pages and company settings',
 }

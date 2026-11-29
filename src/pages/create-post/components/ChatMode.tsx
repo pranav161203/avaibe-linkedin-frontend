@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { Block, TextBox } from './TextBlocks'
 import type { Draft, ChatEntry } from '../types'
 import { assistantText } from '../utils'
+import { scrollWithin } from '@/lib/scroll'
 import { useGetPostChatStatus, useSendPostChat } from '@/pages/create-post/queries'
 
 export function ChatMode({
@@ -65,7 +66,8 @@ export function ChatMode({
       },
     )
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    // Only the chat panel scrolls to the latest message; the page stays where it is
+    scrollWithin(bottom.current?.parentElement ?? null, bottom.current, 'end', true)
   }, [entries.length, send.isPending])
   useEffect(() => {
     setEntries([])
@@ -75,7 +77,7 @@ export function ChatMode({
   const configured = status.data?.configured
   const leftToday = status.data ? status.data.daily_limit - status.data.messages_today : null
   const full = entries.length >= limit
-  const canSend = configured && auth.can('editor') && !send.isPending && !full && leftToday !== 0
+  const canSend = configured && auth.can('admin') && !send.isPending && !full && leftToday !== 0
   const submit = () => {
     const msg = text.trim()
     if (!msg || !canSend) return
@@ -100,7 +102,7 @@ export function ChatMode({
           request.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button onClick={() => sendChat([])} disabled={!configured || !auth.can('editor') || leftToday === 0}>
+          <Button onClick={() => sendChat([])} disabled={!configured || !auth.can('admin') || leftToday === 0}>
             <MessagesSquare /> Start session
           </Button>
           <label

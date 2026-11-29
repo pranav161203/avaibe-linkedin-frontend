@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { DateTimeFields } from '@/components/date-picker'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { SimpleSelect } from '@/components/common'
@@ -75,12 +76,10 @@ export function PostForm({ accountId, initial, onSubmit, submitting, submitLabel
               : undefined
         }
       >
-        <Input
-          type="datetime-local"
-          required
+        <DateTimeFields
           value={f.published_at}
-          onChange={(e) => {
-            setF({ ...f, published_at: e.target.value })
+          onChange={(v) => {
+            setF({ ...f, published_at: v })
             setTimeKnown(true)
           }}
         />
@@ -118,7 +117,7 @@ export function PostForm({ accountId, initial, onSubmit, submitting, submitLabel
         <Textarea rows={5} value={f.caption} onChange={set('caption')} placeholder="Paste the post text. The first line is the hook." />
       </Field>
       <Field label="Notes" className="md:col-span-2">
-        <Textarea rows={2} value={f.notes} onChange={set('notes')} placeholder="Notable context, e.g. boosted, reshared by founders, published late" />
+        <Textarea rows={2} value={f.notes} onChange={set('notes')} placeholder="Notable context, e.g. boosted, reshared by a team member, published late" />
       </Field>
       <div className="md:col-span-2">
         <Button type="submit" disabled={submitting}>

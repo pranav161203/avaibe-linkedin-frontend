@@ -103,7 +103,7 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
               {item.rule.action.label}
             </Link>
           )}
-          {auth.can('editor') &&
+          {auth.can('admin') &&
             (!status ? (
               <>
                 {/* Only records the team's decision; nothing is changed on LinkedIn or in the app */}

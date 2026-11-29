@@ -18,7 +18,7 @@ axiosAuth.interceptors.request.use((config) => {
 })
 
 /** Pages that work without being signed in: never bounce them to sign-in */
-const PUBLIC_PATHS = ['/signin', '/signup', '/forgot-password', '/reset-password']
+const PUBLIC_PATHS = ['/signin', '/signup', '/verify-email', '/forgot-password', '/reset-password']
 
 export const redirectToLogin = () => {
   const path = window.location.pathname
@@ -51,7 +51,16 @@ axiosAuth.interceptors.response.use(
       redirectToLogin()
     }
     const detail = error.response?.data?.detail
-    const message = typeof detail === 'string' ? detail : detail ? JSON.stringify(detail) : error.response?.statusText || error.message
+    // Field checks come back as a list ([{ loc, msg }]): show the first one as a sentence
+    const first = Array.isArray(detail) ? (detail[0] as { msg?: unknown } | undefined) : undefined
+    const message =
+      typeof detail === 'string'
+        ? detail
+        : typeof first?.msg === 'string'
+          ? first.msg.replace(/^Value error, /, '')
+          : detail
+            ? JSON.stringify(detail)
+            : error.response?.statusText || error.message
     return Promise.reject(new ApiError(status, message))
   },
 )

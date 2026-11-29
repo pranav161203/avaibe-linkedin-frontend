@@ -52,7 +52,7 @@ export function KnowledgePage() {
 
       <div className="grid items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
         <div className="space-y-5">
-          {auth.can('editor') && account && <AddKnowledge key={account.id} maxChars={data?.max_chars ?? 200_000} />}
+          {auth.can('admin') && account && <AddKnowledge key={account.id} maxChars={data?.max_chars ?? 200_000} />}
           <TryQuestion accountId={account?.id} accountName={account?.name} />
         </div>
 
@@ -96,7 +96,7 @@ export function KnowledgePage() {
                     <Button size="icon-sm" variant="ghost" aria-label={`View ${s.title}`} title="View" onClick={() => setOpen({ id: s.id, edit: false })}>
                       <Eye />
                     </Button>
-                    {auth.can('editor') && (
+                    {auth.can('admin') && (
                       <>
                         <Button size="icon-sm" variant="ghost" aria-label={`Edit ${s.title}`} title="Edit" onClick={() => setOpen({ id: s.id, edit: true })}>
                           <Pencil />

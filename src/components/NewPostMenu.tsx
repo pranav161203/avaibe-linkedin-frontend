@@ -13,7 +13,7 @@ export function NewPostMenu({ from }: { from: 'calendar' | 'dashboard' }) {
   const navigate = useNavigate()
   const { account } = useAccount()
   const [importing, setImporting] = useState(false)
-  if (!auth.can('editor')) return null
+  if (!auth.can('admin')) return null
 
   return (
     <>

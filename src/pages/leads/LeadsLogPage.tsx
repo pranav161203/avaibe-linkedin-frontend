@@ -46,7 +46,7 @@ export function LeadsLogPage() {
         title="Leads log"
         description="Enquiries and their sources, recorded manually because LinkedIn does not report them. Record company, role and source only, without personal names or contact details."
         actions={
-          auth.can('editor') && (
+          auth.can('admin') && (
             <Button size="sm" onClick={() => setEditing('new')}>
               <Plus /> Add lead
             </Button>
@@ -58,7 +58,7 @@ export function LeadsLogPage() {
         <Skeleton className="h-64" />
       ) : n === 0 ? (
         <EmptyState>
-          No leads recorded. Add each enquiry as it arrives to see which posts and profiles generate enquiries, not just engagement.
+          No leads recorded. Add each enquiry as it arrives to see which posts generate enquiries, not just engagement.
         </EmptyState>
       ) : (
         <>
@@ -129,7 +129,7 @@ export function LeadsLogPage() {
                           </span>
                         ) : l.stage === 'won' || l.stage === 'lost' ? (
                           <span className="text-xs text-muted-foreground">–</span>
-                        ) : auth.can('editor') ? (
+                        ) : auth.can('admin') ? (
                           <Button size="xs" variant="outline" onClick={() => replied.mutate(l.id)} title="Mark as replied now">
                             Mark replied
                             <span className={cn('tabular-nums', replyHours(l) > REPLY_TARGET_HOURS ? 'text-bad-fg' : 'text-muted-foreground')}>
@@ -144,7 +144,7 @@ export function LeadsLogPage() {
                         <StageTag stage={l.stage} />
                       </TableCell>
                       <TableCell className="pr-4 text-right whitespace-nowrap">
-                        {auth.can('editor') && (
+                        {auth.can('admin') && (
                           <>
                             <Button variant="ghost" size="icon-sm" aria-label={`Edit ${l.company}`} onClick={() => setEditing(l)}>
                               <Pencil />

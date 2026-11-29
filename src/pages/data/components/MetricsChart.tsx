@@ -423,7 +423,7 @@ function Explainer({
         </>
       ) : (
         <p className="mt-2 text-sm text-muted-foreground">
-          No posts were published shortly before. Possible causes: an earlier post being reshared, a founder sharing the page, or search traffic.
+          No posts were published shortly before. Possible causes: an earlier post being reshared, a team member resharing the page, or search traffic.
         </p>
       )}
       {events.length > 0 && (

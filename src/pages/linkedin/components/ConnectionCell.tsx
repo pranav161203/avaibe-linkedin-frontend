@@ -2,12 +2,15 @@ import { toast } from 'sonner'
 import { Link2, Unlink } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/context/auth'
 import { type Account, type LinkedInConnection } from '@/lib/api'
 import { useConnectLinkedIn, useDisconnectLinkedIn } from '@/pages/linkedin/queries'
 
 export function ConnectionCell({ account, connection, configured }: { account: Account; connection?: LinkedInConnection; configured: boolean }) {
   const disconnect = useDisconnectLinkedIn()
   const connectLinkedIn = useConnectLinkedIn()
+  // Connecting and disconnecting is company setup: the owner only (the server refuses it for admins too)
+  const { isOwner } = useAuth()
 
   if (account.kind === 'company') {
     return <span className="text-xs text-muted-foreground">Manual tracking (requires Community Management API)</span>
@@ -23,6 +26,7 @@ export function ConnectionCell({ account, connection, configured }: { account: A
   const busy = connectLinkedIn.isPending || connectLinkedIn.isSuccess
 
   if (!connection) {
+    if (!isOwner) return <span className="text-xs text-muted-foreground">Not connected</span>
     return (
       <Button size="sm" variant="outline" disabled={!configured || busy} onClick={connect}>
         <Link2 /> {busy ? 'Opening LinkedIn…' : 'Connect LinkedIn'}
@@ -41,19 +45,21 @@ export function ConnectionCell({ account, connection, configured }: { account: A
       ) : (
         <span className="text-xs text-muted-foreground">valid {connection.days_left} more days</span>
       )}
-      {(connection.expired || connection.days_left <= 7) && (
+      {isOwner && (connection.expired || connection.days_left <= 7) && (
         <Button size="xs" variant="outline" disabled={busy} onClick={connect}>
           Reconnect
         </Button>
       )}
-      <Button
-        size="xs"
-        variant="ghost"
-        disabled={disconnect.isPending}
-        onClick={() => disconnect.mutate(account.id, { onSuccess: () => toast.success('Disconnected'), onError: (e) => toast.error(e.message) })}
-      >
-        <Unlink /> Disconnect
-      </Button>
+      {isOwner && (
+        <Button
+          size="xs"
+          variant="ghost"
+          disabled={disconnect.isPending}
+          onClick={() => disconnect.mutate(account.id, { onSuccess: () => toast.success('Disconnected'), onError: (e) => toast.error(e.message) })}
+        >
+          <Unlink /> Disconnect
+        </Button>
+      )}
     </div>
   )
 }

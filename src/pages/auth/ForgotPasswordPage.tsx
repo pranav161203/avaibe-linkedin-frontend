@@ -5,14 +5,16 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { requestPasswordReset } from '@/lib/api'
+import type { LinkRequested } from '@/types/api'
 import { AuthShell, FormError } from './components/AuthShell'
+import { DevLink } from './components/DevLink'
 
 /** Ask for a reset link. The reply is the same whether or not the email has an account. */
 export function ForgotPasswordPage() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState<LinkRequested | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const submit = async (e: FormEvent) => {
@@ -21,8 +23,7 @@ export function ForgotPasswordPage() {
     setBusy(true)
     setError(null)
     try {
-      await requestPasswordReset(email.trim())
-      setSent(true)
+      setSent(await requestPasswordReset(email.trim()))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The request could not be sent. Try again.')
     } finally {
@@ -39,7 +40,8 @@ export function ForgotPasswordPage() {
             If an account exists for <b>{email.trim()}</b>, a password reset link has been sent. The link expires in 60 minutes.
           </p>
         </div>
-        <Button className="mt-6 h-10 w-full" variant="outline" onClick={() => navigate('/signin')}>
+        <DevLink href={sent.dev_link} label="Open the reset link" />
+        <Button className="mt-6 h-11 w-full" variant="outline" onClick={() => navigate('/signin')}>
           Back to sign in
         </Button>
       </AuthShell>
@@ -48,10 +50,10 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthShell title="Reset your password" subtitle="Enter your work email and a reset link will be sent to you.">
-      <form onSubmit={submit} noValidate className="mt-6 space-y-4">
+      <form onSubmit={submit} noValidate className="mt-8 space-y-5">
         <div className="space-y-1.5">
           <Label htmlFor="email">Work email</Label>
-          <Input
+          <Input className="h-11 bg-card"
             id="email"
             type="email"
             autoComplete="username"
@@ -65,11 +67,11 @@ export function ForgotPasswordPage() {
           />
         </div>
         {error && <FormError>{error}</FormError>}
-        <Button type="submit" className="h-10 w-full" disabled={busy}>
+        <Button type="submit" className="h-11 w-full" disabled={busy}>
           {busy && <Loader2 className="animate-spin" />} Send reset link
         </Button>
       </form>
-      <Button variant="ghost" className="mt-3 h-10 w-full" onClick={() => navigate('/signin')}>
+      <Button variant="ghost" className="mt-3 h-11 w-full" onClick={() => navigate('/signin')}>
         Back to sign in
       </Button>
     </AuthShell>

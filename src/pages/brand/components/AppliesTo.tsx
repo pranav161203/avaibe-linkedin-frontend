@@ -53,7 +53,7 @@ export function AppliesTo({ value, onChange }: { value: number[]; onChange: (ids
                     {on && <Check className="size-3" />}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{a.name}</span>
-                  <span className="text-[11px] text-muted-foreground">{a.kind === 'company' ? 'Page' : 'Profile'}</span>
+                  <span className="text-[11px] text-muted-foreground">Page</span>
                 </button>
               </li>
             )

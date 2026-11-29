@@ -87,7 +87,7 @@ export function PostsPage({ embedded = false, range: outerRange }: { embedded?: 
         title="Posts"
         description="All posts and their metrics to date. “vs typical” compares each post with this account’s median post at the same age."
         actions={
-          auth.can('editor') && (
+          auth.can('admin') && (
             <Link to="/posts/new" className={buttonVariants({ size: 'sm' })}>
               <Plus /> Log post
             </Link>
@@ -127,7 +127,7 @@ export function PostsPage({ embedded = false, range: outerRange }: { embedded?: 
             className="h-8 w-48 rounded-full pl-8 text-sm"
           />
         </div>
-        {embedded && auth.can('editor') && (
+        {embedded && auth.can('admin') && (
           <Link to="/posts/new" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'ml-auto')}>
             <Plus /> Log post
           </Link>

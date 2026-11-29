@@ -109,7 +109,7 @@ export function ResultsPage() {
         <>
           <Card>
             <CardHeader>
-              <CardHeading icon={Filter} title="Conversion funnel" sub={`${account.name} and founder profiles · Conversion rate between steps`} />
+              <CardHeading icon={Filter} title="Conversion funnel" sub={`${account.name} · Conversion rate between steps`} />
             </CardHeader>
             <CardContent>
               <ol className="grid gap-2 md:grid-cols-5">

@@ -11,6 +11,9 @@ export const SOURCE_LABEL: Record<LeadSource, string> = {
   other: 'Other',
 }
 
+/** The sources offered for a new lead: company pages only (founder sources stay labelled for older leads) */
+export const SOURCE_OPTIONS = (Object.keys(SOURCE_LABEL) as LeadSource[]).filter((s) => !s.startsWith('founder_'))
+
 export const STAGE_LABEL: Record<LeadStage, string> = { new: 'New', talking: 'In talks', proposal: 'Proposal sent', won: 'Won', lost: 'Lost' }
 
 export const STAGES = Object.keys(STAGE_LABEL) as LeadStage[]

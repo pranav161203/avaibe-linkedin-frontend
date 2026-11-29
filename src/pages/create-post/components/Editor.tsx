@@ -54,8 +54,8 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [saving, setSaving] = useState<'draft' | 'schedule' | null>(null)
   const savePost = useSavePlannedPost(accountId)
   const [preview, setPreview] = useState(false)
-  const canApprove = auth.can('editor')
-  const canEdit = auth.can('editor')
+  const canApprove = auth.can('admin')
+  const canEdit = auth.can('admin')
   const over = caption.length > MAX_CHARS
 
   const save = async (mode: 'draft' | 'schedule') => {

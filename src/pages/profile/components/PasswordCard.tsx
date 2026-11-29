@@ -46,6 +46,8 @@ export function PasswordCard() {
       description={hasPassword ? 'Changing your password signs you out of all other sessions.' : 'Add a password to sign in with your email address as well as Microsoft.'}
     >
       <form onSubmit={submit} className="grid max-w-md gap-3">
+        {/* Not shown: tells the browser's password manager whose password this is, so it saves it under the email */}
+        <input type="email" name="username" autoComplete="username" value={user?.email ?? ''} readOnly hidden />
         {hasPassword && (
           <div className="space-y-1.5">
             <Label htmlFor="pw-current">Current password</Label>

@@ -195,7 +195,7 @@ function FromTheWeb({ accountId }: { accountId: number }) {
         </div>
       ) : (
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
-          {auth.can('editor') && (
+          {auth.can('admin') && (
             <Button
               size="sm"
               disabled={busy || limit}
@@ -282,7 +282,7 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
                 </Badge>
               ))}
               <Badge variant="outline" className="capitalize">
-                {idea.format} · {idea.voice}
+                {idea.format}
               </Badge>
               {idea.confidence_pct != null && (
                 <Badge variant="outline" className="cursor-help tabular-nums" title={CLAUDE_TIP}>
@@ -296,7 +296,7 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
           <Link to={`/create?${qs}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
             Start post
           </Link>
-          {auth.can('editor') &&
+          {auth.can('admin') &&
             (status ? (
               <Button size="sm" variant="ghost" onClick={() => set(null, 'Restored')}>
                 Restore

@@ -1,6 +1,6 @@
 import type { Account, SegmentSettings } from '@/lib/api'
 
-export const TABS = ['general', 'team', 'companies', 'audience', 'performance', 'claude'] as const
+export const TABS = ['general', 'team', 'audience', 'performance', 'claude'] as const
 
 export const KIND_LABELS: Record<Account['kind'], string> = {
   company: 'Company page',

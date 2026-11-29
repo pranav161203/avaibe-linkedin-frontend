@@ -5,32 +5,22 @@ The API is the separate **avaibe-linkedin-backend** repository (Django).
 
 ## Run locally
 
+The app always uses the real backend and database, and everyone signs in with a real account. There is no
+sample-data or demo sign-in mode.
+
 ```powershell
 npm install
-npm run dev            # http://localhost:5173 with sample data: no backend or database needed
-npm run dev:api        # http://localhost:5173 with the backend: forwards /api to http://127.0.0.1:8000
+npm run dev            # http://localhost:5173: forwards /api to the backend at http://127.0.0.1:8000
 ```
 
 To point at another backend (for example the Test2 copy on port 8002):
 
 ```powershell
 $env:API_TARGET = 'http://127.0.0.1:8002'; $env:VITE_COPY_LABEL = 'Test2'
-npm run dev:api -- --port 5175 --strictPort
+npm run dev -- --port 5175 --strictPort
 ```
 
-### Sample data (`npm run dev`)
-
-The api functions read sample data kept in the browser (`src/sample-data/`) instead of calling the backend,
-so every screen can be built and clicked through: demo sign-in, Dashboard, Data, Suggestions, Calendar,
-Publishing and Create post (approve → publish), Leads & sales, LinkedIn connect, Settings and Team.
-
-- Changes (new drafts, leads, settings…) stay in this browser and survive a reload. **Reset sample data** in the
-  yellow banner starts over.
-- Nothing is sent anywhere; the AI and LinkedIn features return ready-made answers. Imported files are not read.
-- `npm run build:sample` builds the same thing for hosting without a backend. `npm run build` (production) uses
-  the backend and leaves the sample data out entirely.
-- When an endpoint changes, update it in `src/lib/apiConfig.ts` / `src/lib/api.ts` (and `src/types/api.ts`) and in `src/sample-data/api.ts`;
-  the type checker points at anything that no longer matches.
+When an endpoint changes, update it in `src/lib/apiConfig.ts` / `src/lib/api.ts` (and `src/types/api.ts`).
 
 ## How the code is organised
 

@@ -5,11 +5,16 @@ const API_ENDPOINTS = {
     POST_REFRESH: '/auth/refresh',
     POST_LOGOUT: '/auth/logout',
     POST_PASSWORD: '/auth/password',
+    POST_DELETE_ACCOUNT: '/auth/account/delete',
     GET_SESSIONS: '/auth/sessions',
     DELETE_SESSION: (id: string) => `/auth/sessions/${id}`,
     POST_SIGN_OUT_OTHERS: '/auth/sessions/sign-out-others',
     GET_INVITATION: '/auth/invitation',
     POST_SIGNUP: '/auth/signup',
+    POST_REGISTER: '/auth/register',
+    GET_REGISTER_CHECK: '/auth/register/check',
+    POST_REGISTER_CONFIRM: '/auth/register/confirm',
+    POST_ACCEPT_INVITATION: (id: number) => `/auth/invitations/${id}/accept`,
     POST_RESET_REQUEST: '/auth/password-reset/request',
     GET_RESET_CHECK: '/auth/password-reset/check',
     POST_RESET: '/auth/password-reset',
@@ -19,15 +24,15 @@ const API_ENDPOINTS = {
   TEAM: {
     GET_TEAM: '/team',
     POST_MEMBER: '/team',
-    PUT_MEMBER: (id: number) => `/team/${id}`,
     DELETE_MEMBER: (id: number) => `/team/${id}`,
+    POST_TRANSFER_OWNERSHIP: (id: number) => `/team/${id}/transfer-ownership`,
     PUT_DEFAULT_ACCOUNT: '/team/default-account/set',
     INVITATION: (id: number) => `/team/invitations/${id}`,
     RENEW_INVITATION: (id: number) => `/team/invitations/${id}/renew`,
   },
-  COMPANIES: {
-    LIST: '/companies',
-    ONE: (id: number) => `/companies/${id}`,
+  COMPANY: {
+    /** The signed-in person's own company */
+    MINE: '/company',
   },
   ACCOUNTS: {
     GET_ACCOUNTS: '/accounts',
