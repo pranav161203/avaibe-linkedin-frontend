@@ -121,7 +121,7 @@ function Notifications() {
   const action = notes.filter((n) => n.tone !== 'info')
   const coming = notes.filter((n) => n.tone === 'info')
 
-  const List = ({ items }: { items: Note[] }) => (
+  const list = (items: Note[]) => (
     <ul className="space-y-1.5">
       {items.map((n) => (
         <li key={n.key}>
@@ -176,12 +176,12 @@ function Notifications() {
             <>
               <section>
                 <h3 className="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Needs action{action.length > 0 && ` · ${action.length}`}</h3>
-                {action.length ? <List items={action} /> : <p className="text-sm text-muted-foreground">No pending actions.</p>}
+                {action.length ? list(action) : <p className="text-sm text-muted-foreground">No pending actions.</p>}
               </section>
               {coming.length > 0 && (
                 <section>
                   <h3 className="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Coming up</h3>
-                  <List items={coming} />
+                  {list(coming)}
                 </section>
               )}
             </>

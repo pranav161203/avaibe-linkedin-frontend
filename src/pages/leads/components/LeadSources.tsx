@@ -19,7 +19,7 @@ export function LeadSources({ leads }: { leads: Lead[] }) {
   const bySource = group((l) => SOURCE_LABEL[l.source])
   const byTopic = group((l) => l.post_topic ?? (l.post_id ? 'Untagged post' : null))
   const max = Math.max(1, ...bySource.map(([, g]) => g.n))
-  const List = ({ title, rows, note }: { title: string; rows: [string, { n: number; won: number; uae: number }][]; note?: string }) => (
+  const list = (title: string, rows: [string, { n: number; won: number; uae: number }][], note?: string) => (
     <div>
       <div className="mb-2 text-sm font-medium">{title}</div>
       {rows.length === 0 ? (
@@ -50,8 +50,8 @@ export function LeadSources({ leads }: { leads: Lead[] }) {
         <p className="text-xs text-muted-foreground">Small samples are not conclusive. Wait for a consistent pattern across several leads before changing strategy.</p>
       </CardHeader>
       <CardContent className="grid gap-6 md:grid-cols-2">
-        <List title="By source" rows={bySource} />
-        <List title="By post topic" rows={byTopic} note="Link leads to their source post to see which topics generate enquiries." />
+        {list('By source', bySource)}
+        {list('By post topic', byTopic, 'Link leads to their source post to see which topics generate enquiries.')}
       </CardContent>
     </Card>
   )

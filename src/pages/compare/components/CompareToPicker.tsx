@@ -52,8 +52,9 @@ export function CompareToPicker({
     setOpen(false)
   }
 
-  const Option = ({ m, range }: { m: Exclude<CompareMode, 'custom'>; range: Range }) => (
+  const option = (m: Exclude<CompareMode, 'custom'>, range: Range) => (
     <button
+      key={m}
       type="button"
       onClick={() => choose(m)}
       className={cn('flex w-full items-start gap-2 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent', mode === m && !picking && 'bg-accent')}
@@ -76,8 +77,8 @@ export function CompareToPicker({
       <PopoverContent align="start" className="w-auto max-w-[calc(100vw-2rem)] p-0">
         <div className="flex flex-col sm:flex-row">
           <div className="space-y-0.5 border-b p-2 sm:w-60 sm:border-r sm:border-b-0">
-            <Option m="prev" range={prev} />
-            <Option m="year" range={year} />
+            {option('prev', prev)}
+            {option('year', year)}
             <button
               type="button"
               onClick={() => setPicking(true)}
