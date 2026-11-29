@@ -1,22 +1,15 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
-import { CountryPicker } from '@/components/country-picker'
+import { CountryPicker } from '@/components/CountryPicker'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { createMyCompany, type Company } from '@/lib/api'
-import { cn } from '@/lib/utils'
-import { Field, FormError } from '@/pages/auth/components/AuthShell'
+import type { Company } from '@/lib/api'
+import { useCreateMyCompany } from '@/pages/settings/queries'
+import { Field, FormError } from '@/components/FormField'
+import { LinkedInPageInput } from '@/components/LinkedInPageInput'
+import { linkedInPageUrl } from '@/lib/linkedin'
 
 const optional = <span className="text-xs text-muted-foreground">Optional</span>
-
-const LINK = /linkedin\.com\/company\/([^/?#\s]+)/i
-
-/** "https://www.linkedin.com/company/avaibe/?x=1", "linkedin.com/company/avaibe" or "avaibe/" -> "avaibe" */
-function pageName(v: string) {
-  const m = v.match(LINK)
-  return (m ? m[1] : v).trim().replace(/[?#].*$/, '').replace(/^\/+|\/+$/g, '')
-}
 
 /**
  * Add your company: sign-up page 2, or "Add company" in the app later. The person becomes its owner.
@@ -25,7 +18,6 @@ function pageName(v: string) {
  * secondary: a button shown beside the main one (sign-up's "Skip for now").
  */
 export function AddCompanyForm({ onCreated, secondary, submitLabel = 'Add company' }: { onCreated: (c: Company) => void; secondary?: ReactNode; submitLabel?: string }) {
-  const qc = useQueryClient()
   const [name, setName] = useState('')
   const [linkedin, setLinkedin] = useState('')
   const [website, setWebsite] = useState('')
@@ -33,34 +25,29 @@ export function AddCompanyForm({ onCreated, secondary, submitLabel = 'Add compan
   const [country, setCountry] = useState('AE')
   const [errors, setErrors] = useState<{ name?: string; linkedin?: string }>({})
   const [serverError, setServerError] = useState<string | null>(null)
-  const create = useMutation({
-    mutationFn: createMyCompany,
-    // Everything depends on the company: who you are (now its owner), accounts, team, settings
-    onSuccess: async (c) => {
-      await qc.invalidateQueries()
-      onCreated(c)
-    },
-    onError: (e) => setServerError(e.message),
-  })
+  const create = useCreateMyCompany()
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const next: typeof errors = {}
     if (name.trim().length < 2) next.name = 'Enter your company name.'
-    const page = pageName(linkedin)
-    if (page && !/^[A-Za-z0-9\-_%.]+$/.test(page)) next.linkedin = 'Enter the name from your LinkedIn page link, for example avaibe.'
+    const linkedinUrl = linkedInPageUrl(linkedin)
+    if (linkedinUrl === false) next.linkedin = 'Enter the name from your LinkedIn page link, for example avaibe.'
     setErrors(next)
     if (Object.keys(next).length) return
     let site = website.trim()
     if (site && !/^https?:\/\//i.test(site)) site = `https://${site}`
     setServerError(null)
-    create.mutate({
-      name: name.trim(),
-      linkedin_url: page ? `https://www.linkedin.com/company/${page}/` : null,
-      website: site || null,
-      industry: industry.trim() || null,
-      country,
-    })
+    create.mutate(
+      {
+        name: name.trim(),
+        linkedin_url: linkedinUrl || null,
+        website: site || null,
+        industry: industry.trim() || null,
+        country,
+      },
+      { onSuccess: onCreated, onError: (e) => setServerError(e.message) },
+    )
   }
 
   return (
@@ -82,29 +69,16 @@ export function AddCompanyForm({ onCreated, secondary, submitLabel = 'Add compan
       </Field>
 
       <Field label="LinkedIn company page" htmlFor="company_linkedin" aside={optional} error={errors.linkedin}>
-        <div
-          className={cn(
-            'flex h-11 min-w-0 items-center rounded-full border border-input bg-card pl-4 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
-            errors.linkedin && 'border-destructive ring-3 ring-destructive/20',
-          )}
-        >
-          <span className="shrink-0 text-sm text-muted-foreground select-none">linkedin.com/company/</span>
-          <input
-            id="company_linkedin"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="your-company"
-            aria-invalid={!!errors.linkedin}
-            className="h-full min-w-0 flex-1 rounded-r-full bg-transparent pr-4 text-sm outline-none placeholder:text-muted-foreground"
-            value={linkedin}
-            onChange={(e) => {
-              // A pasted (or fully typed) link keeps only the page name; anything else is kept as typed until saving
-              setLinkedin(LINK.test(e.target.value) ? pageName(e.target.value) : e.target.value)
-              setErrors((x) => ({ ...x, linkedin: undefined }))
-              setServerError(null)
-            }}
-          />
-        </div>
+        <LinkedInPageInput
+          id="company_linkedin"
+          value={linkedin}
+          invalid={!!errors.linkedin}
+          onChange={(v) => {
+            setLinkedin(v)
+            setErrors((x) => ({ ...x, linkedin: undefined }))
+            setServerError(null)
+          }}
+        />
       </Field>
 
       <Field label="Website" htmlFor="company_website" aside={optional}>

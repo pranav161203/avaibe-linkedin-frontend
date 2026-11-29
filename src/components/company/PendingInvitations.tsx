@@ -1,23 +1,13 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Loader2, Mail } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/auth'
-import { acceptInvitation } from '@/lib/api'
+import { useAcceptInvitation } from '@/pages/auth/queries'
 
 /** Someone without a company who has been invited to one: join it from here (they become an admin). */
 export function PendingInvitations({ onJoined }: { onJoined?: () => void }) {
   const { me } = useAuth()
-  const qc = useQueryClient()
-  const join = useMutation({
-    mutationFn: acceptInvitation,
-    onSuccess: async () => {
-      await qc.invalidateQueries()
-      toast.success('You have joined the company')
-      onJoined?.()
-    },
-    onError: (e) => toast.error(e.message),
-  })
+  const accept = useAcceptInvitation()
   const invitations = me?.invitations ?? []
   if (invitations.length === 0) return null
 
@@ -30,8 +20,17 @@ export function PendingInvitations({ onJoined }: { onJoined?: () => void }) {
             You have been invited to join <b>{i.company}</b>
             {i.invited_by && <span className="block truncate text-xs text-muted-foreground">by {i.invited_by}</span>}
           </span>
-          <Button size="sm" disabled={join.isPending} onClick={() => join.mutate(i.id)}>
-            {join.isPending && join.variables === i.id && <Loader2 className="animate-spin" />} Join
+          <Button size="sm" disabled={accept.isPending}
+            onClick={() =>
+              accept.mutate(i.id, {
+                onSuccess: () => {
+                  toast.success('You have joined the company')
+                  onJoined?.()
+                },
+                onError: (e) => toast.error(e.message),
+              })
+            }>
+            {accept.isPending && accept.variables === i.id && <Loader2 className="animate-spin" />} Join
           </Button>
         </li>
       ))}

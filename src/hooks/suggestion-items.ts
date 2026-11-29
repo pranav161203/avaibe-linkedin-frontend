@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { Briefcase, ClipboardList, Handshake, Magnet, Megaphone, Palette, SearchCheck, type LucideIcon } from 'lucide-react'
-import { useAccount } from '@/context/account'
 import type { Decision, DecisionStatus, Idea, IdeaType, Suggestion } from '@/lib/api'
 import { checklistSuggestion, inactiveSuggestion, PAGE_CHECKLIST } from '@/lib/page-checklist'
 import { leadSuggestions } from '@/lib/lead-rules'
@@ -71,8 +70,6 @@ export function areaPath(area: AreaId): string {
   return CHIP[area] ? `/suggestions?area=${CHIP[area]}` : `/suggestions/${area}`
 }
 
-export const SUGGESTION_AREAS = AREAS.filter((a) => !CHIP[a.id])
-
 const IDEA_AREA: Record<IdeaType, AreaId> = {
   post: 'content',
   campaign: 'content',
@@ -122,27 +119,24 @@ export function useSuggestionItems(accountId: number | undefined) {
   const sugg = useGetSuggestions(accountId)
   const ideas = useGetIdeas(accountId)
   const decisions = useGetDecisions(accountId)
-  const { accounts } = useAccount()
-  const isCompany = accounts.find((a) => a.id === accountId)?.kind === 'company'
-  const checklist = useGetAccountDoc(isCompany ? accountId : undefined, 'page_checklist')
+  const checklist = useGetAccountDoc(accountId, 'page_checklist')
   const posts = useGetPosts(accountId)
   const leads = useGetLeads(accountId)
 
   const items = useMemo(() => {
-    const byKey = new Map((decisions.data ?? []).map((d) => [d.key, d]))
     const out: Item[] = []
-    if (isCompany) {
-      const ticked = checklist.data?.data.items ?? {}
-      const pageRules: Suggestion[] = PAGE_CHECKLIST.filter((c) => !ticked[c.id]?.done).map(checklistSuggestion)
-      const lastPost = (posts.data ?? []).map((p) => p.published_at).sort().at(-1)
-      if (posts.data && (!lastPost || Date.now() - new Date(lastPost).getTime() > 7 * 86_400_000)) pageRules.push(inactiveSuggestion(lastPost))
-      for (const s of pageRules) {
-        const key = `rule:${s.id}`
-        out.push({ key, area: 'brand', title: s.title, summary: s.why[0] ?? '', rank: LEVEL_RANK[s.priority], rule: s, decision: byKey.get(key) })
-      }
+    if (!accountId) return out // no page chosen yet: nothing to suggest
+    const byKey = new Map((decisions.data ?? []).map((d) => [d.key, d]))
+    const ticked = checklist.data?.data.items ?? {}
+    const pageRules: Suggestion[] = PAGE_CHECKLIST.filter((c) => !ticked[c.id]?.done).map(checklistSuggestion)
+    const lastPost = (posts.data ?? []).map((p) => p.published_at).sort().at(-1)
+    if (posts.data && (!lastPost || Date.now() - new Date(lastPost).getTime() > 7 * 86_400_000)) pageRules.push(inactiveSuggestion(lastPost))
+    for (const s of pageRules) {
+      const key = `rule:${s.id}`
+      out.push({ key, area: 'brand', title: s.title, summary: s.why[0] ?? '', rank: LEVEL_RANK[s.priority], rule: s, decision: byKey.get(key) })
     }
     if (leads.data) {
-      for (const s of leadSuggestions(leads.data, posts.data ?? [], isCompany)) {
+      for (const s of leadSuggestions(leads.data, posts.data ?? [])) {
         const key = `rule:${s.id}`
         out.push({ key, area: 'leads', title: s.title, summary: s.why[0] ?? '', rank: LEVEL_RANK[s.priority], rule: s, decision: byKey.get(key) })
       }
@@ -173,7 +167,7 @@ export function useSuggestionItems(accountId: number | undefined) {
       })
     })
     return out.sort((a, b) => a.rank - b.rank)
-  }, [sugg.data, ideas.data, decisions.data, isCompany, checklist.data, posts.data, leads.data])
+  }, [accountId, sugg.data, ideas.data, decisions.data, checklist.data, posts.data, leads.data])
 
   const counts = useMemo(() => {
     const c = Object.fromEntries(AREAS.map((a) => [a.id, 0])) as Record<AreaId, number>

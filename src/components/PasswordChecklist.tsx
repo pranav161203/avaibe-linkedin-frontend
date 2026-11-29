@@ -1,4 +1,4 @@
-import { PASSWORD_RULES } from './PasswordInput'
+import { PASSWORD_RULES } from '@/lib/password'
 
 /** While typing a password: the rules it doesn't meet yet, in red. Nothing once they are all met (or before typing). */
 export function PasswordChecklist({ password }: { password: string }) {

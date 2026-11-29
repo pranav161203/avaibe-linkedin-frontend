@@ -1,4 +1,4 @@
-import { usePeriod } from '@/components/period'
+import { usePeriod } from '@/hooks/period'
 import type { PageDay, Post } from '@/lib/api'
 
 export interface TabProps {

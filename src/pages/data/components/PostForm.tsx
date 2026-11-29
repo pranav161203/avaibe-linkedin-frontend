@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { DateTimeFields } from '@/components/date-picker'
-import { Label } from '@/components/ui/label'
+import { DateTimeFields } from '@/components/DatePicker'
 import { Textarea } from '@/components/ui/textarea'
 import { SimpleSelect } from '@/components/common'
 import { isoToZonedInput, nowZonedInput, UAE, useTz, zonedInputToIso, zoneLabel } from '@/context/timezone'
 import { FORMATS, type Post, type PostFormat, type PostInput } from '@/lib/api'
 import { FORMAT_LABELS } from '@/lib/format'
+import { Field } from '@/components/FormField'
 
 function splitList(v: string, onSpaces = false): string[] {
   const re = onSpaces ? /[;,\s]+/ : /[;,]+/
@@ -70,7 +70,7 @@ export function PostForm({ accountId, initial, onSubmit, submitting, submitLabel
         label={`Published at (${zoneLabel(zone)} time) *`}
         hint={
           !timeKnown
-            ? 'Imported from LinkedIn: the date is accurate but the time is a placeholder. Set the actual time to include this post in the posting-time heatmap.'
+            ? 'Imported from LinkedIn: the date is accurate but the time is a placeholder. Set the actual time to include this post in the time-of-day analysis.'
             : zone !== UAE && f.published_at
               ? `= ${isoToZonedInput(zonedInputToIso(f.published_at, zone), UAE).replace('T', ' ')} UAE`
               : undefined
@@ -128,12 +128,3 @@ export function PostForm({ accountId, initial, onSubmit, submitting, submitLabel
   )
 }
 
-function Field({ label, hint, className, children }: { label: string; hint?: string; className?: string; children: React.ReactNode }) {
-  return (
-    <div className={className}>
-      <Label className="mb-1.5 block">{label}</Label>
-      {children}
-      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
-    </div>
-  )
-}

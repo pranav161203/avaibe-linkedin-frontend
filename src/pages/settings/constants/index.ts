@@ -1,12 +1,6 @@
-import type { Account, SegmentSettings } from '@/lib/api'
+import type { SegmentSettings } from '@/lib/api'
 
 export const TABS = ['general', 'team', 'audience', 'performance', 'claude'] as const
-
-export const KIND_LABELS: Record<Account['kind'], string> = {
-  company: 'Company page',
-  founder: 'Founder profile',
-  personal: 'Personal profile',
-}
 
 export const SEGMENT_FIELDS: { key: keyof SegmentSettings; label: string; hint: string }[] = [
   { key: 'uae_country', label: 'UAE: country names', hint: 'Locations matching these names count as the UAE. City shares are not added on top.' },

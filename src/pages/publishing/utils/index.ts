@@ -1,7 +1,5 @@
 import { toast } from 'sonner'
 
-export const plural = (n: number) => `${n} minute${n === 1 ? '' : 's'}`
-
 export async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text)

@@ -14,30 +14,28 @@ const BASE = {
   progress: null,
 }
 
-export function leadSuggestions(leads: Lead[], posts: Post[], isCompany: boolean, now = Date.now()): Suggestion[] {
+export function leadSuggestions(leads: Lead[], posts: Post[], now = Date.now()): Suggestion[] {
   const out: Suggestion[] = []
   const toLog = { label: 'Open the Leads log', to: '/leads/log' }
 
   if (leads.length === 0) {
-    if (isCompany) {
-      out.push({
-        ...BASE,
-        id: 'lead:start',
-        category: 'lead',
-        priority: 'high',
-        title: 'Start recording enquiries in the Leads log',
-        when: 'Starting with the next enquiry',
-        why: [
-          'LinkedIn does not report enquiries. A log is required to attribute business to posts.',
-          'Record each enquiry on the day it arrives, with its source.',
-        ],
-        boost: 'Over time, shows which topics and formats generate qualified UAE leads.',
-        risk: 'Requires every enquiry to be logged. Incomplete records produce misleading results.',
-        confidence: { level: 'high', reason: 'Lead analysis requires recorded leads.' },
-        measure: { metric: 'Share of enquiries logged', period: 'Each month', target: 'Every enquiry' },
-        action: toLog,
-      })
-    }
+    out.push({
+      ...BASE,
+      id: 'lead:start',
+      category: 'lead',
+      priority: 'high',
+      title: 'Start recording enquiries in the Leads log',
+      when: 'Starting with the next enquiry',
+      why: [
+        'LinkedIn does not report enquiries. A log is required to attribute business to posts.',
+        'Record each enquiry on the day it arrives, with its source.',
+      ],
+      boost: 'Over time, shows which topics and formats generate qualified UAE leads.',
+      risk: 'Requires every enquiry to be logged. Incomplete records produce misleading results.',
+      confidence: { level: 'high', reason: 'Lead analysis requires recorded leads.' },
+      measure: { metric: 'Share of enquiries logged', period: 'Each month', target: 'Every enquiry' },
+      action: toLog,
+    })
     return out
   }
 

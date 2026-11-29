@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { Globe } from 'lucide-react'
 import type { PlannedDetails, PlannedFormat } from '@/lib/api'
-import { hookPreview } from '../utils'
+
+/** What LinkedIn shows before "…more": the first lines, up to about 210 characters. */
+function hookPreview(caption: string): string {
+  const lines = caption.trim().split('\n').slice(0, 3).join(' ').replace(/\s+/g, ' ')
+  return lines.length > 210 ? `${lines.slice(0, 210).trimEnd()}…` : lines
+}
 
 export function FeedPreview({
   accountName,

@@ -1,0 +1,22 @@
+# Runs on every pull request and every push to main: types, lint, dead code, production build.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Types, lint and dead code (tsc, oxlint, knip)
+        run: npm run check
+      - name: Production build
+        run: npm run build

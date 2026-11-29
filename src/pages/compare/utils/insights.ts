@@ -1,6 +1,8 @@
 import { format, parseISO } from 'date-fns'
 import type { CalendarItem, Checkpoint, PlannedFormat, Post } from '@/lib/api'
 import { FORMAT_LABELS, fmtNumber } from '@/lib/format'
+import { median } from '@/lib/stats'
+import { uaeDate } from '@/lib/dates'
 
 export type Evidence = 'likely' | 'possible' | 'unlikely' | 'unknown'
 export interface Finding {
@@ -19,14 +21,6 @@ export interface NextStep {
   topic?: string
 }
 
-export const median = (v: number[]) => {
-  if (!v.length) return null
-  const s = [...v].sort((a, b) => a - b)
-  const m = Math.floor(s.length / 2)
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
-}
-
-export const uaeDay = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date(iso))
 export const firstLine = (p: Post) => (p.caption ?? '').split('\n').find((l) => l.trim())?.trim() ?? ''
 export const impAt = (p: Post, cp: Checkpoint) => p.snapshots.find((s) => s.checkpoint === cp)?.impressions ?? null
 export const periodLabel = (from: string, to: string) =>
@@ -68,7 +62,7 @@ export const FACTORS: { key: string; label: string; get: (p: Post, items: Map<st
     key: 'event',
     label: 'Holiday or event that day',
     get: (p, items) => {
-      const its = (items.get(uaeDay(p.published_at)) ?? []).filter((i) => i.kind !== 'india_holiday' && i.kind !== 'business')
+      const its = (items.get(uaeDate(p.published_at)) ?? []).filter((i) => i.kind !== 'india_holiday' && i.kind !== 'business')
       return its.length ? its.map((i) => i.title).join(', ') : 'none'
     },
   },
@@ -227,7 +221,7 @@ export interface PeriodSide {
 
 export function periodSide(from: string, to: string, history: Post[], cp: Checkpoint, items: CalendarItem[]): PeriodSide {
   const posts = history.filter((p) => {
-    const d = uaeDay(p.published_at)
+    const d = uaeDate(p.published_at)
     return d >= from && d <= to
   })
   const days = Math.round((parseISO(to).getTime() - parseISO(from).getTime()) / 86_400_000) + 1

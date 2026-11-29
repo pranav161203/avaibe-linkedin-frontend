@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { Demographics } from '@/pages/data/components/Demographics'
 import { Highlights } from '@/pages/data/components/Highlights'
-import { MetricsChart } from '@/pages/data/components/MetricsChart'
+import { MetricsChart } from '@/components/MetricsChart'
 import { FOLLOWER_METRICS } from '../constants'
 import { useSnapshots } from '../hooks/useSnapshots'
 import type { TabProps } from '../types'

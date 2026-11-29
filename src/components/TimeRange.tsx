@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
+import { ymd, uaeDate } from '@/lib/dates'
 
 /** A time range like LinkedIn's: a preset, or custom From/To dates (UAE dates, both inclusive). */
 export interface TimeRange {
@@ -21,15 +22,6 @@ const ROLLING = [
   { value: '365', label: 'Last 12 months' },
 ]
 
-/** What the analytics endpoints take: { days } for a preset, { from, to } for custom dates */
-export function rangeQuery(r: TimeRange): { days?: number; from?: string; to?: string } {
-  if (r.preset === 'custom') return { from: r.from || undefined, to: r.to || undefined }
-  if (r.preset === 'all') return {}
-  return { days: Number(r.preset) }
-}
-
-const ymd = (d: Date) => format(d, 'yyyy-MM-dd')
-const uaeDate = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date(iso))
 
 /** Client-side check for lists already loaded (e.g. the Posts table) */
 export function inRange(publishedIso: string, r: TimeRange): boolean {

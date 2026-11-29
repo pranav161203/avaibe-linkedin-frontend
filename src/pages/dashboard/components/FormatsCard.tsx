@@ -1,11 +1,11 @@
 import { Layers } from 'lucide-react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { CardHeading } from '@/components/common'
-import { inRange, type TimeRange } from '@/components/time-range'
+import { inRange, type TimeRange } from '@/components/TimeRange'
 import type { Post } from '@/lib/api'
 import { FORMAT_LABELS, fmtNumber } from '@/lib/format'
 import { Tip } from './ChartTip'
-import { median } from '../utils'
+import { median } from '@/lib/stats'
 
 export function FormatsCard({ posts, range, checkpoint }: { posts: Post[]; range: TimeRange; checkpoint: string }) {
   const by = new Map<string, number[]>()

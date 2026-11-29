@@ -40,7 +40,6 @@ export function AppRoutes() {
             <Route path="leads/pipeline" element={<P.PipelinePage />} />
             <Route path="leads/results" element={<P.LeadResultsPage />} />
 
-            <Route path="linkedin" element={<P.LinkedInPage />} />
             <Route path="settings" element={<P.SettingsPage />} />
             <Route path="profile" element={<P.ProfilePage />} />
 

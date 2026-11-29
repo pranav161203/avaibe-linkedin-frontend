@@ -1,5 +1,6 @@
 import type { Post, Snapshot } from '@/lib/api'
 import { MIN_FOR_TYPICAL } from '../constants/posts'
+import { median } from '@/lib/stats'
 
 export type SortKey = 'date' | 'impressions' | 'views' | 'clicks' | 'ctr' | 'reactions' | 'comments' | 'reposts' | 'vs'
 
@@ -14,13 +15,6 @@ export interface Row {
   comments: number | null
   reposts: number | null
   vs: number | null // impressions ÷ the account's typical post at the same age
-}
-
-const median = (v: number[]) => {
-  if (!v.length) return null
-  const s = [...v].sort((a, b) => a - b)
-  const m = Math.floor(s.length / 2)
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
 }
 
 /** First line of the caption, like LinkedIn's "Post title" */

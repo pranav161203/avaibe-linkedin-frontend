@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { todayUae } from '@/components/period'
+import { todayUae } from '@/lib/dates'
 import { useAccount } from '@/context/account'
 import { useAuth } from '@/context/auth'
 import type { Lead } from '@/lib/api'
 import { fmtNumber, fmtPct } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { LeadDialog } from './components/LeadDialog'
-import { Sources } from './components/LeadSources'
+import { LeadSources } from './components/LeadSources'
 import { StageTag } from './components/StageTag'
 import { Stat } from './components/Stat'
 import { SOURCE_LABEL, FROM_LINKEDIN, REPLY_TARGET_HOURS } from './constants'
@@ -80,7 +80,7 @@ export function LeadsLogPage() {
               hint={`Median time from enquiry${waiting ? ` · ${waiting} awaiting reply` : ''}`}
             />
           </div>
-          <Sources leads={leads} />
+          <LeadSources leads={leads} />
           <Card className="mt-4">
             <CardContent className="overflow-x-auto px-0">
               <Table>
@@ -107,12 +107,10 @@ export function LeadsLogPage() {
                       </TableCell>
                       <TableCell className="max-w-64 whitespace-normal">
                         <div>{SOURCE_LABEL[l.source]}</div>
-                        {l.post_id ? (
+                        {l.post_id && (
                           <Link to={`/posts/${l.post_id}`} className="line-clamp-1 text-xs text-muted-foreground underline-offset-2 hover:underline">
                             {l.post_title}
                           </Link>
-                        ) : (
-                          l.via_account_name && <div className="text-xs text-muted-foreground">{l.via_account_name}</div>
                         )}
                         {l.how_heard && <div className="line-clamp-1 text-xs text-muted-foreground italic">“{l.how_heard}”</div>}
                       </TableCell>

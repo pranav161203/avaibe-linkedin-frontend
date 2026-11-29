@@ -1,83 +1,53 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { CalendarClock, CheckCircle2, Copy, ExternalLink, Hourglass, Link2, Pencil, Send, Trash2, Undo2 } from 'lucide-react'
+import { CalendarClock, CheckCircle2, Copy, ExternalLink, Link2, Pencil, Trash2, Undo2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { PostRef } from '@/components/common'
-import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
-import { getPlannedImageUrl, ApiError, type LinkedInConnection, type PlannedPost, POST_GOALS } from '@/lib/api'
-import { dueByHand, PLANNED_FORMAT_LABELS } from '@/lib/publishing'
-import { cn } from '@/lib/utils'
+import { getPlannedImageUrl, type PlannedPost, POST_GOALS } from '@/lib/api'
+import { dueNow, PLANNED_FORMAT_LABELS } from '@/lib/publishing'
 import { ApproveDialog } from './ApproveDialog'
 import { FormatSummary } from './FormatSummary'
 import { MarkPostedDialog } from './MarkPostedDialog'
-import { STATUS } from '../constants'
-import { useMinutesLeft } from '../hooks/useMinutesLeft'
-import { plural, copyText } from '../utils'
-import { useDeletePlannedPost, usePlannedPostAction, useSchedulePlannedPost } from '@/pages/publishing/queries'
+import { DUE_BADGE, STATUS } from '../constants'
+import { copyText } from '../utils'
+import { useApprovePlannedPost, useDeletePlannedPost, useUnapprovePlannedPost } from '@/pages/publishing/queries'
 
 export function PlannedCard({
   p,
   accountId,
   accountName,
-  connection,
   showFormat,
   onEdit,
 }: {
   p: PlannedPost
   accountId: number
   accountName: string
-  connection?: LinkedInConnection
   showFormat: boolean
   onEdit: () => void
 }) {
   const tz = useTz()
-  const [confirmPublish, setConfirmPublish] = useState(false)
   const [reviewing, setReviewing] = useState(false)
   const [markPosted, setMarkPosted] = useState(false)
-  const action = usePlannedPostAction(accountId, p.id)
+  const approve = useApprovePlannedPost(accountId, p.id)
+  const unapprove = useUnapprovePlannedPost(accountId, p.id)
   const remove = useDeletePlannedPost(accountId, p.id)
-  const schedule = useSchedulePlannedPost(accountId, p.id)
-  const unpublished = p.status === 'draft' || p.status === 'failed' || p.status === 'missed'
-  const editable = unpublished || p.status === 'approved'
-  const auth = useAuth()
-  const waitMins = useMinutesLeft(p.retry_at)
-  const waiting = waitMins !== null
-  const autoRetry = waiting && p.status === 'approved'
+  const due = dueNow(p)
+  const badge = due ? DUE_BADGE : STATUS[p.status]
 
-  const run = (a: 'approve' | 'unapprove' | 'publish') =>
-    action.mutate(a, {
-      onSuccess: (res) => {
-        const r = res as PlannedPost
-        if (a === 'publish') {
-          if (r.status === 'published') toast.success('Published to LinkedIn')
-          else if (r.retry_at) {
-            const mins = Math.max(1, Math.ceil((new Date(r.retry_at).getTime() - Date.now()) / 60_000))
-            toast.info(
-              r.status === 'approved'
-                ? `LinkedIn is temporarily unavailable. Nothing was posted. Retrying automatically in about ${plural(mins)}.`
-                : `LinkedIn did not respond in time. Wait about ${plural(mins)} and check the profile before retrying.`,
-              { duration: 8000 },
-            )
-          } else toast.error(r.error ?? 'Publishing failed')
-        }
-        setConfirmPublish(false)
+  const onApprove = (now: boolean) =>
+    approve.mutate(now, {
+      onSuccess: () => {
+        setReviewing(false)
+        if (now) {
+          copyText(p.caption)
+          toast.success('Text copied. After posting on LinkedIn, select Mark as posted.', { duration: 8000 })
+        } else toast.success(`Approved for ${tz.weekday(p.scheduled_at!)} ${tz.dual(p.scheduled_at!)}. A reminder will appear then.`, { duration: 8000 })
       },
-      onError: (e) => {
-        if (e instanceof ApiError && e.status === 409 && e.message.startsWith('LinkedIn is temporarily unavailable')) toast.info(e.message)
-        else toast.error(e.message)
-        setConfirmPublish(false)
-      },
+      onError: (e) => toast.error(e.message),
     })
-
-  const badge = autoRetry
-    ? { label: 'Awaiting LinkedIn', cls: 'bg-warn/15 text-warn-fg border-warn/40' }
-    : waiting && p.status === 'failed'
-      ? { label: 'Retry later', cls: 'bg-warn/15 text-warn-fg border-warn/40' }
-      : STATUS[p.status]
 
   return (
     <div className="rounded-[1.8rem] bg-card p-5">
@@ -86,54 +56,48 @@ export function PlannedCard({
           <PostRef id={p.ref} />
           {showFormat && <Badge variant="outline">{PLANNED_FORMAT_LABELS[p.format]}</Badge>}
           <Badge variant="outline" className={badge.cls}>
-            {p.status === 'approved' && p.by_hand ? (dueByHand(p) ? 'Due: post manually' : 'Scheduled: manual post') : badge.label}
+            {badge.label}
           </Badge>
           <span className="inline-flex items-center gap-1 text-muted-foreground">
             <CalendarClock className="size-4" />
             {p.status === 'published' && p.published_at
-              ? `Published ${tz.weekday(p.published_at)} ${tz.dual(p.published_at)}`
+              ? `Posted ${tz.weekday(p.published_at)} ${tz.dual(p.published_at)}`
               : p.scheduled_at
-                ? `${p.manual ? 'Planned for ' : ''}${tz.weekday(p.scheduled_at)} ${tz.dual(p.scheduled_at)} · UAE slot ${p.scheduled_slot_uae}`
-                : p.manual
-                  ? 'No date planned'
-                  : 'Not scheduled'}
+                ? `${tz.weekday(p.scheduled_at)} ${tz.dual(p.scheduled_at)} · UAE slot ${p.scheduled_slot_uae}`
+                : 'No date planned'}
           </span>
-          {p.visibility === 'CONNECTIONS' && <Badge variant="secondary">Connections only</Badge>}
           {p.goal && <Badge variant="secondary">{POST_GOALS.find((g) => g.value === p.goal)?.label}</Badge>}
           {p.topic && <Badge variant="secondary">{p.topic}</Badge>}
         </div>
         <div className="flex shrink-0 flex-wrap gap-1.5 sm:max-w-[55%] sm:justify-end">
-          {editable && auth.can('admin') && (
+          {p.status !== 'published' && (
             <Button size="sm" variant="outline" onClick={onEdit}>
               <Pencil /> Edit
             </Button>
           )}
-          {unpublished && auth.can('admin') && (
-            <Button size="sm" onClick={() => setReviewing(true)} disabled={action.isPending}>
+          {p.status === 'draft' && (
+            <Button size="sm" onClick={() => setReviewing(true)} disabled={approve.isPending}>
               <CheckCircle2 /> Approve
             </Button>
           )}
-          {p.status === 'approved' && auth.can('admin') && (
+          {p.status === 'approved' && (
             <>
-              {!dueByHand(p) && (
-                <Button size="sm" variant="outline" onClick={() => run('unapprove')} disabled={action.isPending}>
-                  <Undo2 /> Unschedule
+              {!due && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={unapprove.isPending}
+                  onClick={() => unapprove.mutate(undefined, { onError: (e) => toast.error(e.message) })}
+                >
+                  <Undo2 /> Withdraw approval
                 </Button>
               )}
-              {p.by_hand ? (
-                <>
-                  <Button size="sm" variant="outline" onClick={() => copyText(p.caption)}>
-                    <Copy /> Copy text
-                  </Button>
-                  <Button size="sm" onClick={() => setMarkPosted(true)}>
-                    <Link2 /> Mark as posted
-                  </Button>
-                </>
-              ) : (
-                <Button size="sm" onClick={() => setConfirmPublish(true)} disabled={!connection || connection.expired || action.isPending || waiting}>
-                  <Send /> {waiting ? `Wait ${waitMins} min` : 'Publish now'}
-                </Button>
-              )}
+              <Button size="sm" variant="outline" onClick={() => copyText(p.caption)}>
+                <Copy /> Copy text
+              </Button>
+              <Button size="sm" onClick={() => setMarkPosted(true)}>
+                <Link2 /> Mark as posted
+              </Button>
             </>
           )}
           {p.status === 'published' && (
@@ -155,7 +119,7 @@ export function PlannedCard({
               )}
             </>
           )}
-          {p.status !== 'publishing' && p.status !== 'published' && auth.can('admin') && (
+          {p.status !== 'published' && (
             <Button
               size="icon-sm"
               variant="ghost"
@@ -179,83 +143,18 @@ export function PlannedCard({
 
       {markPosted && <MarkPostedDialog p={p} accountId={accountId} onClose={() => setMarkPosted(false)} />}
 
-      {waiting ? (
-        <div className="mt-3 flex gap-2 rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-xs">
-          <Hourglass className="mt-0.5 size-4 shrink-0 text-warn-fg" />
-          <div>
-            <p>{p.error}</p>
-            <p className="mt-1 font-medium">
-              {autoRetry ? 'Automatic retry' : 'Retry available'} in about {plural(waitMins ?? 1)} ({tz.dual(p.retry_at)})
-              {autoRetry && p.attempts > 1 && <span className="font-normal text-muted-foreground"> · attempt {p.attempts + 1}</span>}
-            </p>
-          </div>
-        </div>
-      ) : (
-        p.error &&
-        !(p.status === 'approved') && (
-          <p className={cn('mt-3 rounded-md px-3 py-2 text-xs', p.status === 'missed' ? 'bg-serious/10' : 'bg-bad/10 text-bad-fg')}>{p.error}</p>
-        )
-      )}
-      {!waiting && p.status === 'approved' && p.attempts > 0 && (
-        <p className="mt-3 flex items-center gap-2 rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-xs">
-          <Hourglass className="size-4 shrink-0 text-warn-fg" /> Retrying after an earlier LinkedIn error…
-        </p>
-      )}
-
       <ApproveDialog
         open={reviewing}
         onClose={() => setReviewing(false)}
         p={p}
         accountName={accountName}
-        connection={connection}
-        busy={action.isPending || schedule.isPending}
-        waitMins={waitMins}
+        busy={approve.isPending}
         onEdit={() => {
           setReviewing(false)
           onEdit()
         }}
-        onPublish={(how) =>
-          schedule.mutate(how !== 'scheduled', {
-            onSuccess: () => {
-              setReviewing(false)
-              if (how === 'now') run('publish')
-              else if (how === 'scheduled')
-                toast.success(
-                  p.by_hand
-                    ? `Scheduled for ${tz.weekday(p.scheduled_at!)} ${tz.dual(p.scheduled_at!)}. A reminder will appear to post it manually.`
-                    : `Scheduled for ${tz.weekday(p.scheduled_at!)} ${tz.dual(p.scheduled_at!)}.`,
-                  { duration: 8000 },
-                )
-              else {
-                copyText(p.caption)
-                toast.success('Text copied. After posting on LinkedIn, select Mark as posted.', { duration: 8000 })
-              }
-            },
-            onError: (e) => toast.error(e.message),
-          })
-        }
+        onApprove={onApprove}
       />
-
-      <Dialog open={confirmPublish} onOpenChange={setConfirmPublish}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Publish to LinkedIn now?</DialogTitle>
-            <DialogDescription>
-              This posts {p.visibility === 'PUBLIC' ? 'publicly' : 'to connections'} on <b>{connection?.name}</b>'s LinkedIn profile
-              immediately. Once published, it can only be removed on LinkedIn.
-            </DialogDescription>
-          </DialogHeader>
-          <p className="line-clamp-6 rounded-md bg-muted/50 p-3 text-sm whitespace-pre-wrap">{p.caption}</p>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmPublish(false)}>
-              Cancel
-            </Button>
-            <Button onClick={() => run('publish')} disabled={action.isPending}>
-              <Send /> {action.isPending ? 'Publishing…' : 'Publish'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

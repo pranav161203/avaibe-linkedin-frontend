@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { deletePlannedPost, getPlannedPosts, markPlannedPosted, plannedPostAction } from '@/lib/api'
+import { deletePlannedPost, getPlannedPosts, importPlan, markPlannedPosted, plannedPostAction } from '@/lib/api'
 import { queryClient } from '@/providers'
 
 export const invalidatePlanned = (accountId: number) => {
@@ -18,16 +18,16 @@ export const useGetPlannedPosts = (accountId: number | undefined) => {
   })
 }
 
-export const usePlannedPostAction = (accountId: number, id: number) => {
+export const useApprovePlannedPost = (accountId: number, id: number) => {
   return useMutation({
-    mutationFn: (action: 'approve' | 'unapprove' | 'publish') => plannedPostAction({ id, action }),
+    mutationFn: (now: boolean) => plannedPostAction({ id, action: 'approve', now }),
     onSettled: () => invalidatePlanned(accountId),
   })
 }
 
-export const useSchedulePlannedPost = (accountId: number, id: number) => {
+export const useUnapprovePlannedPost = (accountId: number, id: number) => {
   return useMutation({
-    mutationFn: (now: boolean) => plannedPostAction({ id, action: 'approve', now }),
+    mutationFn: () => plannedPostAction({ id, action: 'unapprove' }),
     onSettled: () => invalidatePlanned(accountId),
   })
 }
@@ -43,5 +43,15 @@ export const useMarkPlannedPosted = (accountId: number, id: number) => {
   return useMutation({
     mutationFn: (postUrl: string) => markPlannedPosted({ id, postUrl }),
     onSettled: () => invalidatePlanned(accountId),
+  })
+}
+
+/** The Excel plan: checked first (confirm=false), then imported as drafts (confirm=true) */
+export const useImportPlan = (accountId: number) => {
+  return useMutation({
+    mutationFn: ({ file, confirm }: { file: File; confirm: boolean }) => importPlan({ accountId, file, confirm }),
+    onSuccess: (_r, { confirm }) => {
+      if (confirm) invalidatePlanned(accountId)
+    },
   })
 }

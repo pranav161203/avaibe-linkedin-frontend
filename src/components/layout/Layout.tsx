@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAccount } from '@/context/account'
 import { useAuth } from '@/context/auth'
 
-const SETUP_PATHS = ['/settings', '/profile', '/linkedin']
+const SETUP_PATHS = ['/settings', '/profile']
 
 function NoAccountsYet({ canAdd }: { canAdd: boolean }) {
   const [adding, setAdding] = useState(false)
@@ -84,8 +84,7 @@ export function Layout() {
           </button>
           {import.meta.env.DEV && (
             <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
-              Dev only: the API at <code>/api</code> isn’t answering ({auth.error.message}). Start the backend, or run{' '}
-              <code>npm run dev</code> to work on the UI with sample data.
+              Dev only: the API at <code>/api</code> isn’t answering ({auth.error.message}). Start the backend (see the README).
             </p>
           )}
         </div>

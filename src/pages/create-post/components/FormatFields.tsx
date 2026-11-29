@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label'
 import { SimpleSelect } from '@/components/common'
 import { getPlannedImageUrl, type PlannedDetails, type PlannedFormat, type PlannedPost } from '@/lib/api'
 import { FilePreview, MediaPicker } from './MediaPicker'
-import { DURATION_LABELS } from '../constants'
+import { DURATION_LABELS } from '@/lib/publishing'
 
 export function FormatFields(props: {
   format: PlannedFormat

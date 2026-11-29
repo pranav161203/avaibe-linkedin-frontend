@@ -5,13 +5,15 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/context/auth'
-import { register } from '@/lib/api'
+import { useRegister } from './queries'
 import type { LinkRequested } from '@/types/api'
-import { AuthShell, Field, FormError } from './components/AuthShell'
+import { AuthShell } from './components/AuthShell'
+import { Field, FormError } from '@/components/FormField'
 import { DevLink } from './components/DevLink'
 import { InviteSignUp } from './components/InviteSignUp'
-import { PasswordChecklist } from './components/PasswordChecklist'
-import { PasswordInput, passwordProblem } from './components/PasswordInput'
+import { PasswordChecklist } from '@/components/PasswordChecklist'
+import { PasswordInput } from '@/components/PasswordInput'
+import { passwordProblem } from '@/lib/password'
 import { detailsToInput, EMPTY_DETAILS, PersonalDetailsFields, type DetailsErrors, type PersonalDetails } from './components/PersonalDetailsFields'
 import { EMAIL } from './constants'
 
@@ -26,6 +28,7 @@ export function SignUpPage() {
 type Errors = DetailsErrors & { email?: string; password?: string; confirm?: string }
 
 function CreateAccount() {
+  const register = useRegister()
   const { me, signedIn, isLoading } = useAuth()
   const navigate = useNavigate()
   const [details, setDetails] = useState<PersonalDetails>(EMPTY_DETAILS)
@@ -74,7 +77,7 @@ function CreateAccount() {
     setBusy(true)
     setServerError(null)
     try {
-      setSent(await register({ ...result.input, email: email.trim(), password }))
+      setSent(await register.mutateAsync({ ...result.input, email: email.trim(), password }))
       setPassword('')
       setConfirm('')
     } catch (err) {

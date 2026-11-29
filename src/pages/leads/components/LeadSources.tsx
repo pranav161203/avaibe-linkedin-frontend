@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import type { Lead } from '@/lib/api'
 import { SOURCE_LABEL } from '../constants'
 
-export function Sources({ leads }: { leads: Lead[] }) {
+export function LeadSources({ leads }: { leads: Lead[] }) {
   const group = (key: (l: Lead) => string | null) => {
     const m = new Map<string, { n: number; won: number; uae: number }>()
     for (const l of leads) {
@@ -18,7 +18,6 @@ export function Sources({ leads }: { leads: Lead[] }) {
   }
   const bySource = group((l) => SOURCE_LABEL[l.source])
   const byTopic = group((l) => l.post_topic ?? (l.post_id ? 'Untagged post' : null))
-  const byProfile = group((l) => l.via_account_name)
   const max = Math.max(1, ...bySource.map(([, g]) => g.n))
   const List = ({ title, rows, note }: { title: string; rows: [string, { n: number; won: number; uae: number }][]; note?: string }) => (
     <div>
@@ -50,10 +49,9 @@ export function Sources({ leads }: { leads: Lead[] }) {
         <div className="text-sm font-medium">Where leads come from</div>
         <p className="text-xs text-muted-foreground">Small samples are not conclusive. Wait for a consistent pattern across several leads before changing strategy.</p>
       </CardHeader>
-      <CardContent className="grid gap-6 md:grid-cols-3">
+      <CardContent className="grid gap-6 md:grid-cols-2">
         <List title="By source" rows={bySource} />
         <List title="By post topic" rows={byTopic} note="Link leads to their source post to see which topics generate enquiries." />
-        <List title="By profile" rows={byProfile} note="Record the page or profile each lead came through to compare them." />
       </CardContent>
     </Card>
   )

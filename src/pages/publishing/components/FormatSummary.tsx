@@ -1,6 +1,6 @@
 import { ExternalLink, FileText, ListChecks } from 'lucide-react'
 import { getPlannedMediaUrl, type PlannedPost } from '@/lib/api'
-import { DURATION_LABELS } from '@/pages/create-post/constants'
+import { DURATION_LABELS } from '@/lib/publishing'
 
 export function FormatSummary({ p }: { p: PlannedPost }) {
   const d = p.details

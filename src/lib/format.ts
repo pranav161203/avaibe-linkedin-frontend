@@ -43,17 +43,6 @@ export const DIMENSION_LABELS: Record<string, string> = {
   company: 'Company',
 }
 
-export const AUDIENCE_METRICS = new Set([
-  'uae_impressions',
-  'education_impressions',
-  'decision_maker_impressions',
-  'uae_share',
-  'education_share',
-  'decision_maker_share',
-])
-
-const RATE_METRICS = new Set(['engagement_rate', 'click_rate', 'uae_share', 'education_share', 'decision_maker_share'])
-
 export function fmtNumber(v: number | null | undefined, digits = 0): string {
   if (v === null || v === undefined) return '—'
   return v.toLocaleString('en-US', { maximumFractionDigits: digits })
@@ -62,11 +51,6 @@ export function fmtNumber(v: number | null | undefined, digits = 0): string {
 export function fmtPct(v: number | null | undefined): string {
   if (v === null || v === undefined) return '—'
   return `${(v * 100).toFixed(1)}%`
-}
-
-export function fmtMetric(metric: string, v: number | null | undefined): string {
-  if (RATE_METRICS.has(metric)) return fmtPct(v)
-  return fmtNumber(v, metric.endsWith('_impressions') ? 0 : 1)
 }
 
 export function metricLabel(m: string): string {

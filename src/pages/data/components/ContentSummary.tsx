@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { format, parseISO } from 'date-fns'
 import type { Post } from '@/lib/api'
 import { FORMAT_LABELS, fmtNumber } from '@/lib/format'
-import { postDate, postImpressions, median } from '../utils'
+import { postDate, postImpressions } from '../utils'
+import { median } from '@/lib/stats'
 
 export function ContentSummary({ periodPosts, allPosts }: { periodPosts: Post[]; allPosts: Post[] }) {
   const typical = median(allPosts.map(postImpressions).filter((v): v is number => v != null))

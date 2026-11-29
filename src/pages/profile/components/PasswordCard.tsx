@@ -5,14 +5,17 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Section } from '@/components/common'
 import { useAuth } from '@/context/auth'
-import { changePassword } from '@/lib/api'
-import { PASSWORD_HINT, PasswordInput, passwordProblem } from '@/pages/auth/components/PasswordInput'
+import { useChangePassword } from '@/pages/profile/queries'
+import { PasswordChecklist } from '@/components/PasswordChecklist'
+import { PasswordInput } from '@/components/PasswordInput'
+import { passwordProblem } from '@/lib/password'
 import { useQueryClient } from '@tanstack/react-query'
 
 /** Change (or, for Microsoft-only accounts, set) your password. Other devices are signed out. */
 export function PasswordCard() {
   const { user } = useAuth()
   const qc = useQueryClient()
+  const changePassword = useChangePassword()
   const hasPassword = !!user?.has_password
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
@@ -26,7 +29,7 @@ export function PasswordCard() {
     if (next !== confirm) return toast.error('Passwords do not match.')
     setBusy(true)
     try {
-      await changePassword({ current, new: next })
+      await changePassword.mutateAsync({ current, new: next })
       toast.success('Password updated. Other sessions have been signed out.')
       setCurrent('')
       setNext('')
@@ -57,7 +60,7 @@ export function PasswordCard() {
         <div className="space-y-1.5">
           <Label htmlFor="pw-new">New password</Label>
           <PasswordInput id="pw-new" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
-          <p className="text-xs text-muted-foreground">{PASSWORD_HINT}</p>
+          <PasswordChecklist password={next} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="pw-confirm">New password again</Label>

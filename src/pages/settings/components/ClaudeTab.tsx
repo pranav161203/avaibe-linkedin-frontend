@@ -9,7 +9,7 @@ import { useAuth } from '@/context/auth'
 export function ClaudeTab() {
   const { data, isLoading } = useGetClaudeStatus()
   const settings = useGetSettings()
-  const isOwner = useAuth().user?.role === 'superadmin'
+  const { isOwner } = useAuth()
   if (isLoading || !data) return <Skeleton className="h-48" />
   const u = data.usage
   return (

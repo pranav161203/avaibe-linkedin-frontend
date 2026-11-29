@@ -6,11 +6,10 @@ import { SimpleSelect } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { DatePicker, DateTimeFields } from '@/components/date-picker'
+import { DatePicker, DateTimeFields } from '@/components/DatePicker'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { todayUae } from '@/components/period'
-import { useAccount } from '@/context/account'
+import { todayUae } from '@/lib/dates'
 import { isoToZonedInput, UAE, zonedInputToIso } from '@/context/timezone'
 import type { Lead, LeadInput, LeadSource, LeadStage } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -20,11 +19,8 @@ import { useGetPosts } from '@/pages/data/queries'
 import { useSaveLead } from '@/pages/leads/queries'
 
 export function LeadDialog({ accountId, initial, onClose }: { accountId: number; initial?: Lead; onClose: () => void }) {
-  const { accounts, account } = useAccount()
   const { data: posts = [] } = useGetPosts(accountId)
   const save = useSaveLead(accountId)
-  const root = account?.parent_id ?? account?.id
-  const profiles = accounts.filter((a) => a.id === root || a.parent_id === root)
   const [f, setF] = useState<LeadInput>(
     initial
       ? toInput(initial)
@@ -33,7 +29,6 @@ export function LeadDialog({ accountId, initial, onClose }: { accountId: number;
           received_on: todayUae(),
           source: 'company_post',
           post_id: null,
-          via_account_id: null,
           company: '',
           industry: null,
           in_uae: null,
@@ -134,16 +129,6 @@ export function LeadDialog({ accountId, initial, onClose }: { accountId: number;
         </button>
         {more && (
           <div className="grid gap-3 sm:grid-cols-2">
-            {profiles.length > 1 && (
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label>Page or profile</Label>
-                <SimpleSelect
-                  value={String(f.via_account_id ?? '')}
-                  onChange={(v) => set('via_account_id', v ? Number(v) : null)}
-                  options={[{ value: '', label: 'Not sure' }, ...profiles.map((a) => ({ value: String(a.id), label: a.name }))]}
-                />
-              </div>
-            )}
             <div className="space-y-1.5">
               <Label htmlFor="l-industry">Industry</Label>
               <Input id="l-industry" value={f.industry ?? ''} onChange={(e) => set('industry', text(e.target.value))} placeholder="For example: Education" />

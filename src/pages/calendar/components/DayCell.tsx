@@ -51,22 +51,12 @@ export function DayCell({
         </span>
       </div>
     )),
-    ...posts.map((p) => {
-      const mine = p.account_id === accountId
-      return (
-        <div
-          key={`p-${p.id}`}
-          title={`${p.account_name}: ${p.title}`}
-          className={cn(
-            'flex items-center gap-1 truncate rounded px-1 text-[11px] leading-4',
-            mine ? 'bg-primary/10 text-foreground' : 'border border-primary/40 text-muted-foreground',
-          )}
-        >
-          <span className="shrink-0 tabular-nums">{p.time ?? '·'}</span>
-          <span className="truncate">{mine ? postFormat(p.format) : p.account_name.split(' ')[0]}</span>
-        </div>
-      )
-    }),
+    ...posts.map((p) => (
+      <div key={`p-${p.id}`} title={p.title} className="flex items-center gap-1 truncate rounded bg-primary/10 px-1 text-[11px] leading-4 text-foreground">
+        <span className="shrink-0 tabular-nums">{p.time ?? '·'}</span>
+        <span className="truncate">{postFormat(p.format)}</span>
+      </div>
+    )),
     ...planned.map((p) => (
       <div
         key={`pl-${p.id}`}

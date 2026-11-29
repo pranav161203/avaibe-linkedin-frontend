@@ -1,18 +1,17 @@
 /**
  * New post → Import from Excel. Three steps in one window: get the template, fill it, upload.
- * The file is checked first (nothing saved); only then "Import N posts" saves the ready rows as Unpublished.
+ * The file is checked first (nothing saved); only then "Import N posts" saves the ready rows as drafts.
  */
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { CircleAlert, CircleCheck, Copy, Download, FileSpreadsheet, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useTz } from '@/context/timezone'
-import { importPlan, PLAN_TEMPLATE_URL, POST_GOALS, type PlanImportResult } from '@/lib/api'
+import { PLAN_TEMPLATE_URL, POST_GOALS, type PlanImportResult } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { invalidatePlanned } from '@/pages/publishing/queries'
+import { useImportPlan } from '@/pages/publishing/queries'
 
 const FORMAT_NAME: Record<string, string> = { text: 'Text', image: 'Image', carousel: 'Carousel', video: 'Video', article: 'Article', poll: 'Poll' }
 
@@ -35,22 +34,21 @@ export function ImportPlanDialog({ accountId, accountName, onClose }: { accountI
   const [file, setFile] = useState<File | null>(null)
   const [check, setCheck] = useState<PlanImportResult | null>(null)
 
-  const run = useMutation({ mutationFn: importPlan })
+  const run = useImportPlan(accountId)
   const checkFile = (f: File) => {
     setFile(f)
     setCheck(null)
-    run.mutate({ accountId, file: f, confirm: false }, { onSuccess: setCheck, onError: (e) => toast.error(e.message) })
+    run.mutate({ file: f, confirm: false }, { onSuccess: setCheck, onError: (e) => toast.error(e.message) })
   }
   const doImport = () =>
     file &&
     run.mutate(
-      { accountId, file, confirm: true },
+      { file, confirm: true },
       {
         onSuccess: (r) => {
-          invalidatePlanned(accountId)
           const refs = r.refs.length > 1 ? ` (${r.refs[0]} to ${r.refs[r.refs.length - 1]})` : r.refs.length ? ` (${r.refs[0]})` : ''
           toast.success(`Imported ${r.created} post${r.created === 1 ? '' : 's'}${refs}`, {
-            description: 'Added to Publishing as unpublished. Review each post and add media before scheduling.',
+            description: 'Added to Publishing as drafts. Review each post and add media before approving it.',
             action: { label: 'Open Publishing', onClick: () => navigate('/publishing') },
           })
           onClose()
@@ -69,8 +67,7 @@ export function ImportPlanDialog({ accountId, accountName, onClose }: { accountI
         <DialogHeader>
           <DialogTitle>Import posts from Excel</DialogTitle>
           <DialogDescription>
-            Plan many posts at once for <b className="font-medium text-foreground">{accountName}</b>. Each one is added as Unpublished, so nothing goes out until you schedule or
-            publish it.
+            Plan many posts at once for <b className="font-medium text-foreground">{accountName}</b>. Each one is added as a draft, to review and approve in Publishing.
           </DialogDescription>
         </DialogHeader>
 

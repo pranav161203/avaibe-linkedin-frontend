@@ -30,7 +30,7 @@ export function RingsCard({
   posts,
 }: {
   /** UAE share of followers (0–1), with the total and date it's from; null for accounts without demographics */
-  uae: { share: number | null; total: number | null; asOf: string | null; to: string } | null
+  uae: { share: number | null; total: number | null; asOf: string | null; to: string }
   posts: { count: number; usual: number | null; month: string; to: string }
 }) {
   return (

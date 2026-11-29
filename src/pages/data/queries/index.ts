@@ -1,7 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   createPost,
-  deletePageAudience,
   deletePost,
   deleteSnapshot,
   getDueSnapshots,
@@ -12,20 +11,18 @@ import {
   getPosts,
   importCsv,
   importLinkedInExport,
-  savePageAudience,
   savePostAudience,
   saveSnapshot,
   updatePost,
   type AudienceRow,
   type Checkpoint,
   type CheckpointQ,
-  type PageAudienceInput,
   type PostInput,
   type SnapshotInput,
 } from '@/lib/api'
 import { queryClient } from '@/providers'
 
-export const invalidateAccountData = (accountId: number, postId?: number) => {
+const invalidateAccountData = (accountId: number, postId?: number) => {
   queryClient.invalidateQueries({ queryKey: ['posts'] })
   queryClient.invalidateQueries({ queryKey: ['analytics', accountId] })
   if (postId) queryClient.invalidateQueries({ queryKey: ['post', postId] })
@@ -121,20 +118,6 @@ export const useSavePostAudience = (postId: number, accountId: number) => {
   })
 }
 
-export const useSavePageAudience = (accountId: number) => {
-  return useMutation({
-    mutationFn: (body: PageAudienceInput) => savePageAudience({ accountId, body }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['page-audience', accountId] }),
-  })
-}
-
-export const useDeletePageAudience = (accountId: number) => {
-  return useMutation({
-    mutationFn: ({ as_of, audience }: { as_of: string; audience: string }) => deletePageAudience({ accountId, as_of, audience }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['page-audience', accountId] }),
-  })
-}
-
 export const useImportCsv = (accountId: number) => {
   return useMutation({
     mutationFn: (file: File) => importCsv({ accountId, file }),
@@ -144,13 +127,11 @@ export const useImportCsv = (accountId: number) => {
 
 export const useImportLinkedInExport = (accountId: number) => {
   return useMutation({
-    mutationFn: ({ files, exportedOn, confirmProfile }: { files: File[]; exportedOn: string | null; confirmProfile?: boolean }) =>
-      importLinkedInExport({ accountId, files, exportedOn, confirmProfile }),
+    mutationFn: ({ files, exportedOn }: { files: File[]; exportedOn: string | null }) => importLinkedInExport({ accountId, files, exportedOn }),
     onSuccess: () => {
       invalidateAccountData(accountId)
       queryClient.invalidateQueries({ queryKey: ['page-daily', accountId] })
       queryClient.invalidateQueries({ queryKey: ['page-audience', accountId] })
-      queryClient.invalidateQueries({ queryKey: ['last-imports', accountId] })
     },
   })
 }

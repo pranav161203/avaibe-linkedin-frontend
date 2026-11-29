@@ -7,6 +7,7 @@ import type { PageAudienceSnapshot } from '@/lib/api'
 import { fmtNumber, fmtPct } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { IconTile } from '@/components/common'
+import { Segmented } from '@/components/Segmented'
 
 const DIM_LABELS: Record<string, string> = {
   country: 'Country',
@@ -83,23 +84,7 @@ export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapsho
               {total != null && ` · ${fmtNumber(total)} ${noun}`}
             </div>
           </div>
-          <div role="tablist" aria-label="Breakdown" className="flex flex-wrap gap-1 rounded-lg bg-secondary p-1">
-            {dims.map((d) => (
-              <button
-                key={d}
-                role="tab"
-                type="button"
-                aria-selected={d === active}
-                onClick={() => setDim(d)}
-                className={cn(
-                  'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
-                  d === active ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {DIM_LABELS[d]}
-              </button>
-            ))}
-          </div>
+          <Segmented label="Breakdown" options={dims.map((d) => ({ value: d, label: DIM_LABELS[d] }))} value={active} onChange={setDim} />
         </div>
       </CardHeader>
       <CardContent>

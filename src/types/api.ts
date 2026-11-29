@@ -46,7 +46,6 @@ export interface Me {
   } | null
   /** Without a company: invitations waiting for this email, to accept in the app */
   invitations?: { id: number; company: string; invited_by: string | null }[]
-  allowed_account_ids?: number[]
   default_account_id?: number | null
 }
 
@@ -67,8 +66,6 @@ export interface TeamMember {
 export interface Invitation {
   id: number
   email: string
-  /** Always "admin": the super admin role is only ever handed over */
-  role: Role
   invited_by: string | null
   created_at: string | null
   expires_at: string | null
@@ -152,13 +149,6 @@ export interface PersonalDetailsInput {
   phone: string
 }
 
-/** What an email confirmation link is for (self-service sign-up) */
-export interface RegistrationInfo {
-  email: string
-  first_name: string
-  last_name: string
-}
-
 /** Reply to a sign-up or reset request. dev_link only in local development without a mail server. */
 export interface LinkRequested {
   requested: boolean
@@ -168,7 +158,6 @@ export interface LinkRequested {
 
 export interface InvitationInfo {
   email: string
-  role: Role
   company: string
 }
 
@@ -234,6 +223,7 @@ export interface ClaudeStatus {
 
 export type IdeaType = 'post' | 'campaign' | 'outreach' | 'brand' | 'seo_aeo' | 'leads' | 'sales'
 
+/** founder_post / founder_profile: only on older leads (profiles are hidden); new leads can't use them */
 export type LeadSource = 'company_post' | 'founder_post' | 'company_page' | 'founder_profile' | 'website' | 'referral' | 'event' | 'other'
 export type LeadStage = 'new' | 'talking' | 'proposal' | 'won' | 'lost'
 
@@ -242,7 +232,6 @@ export interface LeadInput {
   received_on: string
   source: LeadSource
   post_id: number | null
-  via_account_id: number | null
   company: string
   industry: string | null
   in_uae: boolean | null
@@ -268,7 +257,6 @@ export interface Lead extends LeadInput {
   post_topic: string | null
   post_format: string | null
   post_date: string | null
-  via_account_name: string | null
   updated_at: string
 }
 type Level = 'low' | 'medium' | 'high'
@@ -328,19 +316,9 @@ export interface Competitor {
 export interface CompetitorsData {
   competitors: Competitor[]
 }
-export interface MemberTotalsData {
-  as_of: string | null
-  followers: number | null
-  totals: Partial<Record<
-    | 'IMPRESSION' | 'MEMBERS_REACHED' | 'REACTION' | 'COMMENT' | 'RESHARE' | 'POST_SAVE' | 'POST_SEND' | 'LINK_CLICKS'
-    | 'FOLLOWER_GAINED_FROM_CONTENT' | 'PROFILE_VIEW_FROM_CONTENT',
-    number
-  >>
-}
 export interface AccountDocs {
   page_checklist: PageChecklistData
   competitors: CompetitorsData
-  member_totals: MemberTotalsData
 }
 export interface AccountDoc<K extends keyof AccountDocs> {
   kind: K
@@ -397,23 +375,8 @@ export interface IdeasState {
   running: boolean
 }
 
-export interface LinkedInConfig {
-  configured: boolean
-  missing: string[]
-}
-
-export interface LinkedInConnection {
-  account_id: number
-  name: string | null
-  email: string | null
-  picture_url: string | null
-  expires_at: string
-  expired: boolean
-  days_left: number
-  connected_at: string | null
-}
-
-export type PlannedStatus = 'draft' | 'approved' | 'publishing' | 'published' | 'failed' | 'missed'
+/** draft -> approved (ready to post at its planned time) -> published (marked as posted) */
+export type PlannedStatus = 'draft' | 'approved' | 'published'
 
 export const PLANNED_FORMATS = ['text', 'image', 'carousel', 'video', 'article', 'poll'] as const
 export type PlannedFormat = (typeof PLANNED_FORMATS)[number]
@@ -437,15 +400,12 @@ export interface PlannedPost {
   account_id: number
   format: PlannedFormat
   goal: PostGoal | null
-  manual: boolean
-  by_hand: boolean
   details: PlannedDetails
   has_media: boolean
   media_name: string | null
   caption: string
   has_image: boolean
   image_alt: string | null
-  visibility: 'PUBLIC' | 'CONNECTIONS'
   scheduled_at: string | null
   scheduled_at_uae: string | null
   scheduled_day_uae: string | null
@@ -459,9 +419,6 @@ export interface PlannedPost {
   published_at: string | null
   linkedin_urn: string | null
   post_id: number | null
-  error: string | null
-  retry_at: string | null
-  attempts: number
 }
 
 export interface PlannedPostInput {
@@ -470,7 +427,6 @@ export interface PlannedPostInput {
   details: PlannedDetails
   caption: string
   image_alt: string | null
-  visibility: 'PUBLIC' | 'CONNECTIONS'
   scheduled_at: string | null
   goal: PostGoal
   topic: string | null
@@ -489,11 +445,10 @@ export const POST_GOALS: { value: PostGoal; label: string; hint: string }[] = [
 export interface Account {
   id: number
   name: string
-  kind: 'company' | 'founder' | 'personal'
+  /** The app works with company pages only */
+  kind: 'company'
   linkedin_url: string | null
   is_test: boolean
-  parent_id?: number | null
-  company_id?: number | null
 }
 
 export interface Classification {
@@ -511,9 +466,6 @@ export type Snapshot = {
   engagements: number | null
   engagement_rate: number | null
   click_rate: number | null
-  saves?: number | null
-  sends?: number | null
-  profile_views?: number | null
 } & Record<MetricField, number | null>
 
 export interface PostSummary {
@@ -591,13 +543,6 @@ export interface PageAudienceSnapshot {
   shares: Shares
 }
 
-export interface PageAudienceInput {
-  as_of: string
-  audience: 'followers' | 'visitors'
-  total: number | null
-  rows: PageAudienceRow[]
-}
-
 export interface PostInput {
   account_id: number
   post_url: string | null
@@ -634,110 +579,6 @@ export interface Overview extends AudienceStats {
   total_followers_gained: number | null
 }
 
-export interface RankedRow {
-  post: PostSummary
-  checkpoint: string
-  value: number | null
-  impressions: number | null
-  engagements: number | null
-  engagement_rate: number | null
-  clicks: number | null
-  comments: number | null
-  classification: Classification | null
-}
-
-export interface Rankings {
-  metric: string
-  checkpoint: string
-  top: RankedRow[]
-  bottom: RankedRow[]
-  note: string | null
-}
-
-export interface FormatRow extends AudienceStats {
-  format: PostFormat
-  posts: number
-  median_impressions: number | null
-  median_engagement_rate: number | null
-  median_clicks: number | null
-  median_comments: number | null
-  key_metric: string
-  median_key_metric: number | null
-  followers_gained: number | null
-}
-
-export interface HeatCell {
-  day: string
-  slot: string
-  posts: number
-  median: number | null
-  low_confidence: boolean
-}
-
-export interface SlotSuggestion {
-  day: string
-  slot: string
-  median: number
-  posts: number
-}
-
-export interface Heatmap {
-  metric: string
-  checkpoint: string
-  format: string | null
-  days: string[]
-  slots: string[]
-  min_posts_per_slot: number
-  overall_median?: number | null
-  posts_without_time: number
-  cells: HeatCell[]
-  suggestion: SlotSuggestion | null
-}
-
-export interface BestSlot {
-  format: PostFormat
-  metric: string
-  posts: number
-  suggestion: SlotSuggestion | null
-}
-
-export interface GroupRow extends AudienceStats {
-  key: string
-  posts: number
-  median_impressions: number | null
-  median_engagement_rate: number | null
-  median_comments: number | null
-  median_clicks: number | null
-  followers_gained: number | null
-}
-
-export interface WindowStats extends AudienceStats {
-  posts: number
-  total_impressions: number | null
-  median_impressions: number | null
-  median_engagement_rate: number | null
-  total_clicks: number | null
-  followers_gained: number | null
-}
-
-export type Trend = 'improving' | 'declining' | 'stable' | 'unknown'
-
-export interface Consistency {
-  checkpoint: string
-  windows: {
-    days: number
-    current: WindowStats
-    previous: WindowStats
-    median_impressions_trend: Trend
-    engagement_rate_trend: Trend
-    followers_trend: Trend
-    uae_impressions_trend: Trend
-  }[]
-  weekly_posts: { week_start: string; posts: number }[]
-  weeks_without_posts: number
-  format_share_90d: { format: PostFormat; impressions: number; share: number | null }[]
-  dominant_format_90d: { format: PostFormat; impressions: number; share: number } | null
-}
 
 export interface DueSnapshot {
   post_id: number
@@ -923,11 +764,8 @@ export interface ChatTurn {
   searches?: number
 }
 
-export type LastImports = Partial<Record<'content' | 'followers' | 'visitors', { at: string | null; exported_on: string; file: string | null }>>
-
 export interface ExportImportResult {
   account: string
-  account_kind: Account['kind']
   files: ExportFileResult[]
 }
 
@@ -959,8 +797,6 @@ export interface CalendarPost {
   id: number
   ref: string | null
   account_id: number
-  account_name: string
-  account_kind: string
   date: string
   time: string | null
   format: string
@@ -1024,33 +860,11 @@ export type CalendarTiming =
 export interface CalendarData {
   from: string
   to: string
-  accounts: { id: number; name: string; kind: string }[]
   posts: CalendarPost[]
   planned: CalendarPlanned[]
   items: CalendarItem[]
   timing: CalendarTiming
   dates_cover: [number, number]
-}
-
-export interface TimingModel {
-  metric: string
-  metric_label: string
-  checkpoint: string
-  posts_used: number
-  posts_without_time: number
-  prior: number
-  min_posts: number
-  ready: boolean
-  reason?: string
-  days?: TimingEffect[]
-  slots?: TimingEffect[]
-  special?: TimingEffect[]
-  ramadan_slots?: TimingEffect[]
-  formats?: { key: string; posts: number; lift: number }[]
-  topics?: { key: string; posts: number; lift: number }[]
-  spread?: { day: number | null; slot: number | null; format: number | null; topic: number | null }
-  backtest?: TimingBacktest
-  upcoming?: DateAdvice[]
 }
 
 export type SettingsSection = 'segments' | 'performance' | 'brand'

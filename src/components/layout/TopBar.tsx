@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { addDays, format, parseISO } from 'date-fns'
-import { AlertTriangle, Bell, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, Clock, Hourglass, Link2, LogOut, Monitor, Moon, Sun, UserRound } from 'lucide-react'
+import { Bell, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, Clock, Hourglass, LogOut, Monitor, Moon, Sun, UserRound } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import {
   DropdownMenu,
@@ -20,11 +20,11 @@ import {
 import { useTheme, type Theme } from '@/context/theme'
 import { useTz, ZONES, type ZoneId } from '@/context/timezone'
 import { UserAvatar } from '@/components/layout/UserAvatar'
-import { todayUae, ymd } from '@/components/period'
+import { todayUae, ymd } from '@/lib/dates'
 import { useAccount } from '@/context/account'
 import { useAuth } from '@/context/auth'
 import { useMe } from '@/lib/me'
-import { dueByHand } from '@/lib/publishing'
+import { dueNow } from '@/lib/publishing'
 import { cn } from '@/lib/utils'
 import { useGetCalendarItems } from '@/pages/calendar/queries'
 import { useGetPlannedPosts } from '@/pages/publishing/queries'
@@ -40,7 +40,7 @@ export function TopBar() {
 
 interface Note {
   key: string
-  tone: 'alert' | 'todo' | 'info'
+  tone: 'todo' | 'info'
   icon: typeof Bell
   text: string
   sub?: string
@@ -69,29 +69,18 @@ function useNotes(): Note[] {
   return useMemo(() => {
     const notes: Note[] = []
     const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-    const problems = planned.filter((p) => p.status === 'failed' || p.status === 'missed').length
-    if (problems) {
-      notes.push({
-        key: `problem:${problems}`,
-        tone: 'alert',
-        icon: AlertTriangle,
-        text: `${plural(problems, 'post', 'posts')} failed or missed ${problems === 1 ? 'its' : 'their'} scheduled time`,
-        sub: 'Review and reschedule',
-        to: '/publishing?status=problem',
-      })
-    }
     const drafts = planned.filter((p) => p.status === 'draft').length
     if (drafts) {
-      notes.push({ key: `drafts:${drafts}`, tone: 'todo', icon: Hourglass, text: `${plural(drafts, 'draft', 'drafts')} awaiting publication`, to: '/publishing?status=draft' })
+      notes.push({ key: `drafts:${drafts}`, tone: 'todo', icon: Hourglass, text: `${plural(drafts, 'draft', 'drafts')} awaiting approval`, to: '/publishing?status=draft' })
     }
-    const toMark = planned.filter(dueByHand).length
+    const toMark = planned.filter(dueNow).length
     if (toMark) {
       notes.push({
         key: `mark:${toMark}`,
         tone: 'todo',
         icon: Hourglass,
-        text: `${plural(toMark, 'post', 'posts')} to publish manually on LinkedIn`,
-        to: '/publishing?status=action',
+        text: `${plural(toMark, 'post', 'posts')} due to post on LinkedIn`,
+        to: '/publishing?status=due',
       })
     }
     const upcoming = (cal?.items ?? [])
@@ -144,7 +133,7 @@ function Notifications() {
             <span
               className={cn(
                 'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full',
-                n.tone === 'alert' ? 'bg-bad/10 text-bad-fg' : n.tone === 'todo' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                n.tone === 'todo' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
               )}
             >
               <n.icon className="size-4" />
@@ -215,7 +204,6 @@ function ProfileButton() {
   const navigate = useNavigate()
   const { theme, setTheme } = useTheme()
   const tz = useTz()
-  const canSignOut = auth.signedIn
 
   return (
     <>
@@ -240,11 +228,6 @@ function ProfileButton() {
           <DropdownMenuItem onClick={() => navigate('/profile')}>
             <UserRound /> Profile
           </DropdownMenuItem>
-          {auth.can('admin') && (
-            <DropdownMenuItem onClick={() => navigate('/linkedin')}>
-              <Link2 /> LinkedIn connections
-            </DropdownMenuItem>
-          )}
           <DropdownMenuSeparator />
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
@@ -277,14 +260,10 @@ function ProfileButton() {
               </DropdownMenuRadioGroup>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
-          {canSignOut && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => auth.signOut()}>
-                <LogOut /> Sign out
-              </DropdownMenuItem>
-            </>
-          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => auth.signOut()}>
+            <LogOut /> Sign out
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </>

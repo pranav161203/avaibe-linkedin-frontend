@@ -1,6 +1,6 @@
 import { Copy, Type } from 'lucide-react'
-import { IconTile } from './IconTile'
 import { copy } from '../utils'
+import { IconTile } from '@/components/common'
 
 export function Block({
   icon,

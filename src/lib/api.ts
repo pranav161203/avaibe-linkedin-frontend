@@ -1,5 +1,5 @@
 import { axiosAuth, BASE_URL, tryRefresh } from './axios'
-import API_ENDPOINTS from './apiConfig'
+import API_ENDPOINTS from './api-config'
 import type {
   Account,
   AccountDoc,
@@ -24,14 +24,10 @@ import type {
   KnowledgeSource,
   TrendsRun,
   TrendsState,
-  LastImports,
   Lead,
   LeadInput,
-  LinkedInConfig,
-  LinkedInConnection,
   Me,
   Overview,
-  PageAudienceInput,
   PageAudienceSnapshot,
   PageDay,
   PlannedPost,
@@ -50,7 +46,6 @@ import type {
   LinkRequested,
   PersonalDetailsInput,
   CompanyInput,
-  RegistrationInfo,
   SignedInDevice,
   InviteInput,
   Company,
@@ -140,12 +135,6 @@ export async function register(body: PersonalDetailsInput & { email: string; pas
   return res.data
 }
 
-/** What an email confirmation link is for, if it still works */
-export async function checkRegistration(token: string): Promise<RegistrationInfo> {
-  const res = await axiosAuth.get(API_ENDPOINTS.AUTH.GET_REGISTER_CHECK, { params: { token } })
-  return res.data
-}
-
 /** Confirm the email: creates the account and signs in */
 export async function confirmRegistration(token: string): Promise<{ signed_in: boolean }> {
   const res = await axiosAuth.post(API_ENDPOINTS.AUTH.POST_REGISTER_CONFIRM, { token })
@@ -201,8 +190,9 @@ export async function transferOwnership(id: number): Promise<{ company_id: numbe
   return res.data
 }
 
-export async function setDefaultAccount(accountId: number): Promise<{ default_account_id: number }> {
-  const res = await axiosAuth.put(API_ENDPOINTS.TEAM.PUT_DEFAULT_ACCOUNT, { default_account_id: accountId })
+/** The LinkedIn page the app opens on for everyone in the company (a company setting) */
+export async function setDefaultAccount(accountId: number): Promise<Company> {
+  const res = await axiosAuth.put(API_ENDPOINTS.COMPANY.MINE, { default_account_id: accountId })
   return res.data
 }
 
@@ -247,22 +237,8 @@ export async function getPageAudience(accountId: number): Promise<PageAudienceSn
   return res.data
 }
 
-export async function savePageAudience({ accountId, body }: { accountId: number; body: PageAudienceInput }): Promise<{ saved: number }> {
-  const res = await axiosAuth.put(API_ENDPOINTS.ACCOUNTS.PAGE_AUDIENCE(accountId), body)
-  return res.data
-}
-
-export async function deletePageAudience({ accountId, as_of, audience }: { accountId: number; as_of: string; audience: string }): Promise<void> {
-  await axiosAuth.delete(API_ENDPOINTS.ACCOUNTS.PAGE_AUDIENCE(accountId), { params: { as_of, audience } })
-}
-
 export async function getPageDaily(accountId: number): Promise<PageDay[]> {
   const res = await axiosAuth.get(API_ENDPOINTS.ACCOUNTS.GET_PAGE_DAILY(accountId))
-  return res.data
-}
-
-export async function getLastImports(accountId: number): Promise<LastImports> {
-  const res = await axiosAuth.get(API_ENDPOINTS.ACCOUNTS.GET_LAST_IMPORTS(accountId))
   return res.data
 }
 
@@ -353,6 +329,7 @@ export async function searchKnowledge(q: string, accountId: number): Promise<{ q
 }
 
 export const PLAN_TEMPLATE_URL = `${BASE_URL}${API_ENDPOINTS.PLANNER.IMPORT_TEMPLATE}`
+export const CSV_TEMPLATE_URL = `${BASE_URL}${API_ENDPOINTS.IMPORT.CSV_TEMPLATE}`
 
 export async function importPlan({ accountId, file, confirm }: { accountId: number; file: File; confirm: boolean }): Promise<PlanImportResult> {
   const res = await axiosAuth.post(API_ENDPOINTS.PLANNER.POST_IMPORT, fileForm(file), { params: { account_id: accountId, confirm: confirm ? 1 : 0 } })
@@ -368,17 +345,14 @@ export async function importLinkedInExport({
   accountId,
   files,
   exportedOn,
-  confirmProfile = false,
 }: {
   accountId: number
   files: File[]
   exportedOn: string | null
-  confirmProfile?: boolean
 }): Promise<ExportImportResult> {
   const form = new FormData()
   files.forEach((f) => form.append('files', f))
   if (exportedOn) form.append('exported_on', exportedOn)
-  if (confirmProfile) form.append('confirm_profile', '1')
   const res = await axiosAuth.post(API_ENDPOINTS.IMPORT.POST_LINKEDIN_EXPORT, form, { params: { account_id: accountId } })
   return res.data
 }
@@ -526,27 +500,6 @@ export async function sendPostChat({ body, attachment }: { body: PostChatBody; a
   return res.data
 }
 
-// ---------------------------- LinkedIn ---------------------------------------------------- //
-
-export async function getLinkedInConfig(): Promise<LinkedInConfig> {
-  const res = await axiosAuth.get(API_ENDPOINTS.LINKEDIN.GET_CONFIG)
-  return res.data
-}
-
-export async function getLinkedInConnections(): Promise<LinkedInConnection[]> {
-  const res = await axiosAuth.get(API_ENDPOINTS.LINKEDIN.GET_CONNECTIONS)
-  return res.data
-}
-
-export async function getLinkedInAuthUrl(accountId: number): Promise<{ url: string }> {
-  const res = await axiosAuth.get(API_ENDPOINTS.LINKEDIN.GET_AUTH_URL, { params: { account_id: accountId } })
-  return res.data
-}
-
-export async function disconnectLinkedIn(accountId: number): Promise<void> {
-  await axiosAuth.delete(API_ENDPOINTS.LINKEDIN.DELETE_CONNECTION(accountId))
-}
-
 // ---------------------------- Publishing -------------------------------------------------- //
 
 export async function getPlannedPosts(accountId: number): Promise<PlannedPost[]> {
@@ -568,7 +521,7 @@ export async function deletePlannedPost(id: number): Promise<void> {
   await axiosAuth.delete(API_ENDPOINTS.PLANNER.PLANNED(id))
 }
 
-export async function plannedPostAction({ id, action, now }: { id: number; action: 'approve' | 'unapprove' | 'publish'; now?: boolean }): Promise<PlannedPost> {
+export async function plannedPostAction({ id, action, now }: { id: number; action: 'approve' | 'unapprove'; now?: boolean }): Promise<PlannedPost> {
   const res = await axiosAuth.post(API_ENDPOINTS.PLANNER.POST_ACTION(id, action), now === undefined ? undefined : { now })
   return res.data
 }

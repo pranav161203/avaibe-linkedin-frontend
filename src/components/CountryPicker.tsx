@@ -4,13 +4,32 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { COUNTRIES, GULF } from '@/lib/countries'
 import { cn } from '@/lib/utils'
 
-/** A country (ISO code, e.g. "AE"), picked from a searchable list in the app's style. */
-export function CountryPicker({ value, onChange, id, className, disabled }: { value: string; onChange: (iso: string) => void; id?: string; className?: string; disabled?: boolean }) {
+/** A country (ISO code, e.g. "AE"), picked from a searchable list in the app's style.
+ * variant "dial": for a phone number: shows and searches the dialling code (+971), and sits inside the number field. */
+export function CountryPicker({
+  value,
+  onChange,
+  id,
+  className,
+  disabled,
+  variant = 'name',
+}: {
+  value: string
+  onChange: (iso: string) => void
+  id?: string
+  className?: string
+  disabled?: boolean
+  variant?: 'name' | 'dial'
+}) {
+  const dial = variant === 'dial'
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const current = COUNTRIES.find((c) => c.iso === value)
-  const q = query.trim().toLowerCase()
-  const matches = useMemo(() => (q ? COUNTRIES.filter((c) => c.name.toLowerCase().includes(q) || c.iso.toLowerCase() === q) : COUNTRIES), [q])
+  const current = COUNTRIES.find((c) => c.iso === value) ?? (dial ? COUNTRIES[0] : undefined)
+  const q = query.trim().toLowerCase().replace(/^\+/, '')
+  const matches = useMemo(
+    () => (q ? COUNTRIES.filter((c) => c.name.toLowerCase().includes(q) || c.iso.toLowerCase() === q || (dial && c.code.startsWith(q))) : COUNTRIES),
+    [q, dial],
+  )
 
   const pick = (iso: string) => {
     onChange(iso)
@@ -29,6 +48,7 @@ export function CountryPicker({ value, onChange, id, className, disabled }: { va
         >
           <span className="flex h-5 w-7 shrink-0 items-center justify-center rounded bg-muted text-[10px] font-semibold tracking-wide text-muted-foreground">{c.iso}</span>
           <span className="min-w-0 flex-1 truncate">{c.name}</span>
+          {dial && <span className="text-muted-foreground tabular-nums">+{c.code}</span>}
           <Check className={cn('size-4 shrink-0 text-primary', !on && 'invisible')} />
         </button>
       </li>
@@ -49,18 +69,30 @@ export function CountryPicker({ value, onChange, id, className, disabled }: { va
           <button
             id={id}
             type="button"
+            aria-label={dial && current ? `Country code: ${current.name} +${current.code}` : undefined}
             className={cn(
-              'flex h-11 w-full items-center gap-2.5 rounded-full border border-input bg-card px-4 text-left text-sm transition-colors outline-none select-none hover:border-foreground/25',
-              'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[popup-open]:border-ring data-[popup-open]:ring-3 data-[popup-open]:ring-ring/50',
+              dial
+                ? 'flex shrink-0 items-center gap-2 rounded-l-full pr-3 pl-4 text-sm outline-none hover:bg-muted/60 focus-visible:bg-muted/60'
+                : 'flex h-11 w-full items-center gap-2.5 rounded-full border border-input bg-card px-4 text-left text-sm transition-colors outline-none select-none hover:border-foreground/25 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[popup-open]:border-ring data-[popup-open]:ring-3 data-[popup-open]:ring-ring/50',
               className,
             )}
           />
         }
       >
-        <span className={cn('min-w-0 flex-1 truncate', !current && !value && 'text-muted-foreground')}>{current?.name ?? (value || 'Select country')}</span>
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+        {dial && current ? (
+          <>
+            <span className="tabular-nums">+{current.code}</span>
+            <span className="text-xs text-muted-foreground">{current.iso}</span>
+            <ChevronDown className="size-3.5 text-muted-foreground" />
+          </>
+        ) : (
+          <>
+            <span className={cn('min-w-0 flex-1 truncate', !current && !value && 'text-muted-foreground')}>{current?.name ?? (value || 'Select country')}</span>
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+          </>
+        )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-(--anchor-width) min-w-64 p-0">
+      <PopoverContent align="start" className={cn('p-0', dial ? 'w-80 max-w-[calc(100vw-2rem)]' : 'w-(--anchor-width) min-w-64')}>
         <div className="flex items-center gap-2 border-b px-3">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
@@ -73,12 +105,12 @@ export function CountryPicker({ value, onChange, id, className, disabled }: { va
                 pick(matches[0].iso)
               }
             }}
-            placeholder="Search country"
-            aria-label="Search country"
+            placeholder={dial ? 'Search country or code' : 'Search country'}
+            aria-label={dial ? 'Search country or code' : 'Search country'}
             className="h-11 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </div>
-        <div className="max-h-64 overflow-y-auto p-1.5">
+        <div className={cn('overflow-y-auto p-1.5', dial ? 'max-h-72' : 'max-h-64')}>
           {matches.length === 0 ? (
             <p className="px-2.5 py-6 text-center text-sm text-muted-foreground">No country matches “{query}”.</p>
           ) : q ? (

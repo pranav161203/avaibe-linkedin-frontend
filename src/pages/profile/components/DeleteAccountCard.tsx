@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Section } from '@/components/common'
 import { useAuth } from '@/context/auth'
-import { deleteAccount } from '@/lib/api'
-import { PasswordInput } from '@/pages/auth/components/PasswordInput'
+import { useDeleteAccount } from '@/pages/profile/queries'
+import { PasswordInput } from '@/components/PasswordInput'
 
 /** Profile → Delete account. Permanent. For the company's owner it deletes the whole company too. */
 export function DeleteAccountCard() {
@@ -38,6 +38,7 @@ export function DeleteAccountCard() {
 function DeleteDialog({ onClose }: { onClose: () => void }) {
   const { user, isOwner } = useAuth()
   const qc = useQueryClient()
+  const deleteAccount = useDeleteAccount()
   const [password, setPassword] = useState('')
   const [companyName, setCompanyName] = useState('')
   const [busy, setBusy] = useState(false)
@@ -52,7 +53,7 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
     setBusy(true)
     setError(null)
     try {
-      await deleteAccount({ password, company_name: isOwner ? companyName.trim() : '' })
+      await deleteAccount.mutateAsync({ password, company_name: isOwner ? companyName.trim() : '' })
       qc.clear()
       window.location.href = '/signin?deleted=1'
     } catch (err) {

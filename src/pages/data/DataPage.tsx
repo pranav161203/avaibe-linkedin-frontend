@@ -7,11 +7,11 @@ import { useAuth } from '@/context/auth'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState, PageHeader } from '@/components/common'
 import { Highlights } from '@/pages/data/components/Highlights'
-import { MetricsChart } from '@/pages/data/components/MetricsChart'
-import { comparisonLabel, engagementOf, useSortedDaily, usePeriod, type Comparison } from '@/components/period'
+import { MetricsChart } from '@/components/MetricsChart'
+import { comparisonLabel, engagementOf, useSortedDaily, usePeriod, type Comparison } from '@/hooks/period'
 import { useAccount } from '@/context/account'
 import { PostsPage } from '@/pages/data/PostsPage'
-import { TimeRangePicker, type TimeRange } from '@/components/time-range'
+import { TimeRangePicker, type TimeRange } from '@/components/TimeRange'
 import { cn } from '@/lib/utils'
 import type { CheckpointQ } from '@/lib/api'
 import { ContentSummary } from './components/ContentSummary'
@@ -26,8 +26,6 @@ export function DataPage() {
   const { account } = useAccount()
   const auth = useAuth()
   const id = account?.id
-  const isCompany = account?.kind === 'company'
-  const tabs = TABS.filter((t) => isCompany || !('companyOnly' in t))
   // Posts are compared at the age most of them have (7d for history from LinkedIn), chosen automatically
   const { data: probe } = useGetOverview(id, '24h')
   const checkpoint: CheckpointQ = probe?.suggested_checkpoint ?? '24h'
@@ -35,7 +33,7 @@ export function DataPage() {
 
   const raw = params.get('tab') ?? 'analytics'
   const tabRaw = LEGACY[raw] ?? raw
-  const tab = tabs.some((t) => t.value === tabRaw) ? tabRaw : 'analytics'
+  const tab = TABS.some((t) => t.value === tabRaw) ? tabRaw : 'analytics'
   const setTab = (v: string) =>
     setParams((p) => {
       p.set('tab', v)
@@ -94,7 +92,7 @@ export function DataPage() {
 
       {/* LinkedIn-style underlined tabs */}
       <nav role="tablist" aria-label="Analytics" className="mb-5 flex gap-6 border-b">
-        {tabs.map((t) => (
+        {TABS.map((t) => (
           <button
             key={t.value}
             role="tab"

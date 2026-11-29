@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { PlannedDetails, PlannedFormat } from '@/lib/api'
-import { FeedPreview } from './FeedPreview'
+import { FeedPreview } from '@/components/FeedPreview'
 
 export function PreviewDialog({
   open,

@@ -3,7 +3,7 @@ import { format, parseISO } from 'date-fns'
 import { Trophy } from 'lucide-react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { CardHeading } from '@/components/common'
-import { inRange, type TimeRange } from '@/components/time-range'
+import { inRange, type TimeRange } from '@/components/TimeRange'
 import { FORMAT_LABELS, fmtNumber } from '@/lib/format'
 import { useGetOverview, useGetPosts } from '@/pages/data/queries'
 

@@ -82,8 +82,6 @@ function useFoldingSection(prefix: string) {
   return { open, toggle: () => setManual({ path: pathname, open: !open }) }
 }
 
-const KIND_LABEL: Record<string, string> = { company: 'Company page', founder: 'Founder profile', personal: 'Personal profile' }
-
 export function AppSidebar() {
   const { pathname, search } = useLocation()
   const { account } = useAccount()
@@ -245,7 +243,7 @@ function WorkspaceSwitcher() {
       </span>
       <span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
         <span className="truncate text-sm font-semibold">{account?.name ?? companyName}</span>
-        <span className="truncate text-xs text-muted-foreground">{account ? KIND_LABEL[account.kind] ?? account.kind : 'No LinkedIn page yet'}</span>
+        <span className="truncate text-xs text-muted-foreground">{account ? 'Company page' : 'No LinkedIn page yet'}</span>
       </span>
     </>
   )
@@ -269,8 +267,7 @@ function WorkspaceSwitcher() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{a.name}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {KIND_LABEL[a.kind] ?? a.kind}
-                      {a.is_test ? ' · test' : ''}
+                      Company page{a.is_test ? ' · test' : ''}
                     </span>
                   </span>
                   {a.id === account?.id && <Check className="size-4" />}

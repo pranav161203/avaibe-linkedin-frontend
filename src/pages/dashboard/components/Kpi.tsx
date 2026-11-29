@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { Card, CardHeader } from '@/components/ui/card'
-import type { Change } from '@/components/period'
+import type { Change } from '@/hooks/period'
 import { cn } from '@/lib/utils'
 import { Sparkline } from './Sparkline'
 

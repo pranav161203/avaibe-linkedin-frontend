@@ -1,23 +1,21 @@
 import { useState } from 'react'
-import { DateTimePicker } from '@/components/date-time-picker'
+import { DateTimePicker } from '@/components/DatePicker'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { CalendarClock, ChevronRight, Eye, Globe, PenSquare } from 'lucide-react'
+import { CalendarClock, ChevronRight, Eye, PenSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
-import { SimpleSelect, BackButton, PostRef } from '@/components/common'
+import { BackButton, PostRef, IconTile } from '@/components/common'
 import { PostingTimeHint } from './PostingTimeHint'
-import { useAuth } from '@/context/auth'
 import { isoToZonedInput, UAE, useTz, zonedInputToIso, zoneLabel } from '@/context/timezone'
 import { PLANNED_FORMATS, type PlannedDetails, type PlannedFormat, type PlannedPost, type PlannedPostInput, type PostGoal, POST_GOALS } from '@/lib/api'
 import { PLANNED_FORMAT_LABELS } from '@/lib/publishing'
 import { cn } from '@/lib/utils'
 import { AiPanel } from './AiPanel'
 import { FormatFields } from './FormatFields'
-import { IconTile } from './IconTile'
 import { PreviewDialog } from './PreviewDialog'
 import { MAX_CHARS, GOAL_ICON, FORMAT_ICON } from '../constants'
 import { visualFor } from '../utils'
@@ -25,7 +23,6 @@ import { useSavePlannedPost } from '@/pages/create-post/queries'
 
 export function Editor({ accountId, accountName, initial }: { accountId: number; accountName: string; initial?: PlannedPost }) {
   const tz = useTz()
-  const auth = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [zone] = useState(tz.zone)
@@ -36,13 +33,11 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [details, setDetails] = useState<PlannedDetails>(initial?.details ?? {})
   const setDetail = <K extends keyof PlannedDetails>(k: K, v: PlannedDetails[K]) => setDetails((d) => ({ ...d, [k]: v }))
   const [media, setMedia] = useState<File | null>(null)
-  const manual = format !== 'text' && format !== 'image'
 
   const [caption, setCaption] = useState(initial?.caption ?? '')
   const newAt = params.get('new_at')
   const startAt = initial?.scheduled_at ?? (newAt && !Number.isNaN(Date.parse(newAt)) ? newAt : null)
   const [scheduled, setScheduled] = useState(startAt ? isoToZonedInput(startAt, zone) : '')
-  const [visibility, setVisibility] = useState<'PUBLIC' | 'CONNECTIONS'>(initial?.visibility ?? 'PUBLIC')
   const [goal, setGoal] = useState<PostGoal | null>(initial?.goal ?? null)
   const [goalMissing, setGoalMissing] = useState(false)
   const [topic, setTopic] = useState(initial?.topic ?? params.get('topic')?.slice(0, 200) ?? '')
@@ -54,8 +49,6 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [saving, setSaving] = useState<'draft' | 'schedule' | null>(null)
   const savePost = useSavePlannedPost(accountId)
   const [preview, setPreview] = useState(false)
-  const canApprove = auth.can('admin')
-  const canEdit = auth.can('admin')
   const over = caption.length > MAX_CHARS
 
   const save = async (mode: 'draft' | 'schedule') => {
@@ -68,14 +61,13 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
     if (over) return toast.error(`LinkedIn allows ${MAX_CHARS.toLocaleString()} characters`)
     const options = (details.options ?? []).map((o) => o.trim()).filter(Boolean)
     if (format === 'poll' && (!details.question?.trim() || options.length < 2)) return toast.error('A poll needs a question and at least 2 options')
-    if (mode === 'schedule' && !scheduled) return toast.error(manual ? 'Select a planned date' : 'Select a date and time to schedule')
+    if (mode === 'schedule' && !scheduled) return toast.error('Select a date and time')
     const body: PlannedPostInput = {
       account_id: accountId,
       format,
       details: format === 'poll' ? { ...details, options } : details,
       caption,
       image_alt: imageAlt.trim() || null,
-      visibility,
       scheduled_at: scheduled ? zonedInputToIso(scheduled, zone) : null,
       goal,
       topic: topic.trim() || null,
@@ -91,17 +83,10 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
         image: file,
         removeImage: removeImage && !!initial?.has_image,
         media,
-        approve: mode === 'schedule' && canApprove,
+        approve: mode === 'schedule',
       })
-      if (mode === 'schedule' && canApprove) {
-        toast.success(
-          manual ? 'Planned. Post it manually on LinkedIn at the planned time, then mark it as posted.' : 'Scheduled for automatic publishing.',
-        )
-      } else if (mode === 'schedule') {
-        toast.success('Submitted for approval. It will be scheduled once approved.')
-      } else {
-        toast.success(initial?.status === 'approved' ? 'Saved as unpublished. The post is no longer scheduled.' : 'Draft saved')
-      }
+      if (mode === 'schedule') toast.success('Approved. A reminder appears at the planned time to post it on LinkedIn.')
+      else toast.success(initial?.status === 'approved' ? 'Saved as a draft. It needs approval again.' : 'Draft saved')
       navigate(origin.to)
     } catch (e) {
       toast.error((e as Error).message)
@@ -123,12 +108,11 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
       </nav>
       <h1 className="text-[32px] leading-tight font-semibold tracking-tight">{initial ? 'Edit post' : 'Create post'}</h1>
       <p className="mt-1 mb-6 text-sm text-muted-foreground">
-        Draft, review and schedule a LinkedIn post for {accountName}.
+        Draft, review and plan a LinkedIn post for {accountName}.
       </p>
       {initial?.status === 'approved' && (
         <p className="-mt-3 mb-5 rounded-xl bg-warn/10 px-3 py-2 text-xs ring-1 ring-warn/40">
-          This post is scheduled. Saving changes removes it from the schedule
-          {canApprove ? ' until it is scheduled again' : ' until it is approved again'}.
+          This post is approved. Saving changes makes it a draft again, to be approved again.
         </p>
       )}
 
@@ -202,7 +186,6 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
                 </Select>
               </div>
             </div>
-            {manual && <p className="-mt-3 text-xs text-muted-foreground">This format must be posted manually on LinkedIn.</p>}
 
             <div>
               <Label className="mb-2 block font-semibold">
@@ -238,41 +221,20 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
               setImageAlt={setImageAlt}
             />
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label className="mb-2 block font-semibold">
-                  {manual ? 'Planned date' : 'Publish at'} ({zoneLabel(zone)})
-                </Label>
-                <DateTimePicker
-                  value={scheduled}
-                  onChange={setScheduled}
-                  zoneLabel={zoneLabel(zone)}
-                  placeholder={manual ? 'Select a planned date' : 'Not scheduled yet'}
-                  minDate={initial ? undefined : new Date()}
-                />
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {scheduled && zone !== UAE
-                    ? `= ${isoToZonedInput(zonedInputToIso(scheduled, zone), UAE).replace('T', ' ')} UAE`
-                    : manual
-                      ? 'For planning only. This format is posted manually.'
-                      : 'Leave empty to save as an unscheduled draft.'}
-                </p>
-              </div>
-              <div className={cn(manual && 'invisible')}>
-                <Label className="mb-2 block font-semibold">Visibility</Label>
-                <div className="flex items-center gap-2 [&>label]:flex-1">
-                  <Globe className="size-4 shrink-0 text-muted-foreground" />
-                  <SimpleSelect
-                    value={visibility}
-                    onChange={(v) => setVisibility(v as 'PUBLIC' | 'CONNECTIONS')}
-                    options={[
-                      { value: 'PUBLIC', label: 'Anyone (public)' },
-                      { value: 'CONNECTIONS', label: 'Connections only' },
-                    ]}
-                    className="h-10 w-full flex-1 rounded-xl"
-                  />
-                </div>
-              </div>
+            <div>
+              <Label className="mb-2 block font-semibold">Post on ({zoneLabel(zone)})</Label>
+              <DateTimePicker
+                value={scheduled}
+                onChange={setScheduled}
+                zoneLabel={zoneLabel(zone)}
+                placeholder="Not planned yet"
+                minDate={initial ? undefined : new Date()}
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                {scheduled && zone !== UAE
+                  ? `= ${isoToZonedInput(zonedInputToIso(scheduled, zone), UAE).replace('T', ' ')} UAE`
+                  : 'Leave empty to save as an unplanned draft.'}
+              </p>
             </div>
 
             <PostingTimeHint accountId={accountId} scheduled={scheduled} zone={zone} onPick={setScheduled} />
@@ -294,12 +256,11 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
           </div>
 
           <footer className="mt-auto flex flex-wrap items-center justify-end gap-3 border-t bg-muted/30 px-6 py-4">
-            {!canApprove && canEdit && <span className="mr-auto text-xs text-muted-foreground">Requires approval before publishing.</span>}
-            <Button variant="outline" size="lg" onClick={() => save('draft')} disabled={!canEdit || !!saving}>
+            <Button variant="outline" size="lg" onClick={() => save('draft')} disabled={!!saving}>
               {saving === 'draft' ? 'Saving…' : 'Save as draft'}
             </Button>
-            <Button size="lg" onClick={() => save('schedule')} disabled={!canEdit || !!saving}>
-              <CalendarClock /> {saving === 'schedule' ? 'Saving…' : canApprove ? 'Schedule post' : 'Send for approval'}
+            <Button size="lg" onClick={() => save('schedule')} disabled={!!saving}>
+              <CalendarClock /> {saving === 'schedule' ? 'Saving…' : 'Approve'}
             </Button>
           </footer>
         </section>

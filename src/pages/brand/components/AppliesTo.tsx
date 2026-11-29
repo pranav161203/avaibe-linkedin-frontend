@@ -3,6 +3,7 @@ import { Check } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { useAccount } from '@/context/account'
 import { cn } from '@/lib/utils'
+import { Segmented } from '@/components/Segmented'
 
 export function AppliesTo({ value, onChange }: { value: number[]; onChange: (ids: number[]) => void }) {
   const { accounts } = useAccount()
@@ -13,29 +14,18 @@ export function AppliesTo({ value, onChange }: { value: number[]; onChange: (ids
   return (
     <div className="space-y-1.5">
       <Label>Applies to</Label>
-      <div className="grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1">
-        {(
-          [
-            [true, 'All accounts'],
-            [false, 'Selected accounts'],
-          ] as const
-        ).map(([isAll, label]) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={all === isAll}
-            onClick={() => onChange(isAll ? [] : value.length ? value : accounts.slice(0, 1).map((a) => a.id))}
-            className={cn(
-              'rounded-md py-1.5 text-xs font-medium transition-colors',
-              all === isAll ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label="Applies to"
+        fill
+        options={[
+          { value: 'all', label: 'All accounts' },
+          { value: 'selected', label: 'Selected accounts' },
+        ]}
+        value={all ? 'all' : 'selected'}
+        onChange={(v) => onChange(v === 'all' ? [] : value.length ? value : accounts.slice(0, 1).map((a) => a.id))}
+      />
       {all ? (
-        <p className="text-xs text-muted-foreground">Applies to every company page and profile.</p>
+        <p className="text-xs text-muted-foreground">Applies to every LinkedIn page of the company.</p>
       ) : (
         <ul className="space-y-1">
           {accounts.map((a) => {

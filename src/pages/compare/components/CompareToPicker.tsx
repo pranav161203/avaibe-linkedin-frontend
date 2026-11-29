@@ -11,11 +11,11 @@ import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
+import { ymd } from '@/lib/dates'
 
 export type Range = { from: string; to: string }
 export type CompareMode = 'prev' | 'year' | 'custom'
 
-const ymd = (d: Date) => format(d, 'yyyy-MM-dd')
 export const rangeLabel = (r: Range) =>
   r.from === r.to ? format(parseISO(r.from), 'EEE d MMM yyyy') : `${format(parseISO(r.from), 'd MMM')} – ${format(parseISO(r.to), 'd MMM yyyy')}`
 const MODE_NAME: Record<CompareMode, string> = { prev: 'Previous period', year: 'Same period last year', custom: 'Custom dates' }

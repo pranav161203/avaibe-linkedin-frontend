@@ -4,7 +4,7 @@ import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMont
 import { CalendarClock, ChevronLeft, ChevronRight } from 'lucide-react'
 import { PageHeader } from '@/components/common'
 import { NewPostMenu } from '@/components/NewPostMenu'
-import { todayUae, ymd } from '@/components/period'
+import { todayUae, ymd } from '@/lib/dates'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAccount } from '@/context/account'
@@ -53,7 +53,7 @@ export function CalendarPage() {
   const view = useMemo(() => {
     if (!data || !account) return null
     const show = (l: Layer) => !hidden.has(l)
-    const posts = data.posts.filter((p) => (p.account_id === account.id ? show('ours') : show('linked')))
+    const posts = show('ours') ? data.posts : []
     const planned = show('planned') ? data.planned : []
     const items = data.items.filter((i) => show(i.kind))
     return { posts, planned, items }
@@ -62,7 +62,7 @@ export function CalendarPage() {
   if (!account) return null
 
   const inMonth = (d: string) => d.slice(0, 7) === format(month, 'yyyy-MM')
-  const own = (data?.posts ?? []).filter((p) => p.account_id === account.id && inMonth(p.date))
+  const own = (data?.posts ?? []).filter((p) => inMonth(p.date))
   const perDay = new Map<string, number>()
   own.forEach((p) => perDay.set(p.date, (perDay.get(p.date) ?? 0) + 1))
   const workingPast = days.filter((d) => {
@@ -73,8 +73,6 @@ export function CalendarPage() {
   const gaps = workingPast.filter((d) => !perDay.has(d)).length
   const busy = [...perDay.values()].filter((n) => n >= 2).length
   const upcoming = (data?.planned ?? []).filter((p) => inMonth(p.date)).length
-
-  const linked = (data?.accounts ?? []).filter((a) => a.id !== account.id)
 
   return (
     <div className="mx-auto max-w-page">
@@ -123,7 +121,7 @@ export function CalendarPage() {
         )}
       </div>
 
-      <Legend hidden={hidden} toggle={toggle} linkedNames={linked.map((a) => a.name)} />
+      <Legend hidden={hidden} toggle={toggle} />
 
       {data && !hidden.has('hints') && <TimingNote data={data} />}
 

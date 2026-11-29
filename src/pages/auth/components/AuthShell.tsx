@@ -85,14 +85,6 @@ function Stepper({ step }: { step: 1 | 2 }) {
   )
 }
 
-export function FormError({ children }: { children: ReactNode }) {
-  return (
-    <div role="alert" className="mt-4 rounded-xl border border-bad/40 bg-bad/10 px-3.5 py-2.5 text-sm text-bad-fg">
-      {children}
-    </div>
-  )
-}
-
 export function OrDivider() {
   return (
     <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
@@ -104,23 +96,3 @@ export function OrDivider() {
 }
 
 /** A labelled form field: label, the control, then the error (or a hint) underneath. */
-export function Field({ label, htmlFor, aside, hint, error, children }: { label: string; htmlFor?: string; aside?: ReactNode; hint?: ReactNode; error?: string | null; children: ReactNode }) {
-  return (
-    <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label htmlFor={htmlFor} className="text-sm font-medium">
-          {label}
-        </label>
-        {aside}
-      </div>
-      {children}
-      {error ? (
-        <p role="alert" className="mt-1.5 text-xs text-bad-fg">
-          {error}
-        </p>
-      ) : (
-        hint && <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
-      )}
-    </div>
-  )
-}

@@ -9,6 +9,7 @@ import { fmtNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useAddKnowledge } from '../queries'
 import { AppliesTo } from './AppliesTo'
+import { Segmented } from '@/components/Segmented'
 
 const ACCEPT = '.txt,.md,.pdf,.docx'
 
@@ -39,28 +40,17 @@ export function AddKnowledge({ maxChars }: { maxChars: number }) {
   return (
     <section className="rounded-[1.8rem] bg-card p-5">
       <h2 className="mb-3 text-base font-semibold">Add knowledge</h2>
-      <div role="tablist" className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1">
-        {(
-          [
-            ['text', 'Paste text', FileText],
-            ['file', 'Upload file', FileUp],
-          ] as const
-        ).map(([m, label, Icon]) => (
-          <button
-            key={m}
-            role="tab"
-            aria-selected={mode === m}
-            type="button"
-            onClick={() => setMode(m)}
-            className={cn(
-              'inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors',
-              mode === m ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <Icon className="size-3.5" /> {label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label="How to add"
+        fill
+        className="mb-4"
+        options={[
+          { value: 'text', label: 'Paste text', icon: FileText },
+          { value: 'file', label: 'Upload file', icon: FileUp },
+        ]}
+        value={mode}
+        onChange={setMode}
+      />
 
       <div className="space-y-3">
         <div className="space-y-1.5">

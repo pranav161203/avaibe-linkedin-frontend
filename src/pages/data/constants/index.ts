@@ -1,11 +1,11 @@
-import type { ChartMetric } from '@/pages/data/components/MetricsChart'
+import type { ChartMetric } from '@/components/MetricsChart'
 import { sum } from '../utils'
 
-/** LinkedIn-style tabs: by where the data comes from. Founders' profiles have no visitor data. */
+/** LinkedIn-style tabs: by where the data comes from */
 export const TABS = [
   { value: 'analytics', label: 'Analytics' },
   { value: 'posts', label: 'Posts' },
-  { value: 'visitors', label: 'Visitors', companyOnly: true },
+  { value: 'visitors', label: 'Visitors' },
   { value: 'followers', label: 'Followers' },
 ] as const
 

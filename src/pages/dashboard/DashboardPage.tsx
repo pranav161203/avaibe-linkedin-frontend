@@ -9,11 +9,11 @@ import { NewPostMenu } from '@/components/NewPostMenu'
 import { FormatsCard } from '@/pages/dashboard/components/FormatsCard'
 import { WeeklyPostsCard } from '@/pages/dashboard/components/WeeklyPostsCard'
 import { RingsCard } from '@/pages/dashboard/components/RingsCard'
-import { engagementOf, pt, rel, useSortedDaily, usePeriod, ymd } from '@/components/period'
-import { TimeRangePicker, type TimeRange } from '@/components/time-range'
+import { engagementOf, pt, rel, useSortedDaily, usePeriod } from '@/hooks/period'
+import { ymd } from '@/lib/dates'
+import { TimeRangePicker, type TimeRange } from '@/components/TimeRange'
 import { useAccount } from '@/context/account'
 import { fmtNumber, fmtPct } from '@/lib/format'
-import { cn } from '@/lib/utils'
 import { Attention } from './components/Attention'
 import { AudienceCard } from './components/AudienceCard'
 import { BestPosts } from './components/BestPosts'
@@ -119,7 +119,7 @@ export function DashboardPage() {
           </p>
 
           {/* Row 1: the headline numbers, each with its day-by-day trend */}
-          <div className={cn('grid gap-3 sm:grid-cols-2', account?.kind === 'company' ? 'lg:grid-cols-5' : 'lg:grid-cols-4')}>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Kpi
               to={dataLink('analytics', 'cm=impressions')}
               icon={Eye}
@@ -147,17 +147,15 @@ export function DashboardPage() {
               note={stats.prev ? `vs. ${fmtNumber(stats.prev.clicks)}` : 'No earlier period'}
               trend={series?.clicks}
             />
-            {account?.kind === 'company' && (
-              <Kpi
-                to={dataLink('visitors', 'vm=unique_visitors')}
-                icon={Users}
-                label="Page visitors"
-                value={fmtNumber(stats.cur.unique_visitors)}
-                change={rel(stats.cur.unique_visitors, stats.prev?.unique_visitors)}
-                note={stats.prev ? `vs. ${fmtNumber(stats.prev.unique_visitors)}` : 'No earlier period'}
-                trend={series?.visitors}
-              />
-            )}
+            <Kpi
+              to={dataLink('visitors', 'vm=unique_visitors')}
+              icon={Users}
+              label="Page visitors"
+              value={fmtNumber(stats.cur.unique_visitors)}
+              change={rel(stats.cur.unique_visitors, stats.prev?.unique_visitors)}
+              note={stats.prev ? `vs. ${fmtNumber(stats.prev.unique_visitors)}` : 'No earlier period'}
+              trend={series?.visitors}
+            />
             <Kpi
               to={dataLink('followers')}
               icon={UserPlus}
@@ -176,7 +174,7 @@ export function DashboardPage() {
           {/* Row 2: three cards of the same height: the rings, posts per week, what needs doing */}
           <div className="mt-4 grid gap-4 lg:grid-cols-3 [&>*]:h-full">
             <RingsCard
-              uae={account?.kind === 'company' ? { share: uae.share, total: uae.total, asOf: uae.asOf ? format(parseISO(uae.asOf), 'd MMM') : null, to: dataLink('followers') } : null}
+              uae={{ share: uae.share, total: uae.total, asOf: uae.asOf ? format(parseISO(uae.asOf), 'd MMM') : null, to: dataLink('followers') }}
               posts={{ ...monthPosts, to: '/data?tab=posts' }}
             />
             <WeeklyPostsCard posts={posts} />
@@ -187,14 +185,12 @@ export function DashboardPage() {
 
           {/* Row 3: what did well, and who the audience is */}
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <div className={cn('[&>*]:h-full', account?.kind === 'company' ? 'lg:col-span-2' : 'lg:col-span-3')}>
+            <div className="[&>*]:h-full lg:col-span-2">
               <BestPosts accountId={id} range={range} />
             </div>
-            {account?.kind === 'company' && (
-              <div className="[&>*]:h-full">
-                <AudienceCard audience={audience} followersLink={dataLink('followers')} visitorsLink={dataLink('visitors')} />
-              </div>
-            )}
+            <div className="[&>*]:h-full">
+              <AudienceCard audience={audience} followersLink={dataLink('followers')} visitorsLink={dataLink('visitors')} />
+            </div>
           </div>
 
           {/* Row 4: which formats get seen */}

@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ROLE_LABELS, useAuth } from '@/context/auth'
-import { initials, readProfileName } from '@/pages/profile/utils'
 
 // The profile photo is kept in this browser only; nothing is uploaded
 const PHOTO_KEY = 'avaibe.profilePhoto'
 const PHOTO_SIZE = 160
 
-export function readProfilePhoto(): string | null {
+function readProfilePhoto(): string | null {
   try {
     return localStorage.getItem(PHOTO_KEY)
   } catch {
@@ -49,22 +48,27 @@ export function removeProfilePhoto() {
   window.dispatchEvent(new Event('profile-changed'))
 }
 
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  return parts.length ? (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() : ''
+}
+
+/** The signed-in person as the screens show them: name (or email), initials, photo and role label */
 export function useMe() {
-  const auth = useAuth()
-  const [local, setLocal] = useState(() => ({ name: readProfileName(), photo: readProfilePhoto() }))
+  const { user } = useAuth()
+  const [photo, setPhoto] = useState(readProfilePhoto)
   useEffect(() => {
-    const update = () => setLocal({ name: readProfileName(), photo: readProfilePhoto() })
+    const update = () => setPhoto(readProfilePhoto())
     window.addEventListener('profile-changed', update)
     return () => window.removeEventListener('profile-changed', update)
   }, [])
-  const signedIn = !!auth.user
-  const name = signedIn ? (auth.user!.name ?? auth.user!.email) : local.name || 'You'
+  const name = user?.name || user?.email || ''
   return {
     name,
     initials: initials(name),
-    photo: local.photo,
-    email: signedIn ? auth.user!.email : null,
-    role: signedIn && auth.user!.role ? ROLE_LABELS[auth.user!.role] : null,
-    signedIn,
+    photo,
+    email: user?.email ?? null,
+    /** "Owner" / "Admin", or null without a company */
+    role: user?.role ? ROLE_LABELS[user.role] : null,
   }
 }

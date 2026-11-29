@@ -1,70 +1,73 @@
 # AVAIBE LinkedIn app: frontend
 
-The screens of the AVAIBE LinkedIn marketing app (React, Vite, Tailwind, shadcn/ui).
+The screens of the AVAIBE LinkedIn app (React 19, Vite, TypeScript, Tailwind v4, shadcn/ui on Base UI, React Query).
 The API is the separate **avaibe-linkedin-backend** repository (Django).
+
+**Before changing anything, read [CLAUDE.md](CLAUDE.md): the rules, including the design bar.**
 
 ## Run locally
 
-The app always uses the real backend and database, and everyone signs in with a real account. There is no
-sample-data or demo sign-in mode.
+The app always uses the real backend and database, and everyone signs in with a real account. On the laptop, run
+`start-dev.ps1` from the folder above (API on 8002, this app on **http://localhost:5175**), or by hand:
 
 ```powershell
 npm install
-npm run dev            # http://localhost:5173: forwards /api to the backend at http://127.0.0.1:8000
-```
-
-To point at another backend (for example the Test2 copy on port 8002):
-
-```powershell
 $env:API_TARGET = 'http://127.0.0.1:8002'; $env:VITE_COPY_LABEL = 'Test2'
-npm run dev -- --port 5175 --strictPort
+npm run dev -- --port 5175 --strictPort      # forwards /api to the backend
 ```
-
-When an endpoint changes, update it in `src/lib/apiConfig.ts` / `src/lib/api.ts` (and `src/types/api.ts`).
 
 ## How the code is organised
 
-Same layout and API flow as the Kutubi admin panel:
-
 ```
 src/
-  lib/axios.ts         axios instance: session cookie, CSRF header, 401 → sign-in, readable errors
-  lib/apiConfig.ts     API_ENDPOINTS: every backend address
-  lib/api.ts           one async function per endpoint (getPosts, createLead, plannedPostAction…)
-  types/api.ts         what the API sends and receives
-  providers/           queryClient and AppProvider (React Query, theme, auth, account)
-  pages/<page>/        one folder per page:
-    <Name>Page.tsx       the page
-    components/          its parts
-    queries/index.ts     its React Query hooks: useGetX (reads), useCreateX / useSaveX / useDeleteX (writes)
-    constants/ utils/ hooks/ types.ts   when the page needs them
-  components/layout/   sidebar, top bar, page frame
-  components/ui/       shadcn/ui building blocks
-  routes/              every address; pages load on demand
-  sample-data/api.ts   the same functions as lib/api.ts, answered from sample data (npm run dev)
+  lib/axios.ts           axios instance: cookies, CSRF header, refresh on 401, readable errors
+  lib/api-config.ts      API_ENDPOINTS: every backend address (nothing else writes an /api path)
+  lib/api.ts             one async function per endpoint (getPosts, createLead, plannedPostAction…)
+  lib/<topic>.ts         logic with no React: dates, stats, format, linkedin, password, publishing, tz…
+  types/api.ts           what the API sends and receives
+  providers/             queryClient and AppProvider (React Query, theme, auth, account)
+  context/               app-wide state: auth, account (current page), theme, time zone
+  hooks/                 hooks shared by several pages (period totals, suggestion items)
+  routes/                every address; pages load on demand
+  components/ui/         shadcn/ui building blocks (as generated)
+  components/layout/     sidebar, top bar, page frame
+  components/company/    adding a company or a LinkedIn page, pending invitations
+  components/*.tsx       shared components: DatePicker, CountryPicker, FormField, Segmented, MetricsChart,
+                         FeedPreview, PasswordInput, LinkedInPageInput, ImportPlanDialog… and common.tsx
+                         (PageHeader, Section, EmptyState, SimpleSelect and other small pieces)
+  pages/<page>/          one folder per page:
+    <Name>Page.tsx         the page
+    components/            its parts (used by this page only)
+    queries/index.ts       its React Query hooks: useGetX (reads), useCreateX / useSaveX / useDeleteX (writes)
+    constants/ utils/ hooks/ context/ types.ts   when the page needs them
 ```
 
-The flow is always: component → `pages/<page>/queries` hook → `lib/api.ts` function → `lib/axios.ts`.
-A hook used by several pages lives with the page that owns the data (posts and numbers in `pages/data/queries`,
-the publishing queue in `pages/publishing/queries`…) and other pages import it from there.
+The flow is always: component → `pages/<page>/queries` hook → `lib/api.ts` function → `lib/axios.ts`. Components
+never call `lib/api` or `useQuery`/`useMutation` themselves. A hook used by several pages lives with the page that
+owns the data (posts and numbers in `pages/data/queries`, the publishing queue in `pages/publishing/queries`, sign-in
+in `pages/auth/queries`…) and other pages import it from there. A page never imports another page's `components/`,
+`constants/` or `utils/`: anything shared moves to `components/` or `lib/`.
 
-With `npm run dev` (and `build:sample`) Vite points `@/lib/api` at `src/sample-data/api.ts`, so components and
-hooks are identical in both modes. `src/sample-data/matches-api.ts` makes the type check fail if the sample
-functions ever stop matching the real ones.
+**Names:** component files are PascalCase and named after their main export (`DatePicker.tsx`); other modules are
+kebab-case (`api-config.ts`, `suggestion-items.ts`); hooks are `useX`.
 
-## Host on Vercel
-
-1. vercel.com → **Add New → Project** → choose this repository (framework: Vite, detected; no root directory needed).
-2. Environment variable `VITE_DEMO_BANNER` = `1` shows "Demo data" across the top.
-3. `vercel.json` forwards `/api/...` to the backend on Render. If the Render service has another address,
-   change it there, commit and push.
-
-A production build (`npm run build`) loads all data from `/api`; for a hosted copy without a backend use `npm run build:sample`.
-Hosting steps for the backend and database are in the backend repository's `DEPLOY.md`.
+When an endpoint changes, update `src/lib/api-config.ts`, `src/lib/api.ts` and `src/types/api.ts` together, and
+delete what is no longer called.
 
 ## Checks
 
 ```powershell
-npx tsc -b             # type check
+npm run check          # tsc -b, oxlint, knip (unused files, exports, types and dependencies)
 npm run build          # production build into dist/
 ```
+
+CI (`.github/workflows/ci.yml`) runs both on every pull request and push to main. Knip fails on anything unused: delete
+it rather than ignoring it.
+
+## Host on Vercel
+
+1. vercel.com → **Add New → Project** → choose this repository (framework: Vite, detected). No environment variables.
+2. `vercel.json` forwards `/api/...` to the backend on Render. If the Render service has another address, change it
+   there, commit and push.
+
+Hosting steps for the backend, database and email are in the backend repository's `DEPLOY.md`.

@@ -20,7 +20,6 @@ export const LeadsLogPage = lazy(() => import('@/pages/leads/LeadsLogPage').then
 export const PipelinePage = lazy(() => import('@/pages/leads/PipelinePage').then((m) => ({ default: m.PipelinePage })))
 export const LeadResultsPage = lazy(() => import('@/pages/leads/ResultsPage').then((m) => ({ default: m.ResultsPage })))
 
-export const LinkedInPage = lazy(() => import('@/pages/linkedin/LinkedInPage').then((m) => ({ default: m.LinkedInPage })))
 export const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 export const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })))
 export const SignInPage = lazy(() => import('@/pages/auth/SignInPage').then((m) => ({ default: m.SignInPage })))

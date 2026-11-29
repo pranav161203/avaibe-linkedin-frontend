@@ -4,13 +4,15 @@ import { Loader2, MailCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { requestPasswordReset } from '@/lib/api'
+import { useRequestPasswordReset } from './queries'
 import type { LinkRequested } from '@/types/api'
-import { AuthShell, FormError } from './components/AuthShell'
+import { AuthShell } from './components/AuthShell'
+import { FormError } from '@/components/FormField'
 import { DevLink } from './components/DevLink'
 
 /** Ask for a reset link. The reply is the same whether or not the email has an account. */
 export function ForgotPasswordPage() {
+  const requestReset = useRequestPasswordReset()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
@@ -23,7 +25,7 @@ export function ForgotPasswordPage() {
     setBusy(true)
     setError(null)
     try {
-      setSent(await requestPasswordReset(email.trim()))
+      setSent(await requestReset.mutateAsync(email.trim()))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The request could not be sent. Try again.')
     } finally {

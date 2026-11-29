@@ -2,14 +2,13 @@ import { Clock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { KIND_META, KINDS, ALL_LAYERS, type Layer } from '../constants'
 
-export function Legend({ hidden, toggle, linkedNames }: { hidden: Set<Layer>; toggle: (l: Layer) => void; linkedNames: string[] }) {
-  const chip = (l: Layer, label: string, swatch: React.ReactNode, title?: string) => {
+export function Legend({ hidden, toggle }: { hidden: Set<Layer>; toggle: (l: Layer) => void }) {
+  const chip = (l: Layer, label: string, swatch: React.ReactNode) => {
     const on = !hidden.has(l)
     return (
       <button
         key={l}
         type="button"
-        title={title}
         aria-pressed={on}
         onClick={() => toggle(l)}
         className={cn(
@@ -25,9 +24,7 @@ export function Legend({ hidden, toggle, linkedNames }: { hidden: Set<Layer>; to
   const dot = (color: string) => <span className="block size-2 rounded-full" style={{ backgroundColor: color }} />
   return (
     <div className="flex flex-wrap items-center gap-1.5" aria-label="Show or hide on the calendar">
-      {chip('ours', 'Own posts', <span className="block size-2 rounded-sm bg-primary" />)}
-      {linkedNames.length > 0 &&
-        chip('linked', 'Linked profiles', <span className="block size-2 rounded-sm border border-primary" />, linkedNames.join(', '))}
+      {chip('ours', 'Posts', <span className="block size-2 rounded-sm bg-primary" />)}
       {chip('planned', 'Planned', <span className="block size-2 rounded-sm border border-dashed border-foreground/60" />)}
       {KINDS.map((k) => chip(k, KIND_META[k].label, dot(KIND_META[k].color)))}
       {chip('hints', 'Best-time hints', <Clock className="size-3" />)}

@@ -1,4 +1,4 @@
-/** "New post" menu (Dashboard and Calendar): write one post in the editor, or import many from Excel. Editors only. */
+/** "New post" menu (Dashboard and Calendar): write one post in the editor, or import many from Excel. */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronDown, FileSpreadsheet, PenLine, Plus } from 'lucide-react'
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAccount } from '@/context/account'
 import { useAuth } from '@/context/auth'
-import { ImportPlanDialog } from '@/pages/calendar/components/ImportPlanDialog'
+import { ImportPlanDialog } from '@/components/ImportPlanDialog'
 
 export function NewPostMenu({ from }: { from: 'calendar' | 'dashboard' }) {
   const auth = useAuth()

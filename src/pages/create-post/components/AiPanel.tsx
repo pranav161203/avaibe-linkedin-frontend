@@ -8,6 +8,7 @@ import { VisualChip } from './VisualChip'
 import { MODES } from '../constants'
 import type { Draft, Visual } from '../types'
 import { useGetPostAssistStatus } from '@/pages/create-post/queries'
+import { Segmented } from '@/components/Segmented'
 
 export function AiPanel({
   accountId,
@@ -45,24 +46,7 @@ export function AiPanel({
           <h2 className="text-xl font-bold tracking-tight">AI suggestions</h2>
           <p className="text-sm text-muted-foreground">Review and improve the post with recommendations based on your data.</p>
         </div>
-        <div role="tablist" aria-label="AI mode" className="flex rounded-lg bg-secondary p-1">
-          {MODES.map((m) => (
-            <button
-              key={m.value}
-              role="tab"
-              type="button"
-              aria-selected={mode === m.value}
-              onClick={() => setMode(m.value)}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
-                mode === m.value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              <m.icon className="size-3.5" />
-              {m.label}
-            </button>
-          ))}
-        </div>
+        <Segmented label="AI mode" options={MODES} value={mode} onChange={setMode} />
       </header>
 
       <div className="space-y-4 px-6 py-5">

@@ -77,7 +77,7 @@ export function DayPanel({
             <Link key={p.id} to={`/posts/${p.id}`} className="block rounded-lg border px-2.5 py-2 hover:bg-accent/40">
               <div className="text-xs text-muted-foreground">
                 {p.ref && <PostRef id={p.ref} className="mr-1.5" />}
-                {p.account_id === accountId ? 'Own post' : p.account_name} · {postFormat(p.format)}
+                {postFormat(p.format)}
                 {p.time && ` · ${p.time}`}
               </div>
               <div className="mt-0.5 line-clamp-2 text-[13px]">{p.title}</div>
@@ -90,7 +90,7 @@ export function DayPanel({
           )
         })}
         {planned.map((p) => {
-          const editable = canEdit && p.status !== 'publishing'
+          const editable = canEdit && p.status !== 'published'
           return (
             <div key={`pl-${p.id}`} className="flex items-start gap-2 rounded-lg border border-dashed px-2.5 py-2">
               <div className="min-w-0 flex-1">

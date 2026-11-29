@@ -18,16 +18,15 @@ import { useGetAllPosts } from '@/pages/data/queries'
 import { useGetLeads } from '@/pages/leads/queries'
 
 export function ResultsPage() {
-  const { account, accounts } = useAccount()
+  const { account } = useAccount()
   const [period, setPeriod] = useState('90')
   const { data: leads = [], isLoading: leadsLoading } = useGetLeads(account?.id)
   const { data: allPosts = [], isLoading: postsLoading } = useGetAllPosts()
 
   const r = useMemo(() => {
     if (!account) return null
-    const family = new Set([account.id, ...accounts.filter((a) => a.parent_id === account.id).map((a) => a.id)])
     const inPeriod = (date: string) => period === 'all' || differenceInCalendarDays(new Date(), parseISO(date)) < Number(period)
-    const posts = allPosts.filter((p) => family.has(p.account_id) && inPeriod(p.published_at_uae.slice(0, 10)))
+    const posts = allPosts.filter((p) => p.account_id === account.id && inPeriod(p.published_at_uae.slice(0, 10)))
     const periodLeads = leads.filter((l) => inPeriod(l.received_on))
     const fromLinkedIn = periodLeads.filter((l) => FROM_LINKEDIN.includes(l.source))
     const won = fromLinkedIn.filter((l) => l.stage === 'won')
@@ -44,7 +43,6 @@ export function ResultsPage() {
           id,
           post: p,
           title: ls[0].post_title ?? p?.caption?.split('\n')[0] ?? 'Post',
-          profile: accounts.find((a) => a.id === p?.account_id)?.name ?? '–',
           leads: ls.length,
           qualified: ls.filter((l) => l.is_qualified).length,
           won: ls.filter((l) => l.stage === 'won').length,
@@ -80,12 +78,11 @@ export function ResultsPage() {
       ],
       postRows,
       bySource: group((l) => SOURCE_LABEL[l.source]),
-      byProfile: group((l) => (l.via_account_name ?? (FROM_LINKEDIN.includes(l.source) ? account.name : 'Other channels'))),
       totalWonAed,
       linkedInWonAed: sumAed(won),
       leadsCount: periodLeads.length,
     }
-  }, [account, accounts, allPosts, leads, period])
+  }, [account, allPosts, leads, period])
 
   if (!account) return null
   const loading = leadsLoading || postsLoading
@@ -133,7 +130,7 @@ export function ResultsPage() {
                 })}
               </ol>
               <p className="mt-3 text-xs text-muted-foreground">
-                Leads are counted by date received and posts by publish date. Only leads attributed to a post, page or profile count as LinkedIn leads.
+                Leads are counted by date received and posts by publish date. Only leads attributed to a post or the page count as LinkedIn leads.
               </p>
             </CardContent>
           </Card>
@@ -150,7 +147,6 @@ export function ResultsPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="pl-4">Post</TableHead>
-                      <TableHead>Profile</TableHead>
                       <TableHead className="text-right">Leads</TableHead>
                       <TableHead className="text-right">Qualified</TableHead>
                       <TableHead className="text-right">Won</TableHead>
@@ -171,7 +167,6 @@ export function ResultsPage() {
                             {[row.post?.topic, row.post ? FORMAT_LABELS[row.post.format] : null, row.post?.published_at_uae.slice(0, 10)].filter(Boolean).join(' · ')}
                           </div>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{row.profile}</TableCell>
                         <TableCell className="text-right tabular-nums">{row.leads}</TableCell>
                         <TableCell className="text-right tabular-nums">{row.qualified}</TableCell>
                         <TableCell className="text-right tabular-nums">{row.won}</TableCell>
@@ -197,9 +192,8 @@ export function ResultsPage() {
                 }
               />
             </CardHeader>
-            <CardContent className="grid gap-6 md:grid-cols-2">
+            <CardContent>
               <MoneyList title="By source" rows={r.bySource} />
-              <MoneyList title="By profile" rows={r.byProfile} />
             </CardContent>
           </Card>
         </>

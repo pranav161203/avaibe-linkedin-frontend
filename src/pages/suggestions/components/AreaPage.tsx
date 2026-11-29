@@ -40,6 +40,8 @@ export function AreaPage({ areas, eyebrow = 'Suggestions', title, description, f
   const usesData = areas.includes('content') || areaId === 'data'
   const gaps = areaId === 'data' ? (ideas?.latest?.result?.data_gaps ?? []) : []
 
+  if (!account) return null
+
   return (
     <SimilarCtx.Provider value={similar}>
     <div className="mx-auto max-w-page space-y-5">
@@ -69,9 +71,9 @@ export function AreaPage({ areas, eyebrow = 'Suggestions', title, description, f
           ) : (
             open.length > 0 && (
               <>
-                <ItemList title={`Top ${Math.min(TOP, top.length)}`} items={top} accountId={account!.id} highlight showArea={showArea} />
+                <ItemList title={`Top ${Math.min(TOP, top.length)}`} items={top} accountId={account.id} highlight showArea={showArea} />
                 {rest.length > 0 && (
-                  <ItemList title="Other suggestions" items={restShown} accountId={account!.id} showArea={showArea}>
+                  <ItemList title="Other suggestions" items={restShown} accountId={account.id} showArea={showArea}>
                     {rest.length > restShown.length && (
                       <Button size="sm" variant="ghost" onClick={() => setShowAll(true)}>
                         <ChevronDown /> Show {rest.length - restShown.length} more
@@ -101,7 +103,7 @@ export function AreaPage({ areas, eyebrow = 'Suggestions', title, description, f
               <Button size="sm" variant="ghost" onClick={() => setShowClosed((v) => !v)} className="text-muted-foreground">
                 {showClosed ? <ChevronDown /> : <ChevronRight />} Done, dismissed &amp; later ({closed.length})
               </Button>
-              {showClosed && <ItemList items={closed} accountId={account!.id} muted showArea={showArea} />}
+              {showClosed && <ItemList items={closed} accountId={account.id} muted showArea={showArea} />}
             </div>
           )}
         </>

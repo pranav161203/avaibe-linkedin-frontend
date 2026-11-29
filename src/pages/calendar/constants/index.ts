@@ -1,6 +1,6 @@
 import type { CalendarKind, PlannedFormat } from '@/lib/api'
 
-export type Layer = 'ours' | 'linked' | 'planned' | CalendarKind | 'hints'
+export type Layer = 'ours' | 'planned' | CalendarKind | 'hints'
 
 export const KIND_META: Record<CalendarKind, { label: string; color: string }> = {
   uae_holiday: { label: 'UAE holidays', color: 'var(--cal-uae)' },
@@ -13,7 +13,7 @@ export const KIND_META: Record<CalendarKind, { label: string; color: string }> =
 
 export const KINDS = Object.keys(KIND_META) as CalendarKind[]
 
-export const ALL_LAYERS: Layer[] = ['ours', 'linked', 'planned', ...KINDS, 'hints']
+export const ALL_LAYERS: Layer[] = ['ours', 'planned', ...KINDS, 'hints']
 
 export const STORE = 'calendar.hidden'
 

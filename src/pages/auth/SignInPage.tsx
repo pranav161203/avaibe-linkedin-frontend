@@ -6,11 +6,12 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/context/auth'
-import { login } from '@/lib/api'
-import API_ENDPOINTS from '@/lib/apiConfig'
-import { AuthShell, FormError, OrDivider } from './components/AuthShell'
+import { useLogin } from './queries'
+import API_ENDPOINTS from '@/lib/api-config'
+import { AuthShell, OrDivider } from './components/AuthShell'
+import { FormError } from '@/components/FormField'
 import { MicrosoftLogo } from './components/MicrosoftLogo'
-import { PasswordInput } from './components/PasswordInput'
+import { PasswordInput } from '@/components/PasswordInput'
 import { EMAIL, ERRORS } from './constants'
 
 export function SignInPage() {
@@ -18,6 +19,7 @@ export function SignInPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const qc = useQueryClient()
+  const login = useLogin()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -34,7 +36,7 @@ export function SignInPage() {
     setBusy(true)
     setFormError(null)
     try {
-      await login({ email: email.trim(), password })
+      await login.mutateAsync({ email: email.trim(), password })
       setPassword('')
       await qc.invalidateQueries()
       navigate('/', { replace: true })

@@ -1,17 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ROLE_LABELS, useAuth } from '@/context/auth'
-import { getInvitation, signup } from '@/lib/api'
-import API_ENDPOINTS from '@/lib/apiConfig'
-import { AuthShell, Field, FormError, OrDivider } from './AuthShell'
+import { useAuth } from '@/context/auth'
+import { useGetInvitation, useSignup } from '../queries'
+import API_ENDPOINTS from '@/lib/api-config'
+import { AuthShell, OrDivider } from './AuthShell'
+import { Field, FormError } from '@/components/FormField'
 import { MicrosoftLogo } from './MicrosoftLogo'
-import { PasswordChecklist } from './PasswordChecklist'
-import { PasswordInput, passwordProblem } from './PasswordInput'
+import { PasswordChecklist } from '@/components/PasswordChecklist'
+import { PasswordInput } from '@/components/PasswordInput'
+import { passwordProblem } from '@/lib/password'
 import { detailsToInput, EMPTY_DETAILS, PersonalDetailsFields, type DetailsErrors, type PersonalDetails } from './PersonalDetailsFields'
 
 type Errors = DetailsErrors & { password?: string; confirm?: string }
@@ -21,7 +23,8 @@ export function InviteSignUp({ token }: { token: string }) {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const { me } = useAuth()
-  const invite = useQuery({ queryKey: ['invitation', token], queryFn: () => getInvitation(token), enabled: !!token, retry: 0 })
+  const invite = useGetInvitation(token)
+  const signup = useSignup()
   const [details, setDetails] = useState<PersonalDetails>(EMPTY_DETAILS)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -66,7 +69,7 @@ export function InviteSignUp({ token }: { token: string }) {
     setBusy(true)
     setServerError(null)
     try {
-      await signup({ ...result.input, token, password })
+      await signup.mutateAsync({ ...result.input, token, password })
       // Only who-is-signed-in: refetching this (now used) invitation would show an error on the way out
       await qc.invalidateQueries({ queryKey: ['auth', 'me'] })
       navigate('/', { replace: true })
@@ -82,8 +85,7 @@ export function InviteSignUp({ token }: { token: string }) {
       title={`Join ${inv.company}`}
       subtitle={
         <>
-          You’ve been invited as {ROLE_LABELS[inv.role] === 'Admin' ? 'an' : 'a'} <span className="font-medium text-foreground">{ROLE_LABELS[inv.role]}</span>. Set up your
-          account to continue.
+          You’ve been invited as an <span className="font-medium text-foreground">Admin</span>. Set up your account to continue.
         </>
       }
     >

@@ -12,7 +12,7 @@ import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { Bot, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, Copy, ExternalLink, Globe, TrendingUp, TriangleAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { todayUae } from '@/components/period'
+import { todayUae } from '@/lib/dates'
 import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
 import { CLAUDE_TIP, fmtNumber } from '@/lib/format'
@@ -20,8 +20,9 @@ import type { PlannedFormat, Post, TrendIdea, TrendType } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useGetCalendarItems } from '@/pages/calendar/queries'
 import { useGetPosts } from '@/pages/data/queries'
-import { median } from '@/pages/compare/utils/insights'
+
 import { useFindTrends, useGetDecisions, useGetTrends, useSaveDecision } from '../queries'
+import { median } from '@/lib/stats'
 
 const TYPE_LABEL: Record<TrendType, string> = {
   industry: 'Industry',

@@ -13,7 +13,7 @@ export function ImportPage() {
         title="Import"
         description="Import historical data from a LinkedIn page analytics export or the CSV template."
       />
-      <LinkedInExportSection accountId={account?.id} accountName={account?.name} accountKind={account?.kind} />
+      <LinkedInExportSection accountId={account?.id} accountName={account?.name} />
       <CsvSection accountId={account?.id} accountName={account?.name} />
     </div>
   )

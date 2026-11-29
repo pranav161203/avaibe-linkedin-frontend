@@ -12,10 +12,11 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart'
 import { type CalendarItem, type PageDay, type Post } from '@/lib/api'
 import { FORMAT_LABELS, fmtNumber } from '@/lib/format'
-import { ymd } from '@/components/period'
+import { ymd } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { CardHeading } from '@/components/common'
 import { useGetCalendarItems } from '@/pages/calendar/queries'
+import { Segmented } from '@/components/Segmented'
 
 export interface ChartMetric {
   value: string
@@ -146,26 +147,17 @@ export function MetricsChart({
       <CardHeader className="gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardHeading icon={LineChart} title={title} />
-          {!summary && <div role="tablist" aria-label="Chart metric" className="flex flex-wrap gap-1 rounded-lg bg-secondary p-1">
-            {metrics.map((m) => (
-              <button
-                key={m.value}
-                role="tab"
-                aria-selected={m.value === metric.value}
-                type="button"
-                onClick={() => {
-                  setMetric(m.value)
-                  setPicked(null)
-                }}
-                className={cn(
-                  'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
-                  m.value === metric.value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>}
+          {!summary && (
+            <Segmented
+              label="Chart metric"
+              options={metrics}
+              value={metric.value}
+              onChange={(v) => {
+                setMetric(v)
+                setPicked(null)
+              }}
+            />
+          )}
         </div>
         {summary && (
           <div role="tablist" aria-label="Chart metric" className="grid grid-cols-2 gap-2 sm:grid-cols-4">

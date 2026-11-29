@@ -1,6 +1,6 @@
 import { addDays, format, parseISO } from 'date-fns'
 import { Clock } from 'lucide-react'
-import { todayUae, ymd } from '@/components/period'
+import { todayUae, ymd } from '@/lib/dates'
 import { isoToZonedInput, UAE, zonedInputToIso } from '@/context/timezone'
 import { dayAdvice, proven, SLOT_START, UAE_WEEKEND } from '@/lib/timing-advice'
 import { cn } from '@/lib/utils'

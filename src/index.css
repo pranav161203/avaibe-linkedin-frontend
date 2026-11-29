@@ -327,3 +327,9 @@ input:-webkit-autofill:focus {
   box-shadow: 0 0 0 1000px var(--card) inset;
   transition: background-color 9999s ease-out 0s;
 }
+
+/* Edge adds its own "reveal password" and "clear" buttons; PasswordInput has its own show/hide button */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Section } from '@/components/common'
 import type { ImportResult } from '@/lib/api'
 import { useImportCsv } from '@/pages/data/queries'
+import { CSV_TEMPLATE_URL } from '@/lib/api'
 
 export function CsvSection({ accountId, accountName }: { accountId?: number; accountName?: string }) {
   const [file, setFile] = useState<File | null>(null)
@@ -17,7 +18,7 @@ export function CsvSection({ accountId, accountName }: { accountId?: number; acc
       title="App CSV template"
       description="For posts or snapshots recorded outside LinkedIn’s export. Each row is one post at one checkpoint; rows with the same post URL update that post."
     >
-      <a href="/api/import/template" download className="inline-flex items-center gap-1.5 text-sm underline">
+      <a href={CSV_TEMPLATE_URL} download className="inline-flex items-center gap-1.5 text-sm underline">
         <Download className="size-4" /> linkedin_posts_template.csv
       </a>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-muted-foreground">

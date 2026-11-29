@@ -3,11 +3,6 @@ import { getPlannedImageUrl, getPlannedMediaUrl, type PlannedFormat, type Planne
 import { fetchAsFile } from '@/lib/attachment'
 import type { Visual } from '../types'
 
-export function hookPreview(caption: string): string {
-  const lines = caption.trim().split('\n').slice(0, 3).join(' ').replace(/\s+/g, ' ')
-  return lines.length > 210 ? `${lines.slice(0, 210).trimEnd()}…` : lines
-}
-
 export function visualFor(
   format: PlannedFormat,
   {

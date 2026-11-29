@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { ApiError } from './api-error'
+import API_ENDPOINTS from './api-config'
 
 export const BASE_URL = '/api'
 
@@ -30,7 +31,7 @@ export const redirectToLogin = () => {
 let refreshing: Promise<boolean> | null = null
 export function tryRefresh(): Promise<boolean> {
   refreshing ??= axiosAuth
-    .post('/auth/refresh')
+    .post(API_ENDPOINTS.AUTH.POST_REFRESH)
     .then(
       () => true,
       () => false,

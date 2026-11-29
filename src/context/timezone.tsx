@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { isoToZonedInput, pad, partsIn, shiftSlot, zonedInputToIso } from '@/lib/tz'
+import { isoToZonedInput, pad, partsIn, shiftSlot } from '@/lib/tz'
 
 export { isoToZonedInput, nowZonedInput, zonedInputToIso } from '@/lib/tz'
 
@@ -80,4 +80,3 @@ export function useTz() {
   return ctx
 }
 
-export const toIso = zonedInputToIso

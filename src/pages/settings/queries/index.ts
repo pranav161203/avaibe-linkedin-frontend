@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   createAccount,
+  createMyCompany,
   getAccounts,
   getClaudeStatus,
   getMyCompany,
@@ -116,7 +117,10 @@ export const useTransferOwnership = () => {
 export const useSetDefaultAccount = () => {
   return useMutation({
     mutationFn: setDefaultAccount,
-    onSuccess: invalidateTeam,
+    onSuccess: () => {
+      invalidateTeam()
+      queryClient.invalidateQueries({ queryKey: ['company'] })
+    },
   })
 }
 
@@ -131,5 +135,13 @@ export const useUpdateMyCompany = () => {
   return useMutation({
     mutationFn: updateMyCompany,
     onSuccess: invalidateTeam,
+  })
+}
+
+/** A person without a company adds theirs and becomes its owner: everything they see changes */
+export const useCreateMyCompany = () => {
+  return useMutation({
+    mutationFn: createMyCompany,
+    onSuccess: () => queryClient.invalidateQueries(),
   })
 }

@@ -1,4 +1,4 @@
-import type { ChartMetric } from '@/pages/data/components/MetricsChart'
+import type { ChartMetric } from '@/components/MetricsChart'
 import type { Checkpoint } from '@/lib/api'
 
 export const AGE: Record<Checkpoint, string> = { '1h': '1 hour', '6h': '6 hours', '24h': '24 hours', '48h': '48 hours', '7d': '7 days' }

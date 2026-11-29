@@ -12,7 +12,6 @@ const API_ENDPOINTS = {
     GET_INVITATION: '/auth/invitation',
     POST_SIGNUP: '/auth/signup',
     POST_REGISTER: '/auth/register',
-    GET_REGISTER_CHECK: '/auth/register/check',
     POST_REGISTER_CONFIRM: '/auth/register/confirm',
     POST_ACCEPT_INVITATION: (id: number) => `/auth/invitations/${id}/accept`,
     POST_RESET_REQUEST: '/auth/password-reset/request',
@@ -26,7 +25,6 @@ const API_ENDPOINTS = {
     POST_MEMBER: '/team',
     DELETE_MEMBER: (id: number) => `/team/${id}`,
     POST_TRANSFER_OWNERSHIP: (id: number) => `/team/${id}/transfer-ownership`,
-    PUT_DEFAULT_ACCOUNT: '/team/default-account/set',
     INVITATION: (id: number) => `/team/invitations/${id}`,
     RENEW_INVITATION: (id: number) => `/team/invitations/${id}/renew`,
   },
@@ -39,7 +37,6 @@ const API_ENDPOINTS = {
     POST_ACCOUNT: '/accounts',
     PAGE_AUDIENCE: (accountId: number) => `/accounts/${accountId}/page-audience`,
     GET_PAGE_DAILY: (accountId: number) => `/accounts/${accountId}/page-daily`,
-    GET_LAST_IMPORTS: (accountId: number) => `/accounts/${accountId}/last-imports`,
     DOC: (accountId: number, kind: string) => `/accounts/${accountId}/docs/${kind}`,
   },
   POSTS: {
@@ -82,12 +79,6 @@ const API_ENDPOINTS = {
     POST_CHAT: '/ai/post-chat',
     COMPARE_POSTS: '/ai/compare-posts',
   },
-  LINKEDIN: {
-    GET_CONFIG: '/linkedin/config',
-    GET_CONNECTIONS: '/linkedin/connections',
-    DELETE_CONNECTION: (accountId: number) => `/linkedin/connections/${accountId}`,
-    GET_AUTH_URL: '/linkedin/auth-url',
-  },
   KNOWLEDGE: {
     LIST: '/knowledge',
     ONE: (id: number) => `/knowledge/${id}`,
@@ -106,6 +97,7 @@ const API_ENDPOINTS = {
   },
   IMPORT: {
     POST_CSV: '/import/csv',
+    CSV_TEMPLATE: '/import/template',
     POST_LINKEDIN_EXPORT: '/import/linkedin-export',
   },
 } as const

@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, HelpCircle, Sparkles, type LucideIcon } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { ArrowLeft, ChevronRight, Sparkles, type LucideIcon } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import type { Classification, Shares, Trend } from '@/lib/api'
+import type { Shares } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 export function BackButton({ fallback }: { fallback: string }) {
@@ -72,28 +71,6 @@ export function IconTile({ icon: Icon, className }: { icon: LucideIcon; classNam
   )
 }
 
-export type Tone = 'violet' | 'magenta' | 'green' | 'orange'
-
-export function StatTile({ label, value, hint, icon: Icon }: {
-  label: string
-  value: string
-  hint?: string
-  icon?: LucideIcon
-  tone?: Tone
-}) {
-  return (
-    <Card size="sm">
-      <CardHeader>
-        <div className="flex items-center gap-1.5">
-          {Icon && <Icon className="size-3.5 text-muted-foreground" />}
-          <CardDescription>{label}</CardDescription>
-        </div>
-        <div className="mt-1 text-2xl leading-tight font-semibold tracking-tight tabular-nums">{value}</div>
-      </CardHeader>
-      {hint && <CardContent className="text-xs text-muted-foreground">{hint}</CardContent>}
-    </Card>
-  )
-}
 
 export function Section({ title, description, actions, children, className, icon }: {
   title: ReactNode
@@ -129,28 +106,6 @@ export function EmptyState({ children, icon: Icon = Sparkles }: { children: Reac
   )
 }
 
-const CLASS_STYLES: Record<string, string> = {
-  'High performer': 'bg-good/15 text-good-fg border-good/30',
-  'Above average': 'bg-info/10 text-info-fg border-info/30',
-  Average: 'bg-muted text-foreground border-border',
-  'Below average': 'bg-serious/15 text-serious-fg border-serious/40',
-  'Needs investigation': 'bg-bad/10 text-bad-fg border-bad/40',
-}
-
-export function ClassificationBadge({ c, wrap = false }: { c: Classification | null | undefined; wrap?: boolean }) {
-  if (!c) return <span className="text-xs text-muted-foreground">—</span>
-  const style = CLASS_STYLES[c.label]
-  return (
-    <Badge
-      variant="outline"
-      className={cn(wrap ? 'h-auto py-0.5 text-left leading-tight whitespace-normal' : 'whitespace-nowrap', style ?? 'text-muted-foreground')}
-      title={`Baseline: ${c.baseline}`}
-    >
-      {c.label}
-    </Badge>
-  )
-}
-
 export function ShareSummary({ shares, impressions }: { shares: Shares; impressions?: number | null }) {
   const items = [
     { label: 'UAE', share: shares.uae_share },
@@ -169,21 +124,6 @@ export function ShareSummary({ shares, impressions }: { shares: Shares; impressi
         </div>
       ))}
     </div>
-  )
-}
-
-export function TrendBadge({ trend }: { trend: Trend }) {
-  const map = {
-    improving: { icon: ArrowUpRight, text: 'Improving', cls: 'text-good-fg' },
-    declining: { icon: ArrowDownRight, text: 'Declining', cls: 'text-bad-fg' },
-    stable: { icon: ArrowRight, text: 'Stable', cls: 'text-muted-foreground' },
-    unknown: { icon: HelpCircle, text: 'Not enough data', cls: 'text-muted-foreground' },
-  }[trend]
-  return (
-    <span className={cn('inline-flex items-center gap-1 text-xs font-medium', map.cls)}>
-      <map.icon className="size-3.5" />
-      {map.text}
-    </span>
   )
 }
 

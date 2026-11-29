@@ -10,7 +10,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { CardHeading } from '@/components/common'
 import type { Post } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { median, uaeDay, WEEKS } from '../utils'
+import { uaeDay, WEEKS } from '../utils'
+import { median } from '@/lib/stats'
 
 export function WeeklyPostsCard({ posts }: { posts: Post[] }) {
   const today = uaeDay(new Date().toISOString())

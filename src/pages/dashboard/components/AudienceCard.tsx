@@ -6,8 +6,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { CardHeading } from '@/components/common'
 import type { PageAudienceSnapshot } from '@/lib/api'
 import { fmtNumber, fmtPct } from '@/lib/format'
-import { cn } from '@/lib/utils'
 import { GROUPS } from '../constants'
+import { Segmented } from '@/components/Segmented'
 
 export function AudienceCard({ audience, followersLink, visitorsLink }: { audience: PageAudienceSnapshot[]; followersLink: string; visitorsLink: string }) {
   const [kind, setKind] = useState<'followers' | 'visitors'>('followers')
@@ -20,20 +20,16 @@ export function AudienceCard({ audience, followersLink, visitorsLink }: { audien
           title="Audience"
           sub={latest ? `${latest.total != null ? `${fmtNumber(latest.total)} ${kind} · ` : ''}as of ${format(parseISO(latest.as_of), 'd MMM')}` : undefined}
         />
-        <div role="tablist" aria-label="Audience" className="mt-3 flex w-fit rounded-lg bg-secondary p-1">
-          {(['followers', 'visitors'] as const).map((k) => (
-            <button
-              key={k}
-              role="tab"
-              type="button"
-              aria-selected={kind === k}
-              onClick={() => setKind(k)}
-              className={cn('rounded-md px-3 py-1 text-xs font-medium capitalize transition-colors', kind === k ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}
-            >
-              {k}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Audience"
+          className="mt-3"
+          options={[
+            { value: 'followers', label: 'Followers' },
+            { value: 'visitors', label: 'Visitors' },
+          ]}
+          value={kind}
+          onChange={setKind}
+        />
       </CardHeader>
       <CardContent>
         {!latest ? (

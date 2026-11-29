@@ -23,4 +23,4 @@ export const postFormat = (f: string) => (FORMAT_LABELS as Record<string, string
 
 export const plannedFormat = (f: string) => (PLANNED_FORMAT_LABELS as Record<string, string>)[f] ?? f
 
-export const plannedStatus = (s: string) => ({ draft: 'unpublished', approved: 'scheduled', publishing: 'publishing' })[s] ?? s
+export const plannedStatus = (s: string) => ({ draft: 'draft', approved: 'approved', published: 'posted' })[s] ?? s

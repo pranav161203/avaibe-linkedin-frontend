@@ -26,7 +26,6 @@ export const toInput = (l: Lead): LeadInput => ({
   received_on: l.received_on,
   source: l.source,
   post_id: l.post_id,
-  via_account_id: l.via_account_id,
   company: l.company,
   industry: l.industry,
   in_uae: l.in_uae,

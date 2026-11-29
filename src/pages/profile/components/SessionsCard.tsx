@@ -1,4 +1,3 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { LaptopMinimal, LogOut, MonitorSmartphone, Smartphone } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -6,9 +5,9 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Section } from '@/components/common'
 import { useTz } from '@/context/timezone'
-import { getSessions, signOutOtherSessions, signOutSession, type SignedInDevice } from '@/lib/api'
+import type { SignedInDevice } from '@/lib/api'
+import { useGetSessions, useSignOutDevice, useSignOutOtherDevices } from '@/pages/profile/queries'
 
-export const SESSIONS_KEY = ['auth', 'sessions'] as const
 
 const METHOD_LABELS: Record<SignedInDevice['method'], string> = {
   password: 'Email and password',
@@ -19,22 +18,9 @@ const isPhone = (device: string) => /iPhone|Android/.test(device)
 /** Where you are signed in. Sign out a lost or shared device without changing your password. */
 export function SessionsCard() {
   const tz = useTz()
-  const qc = useQueryClient()
-  const { data, isLoading } = useQuery({
-    queryKey: SESSIONS_KEY,
-    queryFn: getSessions,
-  })
-  const refresh = () => qc.invalidateQueries({ queryKey: SESSIONS_KEY })
-  const one = useMutation({
-    mutationFn: signOutSession,
-    onSuccess: () => (toast.success('Device signed out'), refresh()),
-    onError: (e) => toast.error(e.message),
-  })
-  const others = useMutation({
-    mutationFn: signOutOtherSessions,
-    onSuccess: (r) => (toast.success(r.signed_out === 1 ? '1 device signed out' : `${r.signed_out} devices signed out`), refresh()),
-    onError: (e) => toast.error(e.message),
-  })
+  const { data, isLoading } = useGetSessions()
+  const signOutDevice = useSignOutDevice()
+  const signOutOthers = useSignOutOtherDevices()
   const otherCount = data?.filter((s) => !s.current).length ?? 0
 
   return (
@@ -47,8 +33,11 @@ export function SessionsCard() {
           <Button
             size="sm"
             variant="outline"
-            disabled={others.isPending}
-            onClick={() => window.confirm('Sign out all other devices?') && others.mutate()}
+            disabled={signOutOthers.isPending}
+            onClick={() =>
+              window.confirm('Sign out all other devices?') &&
+              signOutOthers.mutate(undefined, { onSuccess: (r) => toast.success(r.signed_out === 1 ? '1 device signed out' : `${r.signed_out} devices signed out`), onError: (e) => toast.error(e.message) })
+            }
           >
             <LogOut /> Sign out other devices
           </Button>
@@ -73,7 +62,8 @@ export function SessionsCard() {
                   </div>
                 </div>
                 {!s.current && (
-                  <Button size="xs" variant="ghost" disabled={one.isPending} onClick={() => one.mutate(s.id)}>
+                  <Button size="xs" variant="ghost" disabled={signOutDevice.isPending}
+                    onClick={() => signOutDevice.mutate(s.id, { onSuccess: () => toast.success('Device signed out'), onError: (e) => toast.error(e.message) })}>
                     <LogOut /> Sign out
                   </Button>
                 )}
