@@ -42,7 +42,7 @@ export function AddMember({ emailEnabled, onInvited }: { emailEnabled: boolean; 
     >
       <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
         <div className="min-w-64 flex-1">
-          <Label className="mb-1.5 block">Work email</Label>
+          <Label className="mb-1.5 block">Email</Label>
           <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
         </div>
         <Button type="submit" disabled={invite.isPending}>

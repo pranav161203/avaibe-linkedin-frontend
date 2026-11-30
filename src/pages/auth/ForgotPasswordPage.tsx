@@ -52,10 +52,10 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthShell title="Reset your password" subtitle="Enter your work email and a reset link will be sent to you.">
+    <AuthShell title="Reset your password" subtitle="Enter your email and a reset link will be sent to you.">
       <form onSubmit={submit} noValidate className="mt-8 space-y-5">
         <div className="space-y-1.5">
-          <Label htmlFor="email">Work email</Label>
+          <Label htmlFor="email">Email</Label>
           <Input className="h-11 bg-card"
             id="email"
             type="email"

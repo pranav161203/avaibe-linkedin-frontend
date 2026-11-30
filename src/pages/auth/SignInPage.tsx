@@ -61,7 +61,7 @@ export function SignInPage() {
 
       <form onSubmit={submit} noValidate className="mt-8 space-y-5">
         <div className="space-y-1.5">
-          <Label htmlFor="email">Work email</Label>
+          <Label htmlFor="email">Email</Label>
           <Input className="h-11 bg-card"
             id="email"
             type="email"
@@ -76,14 +76,7 @@ export function SignInPage() {
           />
         </div>
         <div className="space-y-1.5">
-          <div className="flex items-baseline justify-between">
-            <Label htmlFor="password">Password</Label>
-            {me?.methods?.password_reset && (
-              <Link to="/forgot-password" className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
-                Forgot password?
-              </Link>
-            )}
-          </div>
+          <Label htmlFor="password">Password</Label>
           <PasswordInput className="h-11 bg-card"
             id="password"
             autoComplete="current-password"
@@ -98,6 +91,13 @@ export function SignInPage() {
         <Button type="submit" className="h-11 w-full" disabled={busy}>
           {busy && <Loader2 className="animate-spin" />} Sign in
         </Button>
+        {me?.methods?.password_reset && (
+          <p className="text-center">
+            <Link to="/forgot-password" className="text-sm font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+              Forgot password?
+            </Link>
+          </p>
+        )}
       </form>
 
       {me?.methods?.microsoft && (
