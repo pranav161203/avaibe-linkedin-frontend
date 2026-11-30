@@ -12,7 +12,8 @@ import { AuthShell, OrDivider } from './components/AuthShell'
 import { FormError } from '@/components/FormField'
 import { MicrosoftLogo } from './components/MicrosoftLogo'
 import { PasswordInput } from '@/components/PasswordInput'
-import { EMAIL, ERRORS } from './constants'
+import { ERRORS } from './constants'
+import { isEmail } from '@/lib/validation'
 
 export function SignInPage() {
   const { signedIn, isLoading, me } = useAuth()
@@ -31,7 +32,7 @@ export function SignInPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!EMAIL.test(email.trim())) return setFormError('Enter a valid email address.')
+    if (!isEmail(email)) return setFormError('Enter a valid email address.')
     if (!password) return setFormError('Enter your password.')
     setBusy(true)
     setFormError(null)

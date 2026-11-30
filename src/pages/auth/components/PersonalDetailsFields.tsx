@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/utils'
 import type { Gender, PersonalDetailsInput } from '@/lib/api'
 import { COUNTRIES } from '@/lib/countries'
+import { isName } from '@/lib/validation'
 import { Field } from '@/components/FormField'
 
 /** The personal details asked on sign-up (also when joining by invitation): name, date of birth, gender and mobile
@@ -46,8 +47,11 @@ function dobLimit(years: number) {
 /** What the API expects, or the field to point at and what's wrong with it. */
 export function detailsToInput(d: PersonalDetails): { input: PersonalDetailsInput; errors?: undefined } | { input?: undefined; errors: DetailsErrors } {
   const errors: DetailsErrors = {}
+  const nameRule = 'Use letters only.'
   if (!d.first_name.trim()) errors.first_name = 'Enter your first name.'
+  else if (!isName(d.first_name)) errors.first_name = nameRule
   if (!d.last_name.trim()) errors.last_name = 'Enter your surname.'
+  else if (!isName(d.last_name)) errors.last_name = nameRule
   if (!d.day || !d.month || !d.year) errors.dob = 'Select your date of birth.'
   if (!d.gender) errors.gender = 'Select your gender.'
   const code = COUNTRIES.find((c) => c.iso === d.country)?.code ?? '971'

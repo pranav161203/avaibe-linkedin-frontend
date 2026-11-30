@@ -11,4 +11,3 @@ export const ERRORS: Record<string, string> = {
   microsoft: 'Microsoft could not complete the sign-in.',
 }
 
-export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

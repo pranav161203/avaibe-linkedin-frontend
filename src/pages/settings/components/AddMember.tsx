@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Section } from '@/components/common'
 import type { Invitation } from '@/lib/api'
 import { useInviteTeamMember } from '@/pages/settings/queries'
+import { isEmail } from '@/lib/validation'
 
 /** Invite an admin: makes a one-time sign-up link (no account exists until they open it). Owner only. */
 export function AddMember({ emailEnabled, onInvited }: { emailEnabled: boolean; onInvited: (inv: Invitation) => void }) {
@@ -15,6 +16,7 @@ export function AddMember({ emailEnabled, onInvited }: { emailEnabled: boolean; 
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (!isEmail(email)) return toast.error('Enter a valid email address.')
     invite.mutate(
       { email: email.trim() },
       {

@@ -15,7 +15,7 @@ import { PasswordChecklist } from '@/components/PasswordChecklist'
 import { PasswordInput } from '@/components/PasswordInput'
 import { passwordProblem } from '@/lib/password'
 import { detailsToInput, EMPTY_DETAILS, PersonalDetailsFields, type DetailsErrors, type PersonalDetails } from './components/PersonalDetailsFields'
-import { EMAIL } from './constants'
+import { isEmail } from '@/lib/validation'
 
 /** /signup?token=... accepts an invitation; plain /signup creates a new account (page 1: personal details). */
 export function SignUpPage() {
@@ -67,7 +67,7 @@ function CreateAccount() {
     e.preventDefault()
     const result = detailsToInput(details)
     const next: Errors = { ...(result.errors ?? {}) }
-    if (!EMAIL.test(email.trim())) next.email = 'Enter a valid email address.'
+    if (!isEmail(email)) next.email = 'Enter a valid email address.'
     const weak = passwordProblem(password)
     if (weak) next.password = weak
     if (!confirm) next.confirm = 'Confirm your password.'

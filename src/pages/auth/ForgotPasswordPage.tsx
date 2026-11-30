@@ -9,6 +9,7 @@ import type { LinkRequested } from '@/types/api'
 import { AuthShell } from './components/AuthShell'
 import { FormError } from '@/components/FormField'
 import { DevLink } from './components/DevLink'
+import { isEmail } from '@/lib/validation'
 
 /** Ask for a reset link. The reply is the same whether or not the email has an account. */
 export function ForgotPasswordPage() {
@@ -21,7 +22,7 @@ export function ForgotPasswordPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!email.includes('@')) return setError('Enter your work email.')
+    if (!isEmail(email)) return setError('Enter a valid email address.')
     setBusy(true)
     setError(null)
     try {
