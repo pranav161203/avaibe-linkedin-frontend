@@ -8,6 +8,7 @@ import { AREAS, itemState, useSimilarPosts, useSuggestionItems, type AreaId } fr
 import { fmtNumber } from '@/lib/format'
 import { GenerateBar } from './GenerateBar'
 import { ItemList } from './ItemList'
+import { TestsPanel } from './TestsPanel'
 import { TOP, VISIBLE } from '../constants'
 import { SimilarCtx } from '../context/similar'
 
@@ -58,6 +59,8 @@ export function AreaPage({ areas, eyebrow = 'Suggestions', title, description, f
       {account && areaId !== 'data' && <GenerateBar accountId={account.id} state={ideas} />}
 
       {above}
+
+      {areas.includes('content') && <TestsPanel accountId={account.id} />}
 
       {isLoading ? (
         <div className="space-y-2">

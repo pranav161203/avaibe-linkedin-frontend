@@ -327,6 +327,51 @@ export interface AccountDoc<K extends keyof AccountDocs> {
   updated_at: string | null
 }
 
+/** A test ("Try it"): a suggestion or idea the team tries, measured on the posts linked to it */
+export type ExperimentStatus = 'running' | 'worked' | 'no_difference' | 'worse' | 'not_enough_data' | 'stopped'
+export type ExperimentWeeks = 2 | 4 | 6 | 8
+export interface ExperimentResult {
+  posts: number
+  measured: number
+  median: number | null
+  /** median ÷ typical post − 1 (0.4 = 40% above) */
+  lift: number | null
+  /** % of measured posts above the typical post */
+  share_above: number | null
+  values: { post_id: number; ref: string | null; value: number }[]
+}
+export interface ExperimentCandidate {
+  id: number
+  ref: string | null
+  published_at: string
+  format: string
+  topic: string | null
+  caption: string
+}
+export interface Experiment {
+  id: number
+  key: string
+  title: string
+  metric: string
+  metric_label: string
+  checkpoint: string
+  started_at: string
+  ends_on: string
+  finished_at: string | null
+  /** The typical post: median of the posts in the 90 days before the start (null = none to compare with) */
+  baseline: number | null
+  baseline_posts: number
+  status: ExperimentStatus
+  /** "So far" while running; the final numbers once ended */
+  result: ExperimentResult
+  post_ids: number[]
+  /** Posts that can be linked (running tests only) */
+  candidates: ExperimentCandidate[]
+  min_posts: number
+  lift_threshold: number
+  created_by: string | null
+}
+
 export type DecisionStatus = 'later' | 'dismissed' | 'done'
 export interface Decision {
   key: string
