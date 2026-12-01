@@ -5,7 +5,15 @@ const MIN_FOR_PATTERN = 5
 
 const hoursWaiting = (l: Lead, now: number) => (now - new Date(`${l.received_on}T00:00:00+04:00`).getTime()) / 3_600_000
 const open = (l: Lead) => l.stage !== 'won' && l.stage !== 'lost'
-const ids = (ls: Lead[]) => ls.map((l) => l.id).sort((a, b) => a - b).join('-')
+/** A short, stable code for a text, so suggestion keys stay short and use only letters and digits (the server
+ * accepts "rule:" + letters, digits, _ - : .) whatever the topic name or however many leads */
+const shortHash = (text: string) => {
+  let h = 5381
+  for (let i = 0; i < text.length; i++) h = (h * 33) ^ text.charCodeAt(i)
+  return (h >>> 0).toString(36)
+}
+/** Which leads a suggestion is about: a new set of leads makes it a new suggestion */
+const ids = (ls: Lead[]) => shortHash(ls.map((l) => l.id).sort((a, b) => a - b).join('-'))
 const names = (ls: Lead[]) => ls.slice(0, 4).map((l) => l.company).join(', ') + (ls.length > 4 ? ` and ${ls.length - 4} more` : '')
 
 const BASE = {
@@ -102,7 +110,7 @@ export function leadSuggestions(leads: Lead[], posts: Post[], now = Date.now()):
     if (leadShare >= 0.4 && postShare < leadShare / 2) {
       out.push({
         ...BASE,
-        id: `lead:topic:${topic}:${n}`,
+        id: `lead:topic:${shortHash(topic)}:${n}`,
         category: 'lead',
         priority: 'medium',
         title: `Increase posts on “${topic}”`,
