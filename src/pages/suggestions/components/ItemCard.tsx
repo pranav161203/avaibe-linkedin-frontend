@@ -2,7 +2,7 @@ import { CLAUDE_TIP, MEASURED_TIP } from '@/lib/format'
 import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { CheckCircle2, ChevronDown, ChevronRight, FlaskConical, Sparkles, Undo2 } from 'lucide-react'
+import { CheckCircle2, ChevronDown, ChevronRight, Sparkles, Undo2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -14,11 +14,9 @@ import { fmtNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { RuleDetails, IdeaDetails } from './ItemDetails'
 import { SimilarLine, SimilarList } from './SimilarPosts'
-import { StartTestDialog } from './StartTestDialog'
-import { PRIORITY, IDEA_TYPE, STATUS_LABEL, TEST_STATUS } from '../constants'
+import { PRIORITY, IDEA_TYPE, STATUS_LABEL } from '../constants'
 import { SimilarCtx } from '../context/similar'
-import { useGetExperiments, useGetSuggestions, useSaveDecision } from '@/pages/suggestions/queries'
-import { isTestable, liftText, shortDate, testMetric, testsByKey } from '../utils'
+import { useSaveDecision } from '@/pages/suggestions/queries'
 
 const AREA_TAG: Partial<Record<Item['area'], string>> = { content: 'Content', brand: 'Brand', leads: 'Leads & sales', sales: 'Leads & sales' }
 
@@ -33,13 +31,6 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
   const progress = item.rule?.progress
   const similarAll = useContext(SimilarCtx)
   const similar = similarAll?.results[item.key]
-  const [trying, setTrying] = useState(false)
-  const { data: tests } = useGetExperiments(accountId)
-  const { data: sugg } = useGetSuggestions(accountId)
-  const { running: runningTests, last: lastTests } = testsByKey(tests)
-  const test = runningTests.get(item.key)
-  const lastTest = lastTests.get(item.key)
-  const metric = testMetric(item, sugg?.metric)
 
   const set = (s: DecisionStatus | null, msg: string) =>
     decide.mutate({ key: item.key, status: s }, { onSuccess: () => toast.success(msg), onError: (e) => toast.error(e.message) })
@@ -52,19 +43,13 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="flex min-w-0 flex-1 items-start gap-2 text-left"
+          className="flex min-w-0 flex-1 basis-72 items-start gap-2 text-left"
         >
           {open ? <ChevronDown className="mt-0.5 size-4 shrink-0 text-muted-foreground" /> : <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
           <span className="min-w-0">
             <span className="block leading-snug font-medium">{item.title}</span>
             <span className={cn('mt-0.5 block text-sm text-muted-foreground', !open && 'line-clamp-1')}>{item.summary}</span>
             {similar && <SimilarLine s={similar} baseline={similarAll?.baseline ?? null} />}
-            {lastTest && !test && (
-              <span className="mt-1 block text-xs text-muted-foreground">
-                Last test ({shortDate(lastTest.finished_at ?? lastTest.ends_on)}): {TEST_STATUS[lastTest.status].label}
-                {lastTest.result.lift !== null && lastTest.result.measured > 0 && `, ${liftText(lastTest.result.lift)} over ${lastTest.result.measured} posts`}
-              </span>
-            )}
             <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {showArea && AREA_TAG[item.area] && (
                 <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-foreground">
@@ -102,11 +87,6 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
                   </Badge>
                 )
               )}
-              {test && (
-                <Badge variant="outline" className={TEST_STATUS.running.cls}>
-                  <FlaskConical className="size-3" /> Testing until {shortDate(test.ends_on)}
-                </Badge>
-              )}
               {status && (
                 <Badge variant="secondary">
                   {STATUS_LABEL[status]}
@@ -124,14 +104,8 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
             </Link>
           )}
           {auth.can('admin') &&
-            !test &&
             (!status ? (
               <>
-                {isTestable(item) && (
-                  <Button size="sm" variant="outline" title="Run this as a test and measure the result" onClick={() => setTrying(true)}>
-                    <FlaskConical /> Try it
-                  </Button>
-                )}
                 {/* Only records the team's decision; nothing is changed on LinkedIn or in the app */}
                 <Button size="sm" variant="outline" title="Mark as completed" disabled={decide.isPending} onClick={() => set('done', 'Marked as completed')}>
                   <CheckCircle2 /> Done
@@ -163,17 +137,6 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
           </div>
         )}
       </div>
-
-      {trying && (
-        <StartTestDialog
-          accountId={accountId}
-          itemKey={item.key}
-          title={item.title}
-          metric={metric}
-          metricLabel={metric === 'clicks' ? 'clicks' : (sugg?.metric_label ?? 'impressions')}
-          onClose={() => setTrying(false)}
-        />
-      )}
 
       {open && (
         <div className="border-t border-border/60 px-4 pt-3 pb-4 pl-10">

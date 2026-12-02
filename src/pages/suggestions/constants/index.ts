@@ -1,21 +1,4 @@
-import type { DecisionStatus, ExperimentStatus, ExperimentWeeks, Idea, SimilarResult, Suggestion } from '@/lib/api'
-
-/** How a test stands: label and colour */
-export const TEST_STATUS: Record<ExperimentStatus, { label: string; cls: string }> = {
-  running: { label: 'Running', cls: 'border-info/40 bg-info/10 text-info-fg' },
-  worked: { label: 'Worked', cls: 'border-good/40 bg-good/10 text-good-fg' },
-  no_difference: { label: 'No clear difference', cls: 'border-border bg-muted text-muted-foreground' },
-  worse: { label: 'Did worse', cls: 'border-bad/40 bg-bad/10 text-bad-fg' },
-  not_enough_data: { label: 'Not enough data', cls: 'border-warn/40 bg-warn/10 text-warn-fg' },
-  stopped: { label: 'Stopped', cls: 'border-border bg-muted text-muted-foreground' },
-}
-
-export const TEST_WEEKS: { value: `${ExperimentWeeks}`; label: string }[] = [
-  { value: '2', label: '2 weeks' },
-  { value: '4', label: '4 weeks' },
-  { value: '6', label: '6 weeks' },
-  { value: '8', label: '8 weeks' },
-]
+import type { DecisionStatus, Idea, SimilarResult, Suggestion } from '@/lib/api'
 
 export const TOP = 3
 

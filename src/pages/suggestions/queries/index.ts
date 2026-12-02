@@ -1,56 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import {
-  createDraftFromIdea,
-  deleteExperiment,
-  generateIdeas,
-  getDecisions,
-  getExperiments,
-  findTrends,
-  getIdeas,
-  getTrends,
-  getSimilarPosts,
-  getSuggestions,
-  saveDecision,
-  setExperimentPosts,
-  startExperiment,
-  stopExperiment,
-  type DecisionStatus,
-  type ExperimentWeeks,
-} from '@/lib/api'
+import { createDraftFromIdea, generateIdeas, getDecisions, findTrends, getIdeas, getTrends, getSimilarPosts, getSuggestions, saveDecision, type DecisionStatus } from '@/lib/api'
 import { queryClient } from '@/providers'
-
-/** Tests ("Try it") on this page's suggestions and ideas, newest first */
-export const useGetExperiments = (accountId: number | undefined) => {
-  return useQuery({
-    queryKey: ['experiments', accountId],
-    queryFn: () => getExperiments(accountId!),
-    enabled: !!accountId,
-  })
-}
-
-const refreshExperiments = (accountId: number) => queryClient.invalidateQueries({ queryKey: ['experiments', accountId] })
-
-export const useStartExperiment = (accountId: number) => {
-  return useMutation({
-    mutationFn: (body: { key: string; title: string; metric: string; weeks: ExperimentWeeks }) => startExperiment({ account_id: accountId, ...body }),
-    onSuccess: () => refreshExperiments(accountId),
-  })
-}
-
-export const useSetExperimentPosts = (accountId: number) => {
-  return useMutation({
-    mutationFn: ({ id, postIds }: { id: number; postIds: number[] }) => setExperimentPosts(id, postIds),
-    onSuccess: () => refreshExperiments(accountId),
-  })
-}
-
-export const useStopExperiment = (accountId: number) => {
-  return useMutation({ mutationFn: stopExperiment, onSuccess: () => refreshExperiments(accountId) })
-}
-
-export const useDeleteExperiment = (accountId: number) => {
-  return useMutation({ mutationFn: deleteExperiment, onSuccess: () => refreshExperiments(accountId) })
-}
 
 export const useGetSuggestions = (accountId: number | undefined) => {
   return useQuery({

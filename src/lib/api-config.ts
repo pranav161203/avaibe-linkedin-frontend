@@ -71,12 +71,6 @@ const API_ENDPOINTS = {
   SUGGESTIONS: {
     DECISIONS: '/suggestions/decisions',
   },
-  EXPERIMENTS: {
-    LIST: '/experiments',
-    ONE: (id: number) => `/experiments/${id}`,
-    POSTS: (id: number) => `/experiments/${id}/posts`,
-    STOP: (id: number) => `/experiments/${id}/stop`,
-  },
   AI: {
     IDEAS: '/ai/ideas',
     TRENDS: '/ai/trends',

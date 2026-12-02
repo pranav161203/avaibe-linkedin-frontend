@@ -14,8 +14,6 @@ import type {
   Decision,
   DecisionStatus,
   DueSnapshot,
-  Experiment,
-  ExperimentWeeks,
   ExportImportResult,
   IdeasRun,
   IdeasState,
@@ -450,30 +448,6 @@ export async function getDecisions(accountId: number): Promise<Decision[]> {
 export async function saveDecision(body: { account_id: number; key: string; status: DecisionStatus | null }): Promise<{ key: string; status: DecisionStatus | null }> {
   const res = await axiosAuth.put(API_ENDPOINTS.SUGGESTIONS.DECISIONS, body)
   return res.data
-}
-
-export async function getExperiments(accountId: number): Promise<Experiment[]> {
-  const res = await axiosAuth.get(API_ENDPOINTS.EXPERIMENTS.LIST, { params: { account_id: accountId } })
-  return res.data
-}
-
-export async function startExperiment(body: { account_id: number; key: string; title: string; metric: string; weeks: ExperimentWeeks }): Promise<Experiment> {
-  const res = await axiosAuth.post(API_ENDPOINTS.EXPERIMENTS.LIST, body)
-  return res.data
-}
-
-export async function setExperimentPosts(id: number, postIds: number[]): Promise<Experiment> {
-  const res = await axiosAuth.post(API_ENDPOINTS.EXPERIMENTS.POSTS(id), { post_ids: postIds })
-  return res.data
-}
-
-export async function stopExperiment(id: number): Promise<Experiment> {
-  const res = await axiosAuth.post(API_ENDPOINTS.EXPERIMENTS.STOP(id))
-  return res.data
-}
-
-export async function deleteExperiment(id: number): Promise<void> {
-  await axiosAuth.delete(API_ENDPOINTS.EXPERIMENTS.ONE(id))
 }
 
 export async function getTrends(accountId: number): Promise<TrendsState> {
