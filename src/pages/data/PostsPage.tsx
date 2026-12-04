@@ -197,7 +197,7 @@ export function PostsPage({ embedded = false, range: outerRange }: { embedded?: 
                             <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
                               <PostRef id={p.ref} />
                               <span title={p.time_known ? undefined : 'The LinkedIn export includes the date only'}>
-                                {p.time_known ? tz.dateTime(p.published_at) : `${p.published_at_uae.slice(0, 10)} (time unknown)`}
+                                {p.time_known ? tz.dateTime(p.published_at) : `${p.published_at_local.slice(0, 10)} (time unknown)`}
                               </span>
                               {p.post_url && (
                                 <a href={p.post_url} target="_blank" rel="noreferrer" className="hover:text-foreground" aria-label="Open on LinkedIn" title="Open on LinkedIn">

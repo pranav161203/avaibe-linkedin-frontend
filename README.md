@@ -32,7 +32,7 @@ src/
   components/ui/         shadcn/ui building blocks (as generated)
   components/layout/     sidebar, top bar, page frame
   components/company/    adding a company or a LinkedIn page, pending invitations
-  components/*.tsx       shared components: DatePicker, CountryPicker, FormField, Segmented, MetricsChart,
+  components/*.tsx       shared components: DatePicker, CountryPicker, SearchSelect, FormField, Segmented, MetricsChart,
                          FeedPreview, PasswordInput, LinkedInPageInput, ImportPlanDialog… and common.tsx
                          (PageHeader, Section, EmptyState, SimpleSelect and other small pieces)
   pages/<page>/          one folder per page:

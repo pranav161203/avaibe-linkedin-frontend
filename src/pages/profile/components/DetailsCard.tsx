@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Card } from '@/components/ui/card'
 import { SimpleSelect } from '@/components/common'
-import { useTz, ZONES, type ZoneId } from '@/context/timezone'
+import { useTz, type ZoneChoice } from '@/context/timezone'
 
 export function DetailRow({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -29,5 +29,5 @@ export function DetailsCard({ footer, children }: { footer?: ReactNode; children
 
 export function TimeZoneSelect() {
   const tz = useTz()
-  return <SimpleSelect value={tz.zone} onChange={(v) => tz.setZone(v as ZoneId)} options={ZONES.map((z) => ({ value: z.id, label: z.long }))} />
+  return <SimpleSelect value={tz.choice} onChange={(v) => tz.setChoice(v as ZoneChoice)} options={tz.choices.map((z) => ({ value: z.id, label: z.label }))} />
 }

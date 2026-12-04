@@ -34,7 +34,7 @@ export function AudienceTab({ current }: { current: SegmentSettings }) {
   return (
     <Section icon={Target}
       title="Target audience definitions"
-      description="These keywords determine the UAE, education and decision-maker shares across the app. Matching is case-insensitive and partial: “dubai” matches “Dubai, United Arab Emirates”. Enter one keyword per line."
+      description="These keywords decide who counts as a decision-maker, a technology professional or a potential partner. Target countries, cities and industries are set in Market. Matching is case-insensitive and partial: “director” matches “Managing Director”. Enter one keyword per line."
       actions={
         <Button size="sm" variant="ghost" onClick={reset} disabled={save.isPending}>
           <RotateCcw /> Restore defaults

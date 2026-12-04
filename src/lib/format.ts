@@ -1,4 +1,5 @@
 import type { PostFormat } from './api'
+import { industries, place } from '@/lib/market'
 
 export const FORMAT_LABELS: Record<PostFormat, string> = {
   image: 'Image',
@@ -25,11 +26,19 @@ export const METRIC_LABELS: Record<string, string> = {
   newsletter_views: 'Article / newsletter views',
   newsletter_subscribers: 'Newsletter subscribers',
   followers_gained: 'Followers gained',
-  uae_impressions: 'Est. UAE impressions',
-  education_impressions: 'Est. education impressions',
+  get target_impressions() {
+    return `Est. impressions in ${place()}`
+  },
+  get industry_impressions() {
+    return `Est. ${industries().toLowerCase() || 'industry'} impressions`
+  },
   decision_maker_impressions: 'Est. decision-maker impressions',
-  uae_share: 'UAE share of viewers',
-  education_share: 'Education share of viewers',
+  get target_share() {
+    return `Share of viewers in ${place()}`
+  },
+  get industry_share() {
+    return `${industries() || 'Industry'} share of viewers`
+  },
   decision_maker_share: 'Decision-maker share',
 }
 

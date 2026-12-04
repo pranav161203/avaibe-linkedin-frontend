@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { format, parseISO, differenceInCalendarDays } from 'date-fns'
 import { EmptyState, PageHeader, SimpleSelect } from '@/components/common'
 import { Skeleton } from '@/components/ui/skeleton'
-import { todayUae } from '@/lib/dates'
+import { companyToday } from '@/lib/dates'
 import { useAccount } from '@/context/account'
 import { useAuth } from '@/context/auth'
 import type { Lead, LeadStage } from '@/lib/api'
@@ -12,12 +12,14 @@ import { cn } from '@/lib/utils'
 import { LeadDialog } from './components/LeadDialog'
 import { Stat } from './components/Stat'
 import { SOURCE_LABEL, STAGE_LABEL, STAGES, STALE_DAYS } from './constants'
-import { aed, daysSinceUpdate, isStale, toInput } from './utils'
+import { useMarket } from '@/hooks/market'
+import { daysSinceUpdate, isStale, money, toInput } from './utils'
 import { useGetLeads, useSaveLead } from '@/pages/leads/queries'
 
 export function PipelinePage() {
   const { account } = useAccount()
   const auth = useAuth()
+  const fmtMoney = money(useMarket().currency)
   const { data: leads = [], isLoading } = useGetLeads(account?.id)
   const save = useSaveLead(account?.id)
   const [editing, setEditing] = useState<Lead | null>(null)
@@ -26,7 +28,7 @@ export function PipelinePage() {
     const open = leads.filter((l) => !['won', 'lost'].includes(l.stage))
     const won = leads.filter((l) => l.stage === 'won')
     const lost = leads.filter((l) => l.stage === 'lost')
-    const sum = (ls: Lead[]) => ls.reduce((s, l) => s + (l.value_aed ?? 0), 0)
+    const sum = (ls: Lead[]) => ls.reduce((s, l) => s + (l.value ?? 0), 0)
     const days = won.filter((l) => l.closed_on).map((l) => differenceInCalendarDays(parseISO(l.closed_on!), parseISO(l.received_on)))
     days.sort((a, b) => a - b)
     return {
@@ -67,10 +69,10 @@ export function PipelinePage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat
               label="Open pipeline"
-              value={aed(stats.openValue)}
+              value={fmtMoney(stats.openValue)}
               hint={`${stats.open.length} open lead${stats.open.length === 1 ? '' : 's'}${stats.stale ? ` · ${stats.stale} inactive for ${STALE_DAYS}+ days` : ''}`}
             />
-            <Stat label="Won" value={aed(stats.wonValue)} hint={`${stats.won.length} deal${stats.won.length === 1 ? '' : 's'}`} />
+            <Stat label="Won" value={fmtMoney(stats.wonValue)} hint={`${stats.won.length} deal${stats.won.length === 1 ? '' : 's'}`} />
             <Stat label="Win rate" value={stats.winRate == null ? '–' : fmtPct(stats.winRate)} hint={`of ${stats.closed} closed lead${stats.closed === 1 ? '' : 's'}`} />
             <Stat label="Time to win" value={stats.medianDays == null ? '–' : `${stats.medianDays} days`} hint="Median time from enquiry to won" />
           </div>
@@ -90,15 +92,15 @@ export function PipelinePage() {
                           <button type="button" className="text-left font-medium hover:underline" onClick={() => auth.can('admin') && setEditing(l)}>
                             {l.company}
                           </button>
-                          {l.in_uae && <span className="shrink-0 rounded-full bg-muted px-1.5 text-[10px] text-muted-foreground">UAE</span>}
+                          {l.in_target_market && <span className="shrink-0 rounded-full bg-muted px-1.5 text-[10px] text-muted-foreground">In market</span>}
                         </div>
                         <div className="mt-0.5 text-xs text-muted-foreground">
-                          {[l.service, l.value_aed != null ? aed(l.value_aed) : null].filter(Boolean).join(' · ') || SOURCE_LABEL[l.source]}
+                          {[l.service, l.value != null ? fmtMoney(l.value) : null].filter(Boolean).join(' · ') || SOURCE_LABEL[l.source]}
                         </div>
                         <div className="mt-0.5 text-xs text-muted-foreground">
                           {s === 'won' || s === 'lost'
                             ? l.closed_on && `Closed ${format(parseISO(l.closed_on), 'd MMM')}`
-                            : `${differenceInCalendarDays(parseISO(todayUae()), parseISO(l.received_on))} days since enquiry`}
+                            : `${differenceInCalendarDays(parseISO(companyToday()), parseISO(l.received_on))} days since enquiry`}
                         </div>
                         {isStale(l) && (
                           <div className="mt-1.5 rounded-md bg-warn/10 px-1.5 py-0.5 text-xs text-warn-fg" title="Follow up or mark as lost">

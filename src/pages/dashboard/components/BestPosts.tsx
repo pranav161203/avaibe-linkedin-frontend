@@ -55,7 +55,7 @@ export function BestPosts({ accountId, range }: { accountId?: number; range: Tim
                       </Link>
                     </td>
                     <td className="truncate px-2 py-3 text-xs text-muted-foreground">{FORMAT_LABELS[p.format]}</td>
-                    <td className="px-2 py-3 text-xs whitespace-nowrap text-muted-foreground">{format(parseISO(p.published_at_uae.slice(0, 10)), 'd MMM')}</td>
+                    <td className="px-2 py-3 text-xs whitespace-nowrap text-muted-foreground">{format(parseISO(p.published_at_local.slice(0, 10)), 'd MMM')}</td>
                     <td className="px-2 py-3 text-right font-semibold tabular-nums">{fmtNumber(snap!.impressions)}</td>
                     <td className="py-3 pl-2 text-right tabular-nums">{fmtNumber(snap!.clicks)}</td>
                   </tr>

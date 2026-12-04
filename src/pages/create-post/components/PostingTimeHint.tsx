@@ -1,8 +1,9 @@
 import { addDays, format, parseISO } from 'date-fns'
 import { Clock } from 'lucide-react'
-import { todayUae, ymd } from '@/lib/dates'
-import { isoToZonedInput, UAE, zonedInputToIso } from '@/context/timezone'
-import { dayAdvice, proven, SLOT_START, UAE_WEEKEND } from '@/lib/timing-advice'
+import { companyToday, ymd } from '@/lib/dates'
+import { isoToZonedInput, zoneCity, zonedInputToIso } from '@/context/timezone'
+import { useMarket } from '@/hooks/market'
+import { dayAdvice, isWorkDay, proven, slotStart } from '@/lib/timing-advice'
 import { cn } from '@/lib/utils'
 import { useGetCalendar } from '@/pages/calendar/queries'
 
@@ -19,31 +20,34 @@ export function PostingTimeHint({
   zone: string
   onPick: (zonedInput: string) => void
 }) {
-  const today = todayUae()
-  const uaeInput = scheduled ? isoToZonedInput(zonedInputToIso(scheduled, zone), UAE) : null
-  const day = uaeInput ? uaeInput.slice(0, 10) : ymd(addDays(parseISO(today), 1))
+  const market = useMarket()
+  const company = market.time_zone
+  const today = companyToday()
+  const companyInput = scheduled ? isoToZonedInput(zonedInputToIso(scheduled, zone), company) : null
+  const day = companyInput ? companyInput.slice(0, 10) : ymd(addDays(parseISO(today), 1))
   const { data, isLoading } = useGetCalendar(accountId, day, day, { staleTime: 5 * 60_000 })
 
   if (isLoading || !data) return <div className="h-16 animate-pulse rounded-lg bg-muted/50" />
 
   const items = data.items.filter((i) => i.start <= day && day <= i.end)
   const isPast = day < today
-  const lines = dayAdvice(day, items, data, isPast)
+  const lines = dayAdvice(day, items, data, isPast, market)
   const adv = data.timing.ready ? data.timing.days[day] : undefined
-  const offDay = items.some((i) => i.kind === 'uae_holiday') || UAE_WEEKEND.has(parseISO(day).getDay())
+  const offDay = items.some((i) => i.kind === 'holiday') || !isWorkDay(parseISO(day), market.work_days)
   const isProven = !!adv && proven(data, adv)
-  const chosenTime = uaeInput?.slice(11, 16)
+  const chosenTime = companyInput?.slice(11, 16)
 
-  const pick = (start: string) => onPick(isoToZonedInput(zonedInputToIso(`${day}T${start}`, UAE), zone))
+  const pick = (start: string) => onPick(isoToZonedInput(zonedInputToIso(`${day}T${start}`, company), zone))
   const slots = !isPast && adv && !offDay
     ? [
         { slot: adv.best_slot, label: isProven ? 'best time' : 'slightly ahead, not proven' },
         ...(adv.test_slot && adv.test_slot !== adv.best_slot ? [{ slot: adv.test_slot, label: 'worth testing' }] : []),
-      ].filter((s) => SLOT_START[s.slot])
+      ].filter((s) => slotStart(s.slot))
     : []
   const inSlot = (slot: string) => {
-    if (!chosenTime || !SLOT_START[slot]) return false
-    const [h] = SLOT_START[slot].split(':').map(Number)
+    const start = slotStart(slot)
+    if (!chosenTime || !start) return false
+    const [h] = start.split(':').map(Number)
     const ch = Number(chosenTime.slice(0, 2))
     return ch >= h && ch < h + 2
   }
@@ -76,10 +80,10 @@ export function PostingTimeHint({
               <button
                 key={s.slot}
                 type="button"
-                onClick={() => pick(SLOT_START[s.slot])}
+                onClick={() => pick(slotStart(s.slot)!)}
                 className="rounded-full px-2.5 py-1 font-medium ring-1 ring-border transition-colors hover:bg-card hover:text-foreground"
               >
-                Use {SLOT_START[s.slot]} UAE <span className="font-normal text-muted-foreground">· {s.label}</span>
+                Use {slotStart(s.slot)} {zoneCity(company)} <span className="font-normal text-muted-foreground">· {s.label}</span>
               </button>
             ),
           )}

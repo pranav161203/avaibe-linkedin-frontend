@@ -1,28 +1,43 @@
 import { differenceInCalendarDays, getDayOfYear, parseISO } from 'date-fns'
 import type { CalendarItem, CalendarPost, PlannedFormat } from '@/lib/api'
 import { PLANNED_FORMAT_LABELS } from '@/lib/publishing'
-import { THEMES, type Idea } from '../constants'
+import { companyName, deciders, market, topicNames } from '@/lib/market'
+import type { Idea } from '../constants'
+
+const FORMATS: PlannedFormat[] = ['carousel', 'text', 'image', 'article']
+
+/** Everyday post ideas: one per company topic (Settings → Market), or general ones until topics are set */
+function themes(): Idea[] {
+  const names = topicNames()
+  if (names.length)
+    return names.map((t, i) => ({ topic: t, format: FORMATS[i % FORMATS.length], title: `${t}: one practical tip for ${deciders()}`, why: 'One of your topics' }))
+  return [
+    { topic: 'Customer problem', format: 'carousel', title: `One problem ${deciders()} know well, and the fix`, why: 'Speaks to your audience' },
+    { topic: 'How-to', format: 'text', title: 'A small, practical step a team can take this month', why: 'Useful and easy to share' },
+    { topic: 'Our work', format: 'image', title: `Behind a recent ${companyName()} project: the problem and what changed`, why: 'Your own work (check the client agrees first)' },
+  ]
+}
 
 function eventIdea(item: CalendarItem, daysAway: number): Idea | null {
   const soon = daysAway > 0 ? ` (in ${daysAway} day${daysAway === 1 ? '' : 's'})` : ''
   const t = item.title
   switch (item.kind) {
-    case 'uae_holiday':
+    case 'holiday':
       if (/commemoration|martyr/i.test(t))
-        return { topic: t, format: 'image', title: `${t}: a respectful message of remembrance`, why: `Solemn UAE day${soon}. Quiet and respectful; no promotion, no call to action.` }
-      return { topic: t, format: 'image', title: `${t} greeting from the team`, why: `UAE holiday${soon}. Keep it warm and short, no sales pitch.` }
+        return { topic: t, format: 'image', title: `${t}: a respectful message of remembrance`, why: `Solemn day in ${item.country}${soon}. Quiet and respectful; no promotion, no call to action.` }
+      return { topic: t, format: 'image', title: `${t} greeting from the team`, why: `Public holiday in ${item.country}${soon}. Keep it warm and short, no sales pitch.` }
     case 'event':
       return daysAway > 0
         ? { topic: t, format: 'text', title: `Heading to ${t}? What we're looking forward to`, why: `Industry event${soon}: a teaser invites people to meet you there.` }
         : { topic: t, format: 'carousel', title: `Key takeaways from ${t}`, why: 'Industry event today: share what stood out while people are talking about it.' }
     case 'awareness':
-      return { topic: t, format: 'carousel', title: `${t}: a practical tip for UAE teams`, why: `Awareness day${soon}. Tie it to something AVAIBE actually helps with.` }
+      return { topic: t, format: 'carousel', title: `${t}: a practical tip for teams`, why: `Awareness day${soon}. Tie it to something ${companyName()} actually helps with.` }
     case 'period':
-      return /school/i.test(t)
+      return /school/i.test(t) && market().target_industries.includes('education')
         ? { topic: 'LMS', format: 'carousel', title: `Using the ${t.toLowerCase()} to get school systems ready`, why: `${t}: school leaders plan ahead in breaks.` }
         : /ramadan/i.test(t)
           ? { topic: t, format: 'image', title: 'Ramadan Kareem from the team, with a note on reduced hours', why: 'Ramadan: a respectful tone; business posts do better after iftar time.' }
-          : { topic: t, format: 'text', title: `What ${t.toLowerCase()} means for your business systems`, why: `${t}: relevant to how UAE companies work right now.` }
+          : { topic: t, format: 'text', title: `What ${t.toLowerCase()} means for your business systems`, why: `${t}: relevant to how companies work right now.` }
     case 'business':
       return { topic: t, format: 'text', title: `${t}: how the right software takes the stress out`, why: `Business date${soon}: a timely, practical reminder.` }
     default:
@@ -60,7 +75,8 @@ export function dayIdeas(day: string, items: CalendarItem[], posts: CalendarPost
     if (idea && !ideas.some((x) => x.topic === idea.topic)) ideas.push(idea)
     if (ideas.length === 2) break
   }
-  const theme = { ...THEMES[getDayOfYear(d) % THEMES.length] }
+  const all = themes()
+  const theme = { ...all[getDayOfYear(d) % all.length] }
   const best = bestFormat(posts, accountId)
   if (best) {
     theme.format = best.format

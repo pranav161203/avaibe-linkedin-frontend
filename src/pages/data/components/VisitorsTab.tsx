@@ -12,6 +12,7 @@ import { VISITOR_METRICS } from '../constants'
 import { useSnapshots } from '../hooks/useSnapshots'
 import type { TabProps } from '../types'
 import { useGetLeads } from '@/pages/leads/queries'
+import { place } from '@/lib/market'
 
 export function VisitorsTab({ accountId, daily, win, stats, dates, compareLabel, posts }: TabProps) {
   const { latest, before } = useSnapshots(accountId, 'visitors')
@@ -31,9 +32,9 @@ export function VisitorsTab({ accountId, daily, win, stats, dates, compareLabel,
           { label: 'Page views', value: stats.cur.page_views, prev: stats.prev?.page_views },
           { label: 'Unique visitors', value: visitors, prev: stats.prev?.unique_visitors, hint: 'Sum of daily unique visitors' },
           {
-            label: 'From the UAE',
-            value: latest?.shares.uae_share ?? null,
-            prev: before?.shares.uae_share ?? null,
+            label: `From ${place()}`,
+            value: latest?.shares.target_share ?? null,
+            prev: before?.shares.target_share ?? null,
             pct: true,
             small: (latest?.total ?? 0) < 100,
             hint: latest ? `Visitor breakdown as of ${format(parseISO(latest.as_of), 'd MMM')}` : undefined,

@@ -6,9 +6,9 @@ import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
-import { ymd, uaeDate } from '@/lib/dates'
+import { ymd, companyDate } from '@/lib/dates'
 
-/** A time range like LinkedIn's: a preset, or custom From/To dates (UAE dates, both inclusive). */
+/** A time range like LinkedIn's: a preset, or custom From/To dates (company dates, both inclusive). */
 export interface TimeRange {
   preset: string // '7' | '30' | '90' | '365' | 'all' | 'custom'
   from?: string // YYYY-MM-DD
@@ -27,7 +27,7 @@ const ROLLING = [
 export function inRange(publishedIso: string, r: TimeRange): boolean {
   if (r.preset === 'all') return true
   if (r.preset === 'custom') {
-    const d = uaeDate(publishedIso)
+    const d = companyDate(publishedIso)
     return (!r.from || d >= r.from) && (!r.to || d <= r.to)
   }
   return new Date(publishedIso).getTime() >= Date.now() - Number(r.preset) * 86_400_000

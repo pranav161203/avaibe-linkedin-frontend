@@ -4,13 +4,16 @@ import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMont
 import { CalendarClock, ChevronLeft, ChevronRight } from 'lucide-react'
 import { PageHeader } from '@/components/common'
 import { NewPostMenu } from '@/components/NewPostMenu'
-import { todayUae, ymd } from '@/lib/dates'
+import { companyToday, ymd } from '@/lib/dates'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAccount } from '@/context/account'
 import { useAuth } from '@/context/auth'
 import { cn } from '@/lib/utils'
-import { proven, UAE_WEEKEND } from '@/lib/timing-advice'
+import { isWorkDay, proven } from '@/lib/timing-advice'
+import { useMarket } from '@/hooks/market'
+import { listWords } from '@/lib/market'
+import { zoneCity } from '@/lib/tz'
 import { DayCell } from './components/DayCell'
 import { DayPanel } from './components/DayPanel'
 import { Legend } from './components/Legend'
@@ -23,7 +26,8 @@ export function CalendarPage() {
   const { account } = useAccount()
   const auth = useAuth()
   const [params, setParams] = useSearchParams()
-  const today = todayUae()
+  const market = useMarket()
+  const today = companyToday()
   const monthParam = params.get('month')
   const month = startOfMonth(monthParam && /^\d{4}-\d{2}$/.test(monthParam) ? parseISO(`${monthParam}-01`) : parseISO(today))
   const gridStart = startOfWeek(startOfMonth(month), { weekStartsOn: 1 })
@@ -67,8 +71,7 @@ export function CalendarPage() {
   own.forEach((p) => perDay.set(p.date, (perDay.get(p.date) ?? 0) + 1))
   const workingPast = days.filter((d) => {
     if (!inMonth(d) || d >= today) return false
-    const wd = parseISO(d).getDay()
-    return !UAE_WEEKEND.has(wd) && !(data?.items ?? []).some((i) => i.kind === 'uae_holiday' && covers(i, d))
+    return isWorkDay(parseISO(d), market.work_days) && !(data?.items ?? []).some((i) => i.kind === 'holiday' && covers(i, d))
   })
   const gaps = workingPast.filter((d) => !perDay.has(d)).length
   const busy = [...perDay.values()].filter((n) => n >= 2).length
@@ -130,9 +133,9 @@ export function CalendarPage() {
           <div className="min-w-[520px] overflow-hidden rounded-2xl border bg-card shadow-sm">
             <div className="grid grid-cols-7 border-b bg-muted/40 text-xs font-medium text-muted-foreground">
               {WEEKDAYS.map((w, i) => (
-                <div key={w} className={cn('px-2 py-2', i >= 5 && 'text-muted-foreground/70')}>
+                <div key={w} className={cn('px-2 py-2', !market.work_days.includes(i) && 'text-muted-foreground/70')}>
                   {w}
-                  {i >= 5 && <span className="sr-only"> (UAE weekend)</span>}
+                  {!market.work_days.includes(i) && <span className="sr-only"> (weekend)</span>}
                 </div>
               ))}
             </div>
@@ -164,8 +167,9 @@ export function CalendarPage() {
           {isError && <p className="mt-2 text-sm text-bad-fg">The calendar could not be loaded. Try again shortly.</p>}
           {data && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Times are in UAE time. Islamic holiday dates depend on moon sighting and are marked <i>expected</i> until officially
+              Times are in {zoneCity(market.time_zone)} time. Islamic holiday dates depend on moon sighting and are marked <i>expected</i> until officially
               confirmed. Holiday and event dates cover {data.dates_cover[0]}–{data.dates_cover[1]}.
+              {data.holidays_missing.length > 0 && ` Public holidays for ${listWords(data.holidays_missing)} aren't listed yet.`}
             </p>
           )}
         </div>

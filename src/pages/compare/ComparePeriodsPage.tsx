@@ -5,7 +5,7 @@ import { Info } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState, PageHeader } from '@/components/common'
 import { engagementOf, totals, useSortedDaily } from '@/hooks/period'
-import { todayUae, ymd } from '@/lib/dates'
+import { companyToday, ymd } from '@/lib/dates'
 import { TimeRangePicker, type TimeRange } from '@/components/TimeRange'
 import { useAccount } from '@/context/account'
 import type { Checkpoint, PageDay } from '@/lib/api'
@@ -31,7 +31,7 @@ function readRange(params: URLSearchParams, key: 'a' | 'b', fallback: Range): Ra
 const asRange = (w: Range): TimeRange => ({ preset: 'custom', from: w.from, to: w.to })
 
 function toDates(r: TimeRange, daily: PageDay[]): Range | null {
-  const today = todayUae()
+  const today = companyToday()
   if (r.preset === 'custom') return r.from && r.to ? { from: r.from, to: r.to } : null
   if (r.preset === 'all') return daily.length ? { from: daily[0].date, to: daily[daily.length - 1].date } : null
   return { from: ymd(addDays(parseISO(today), -(Number(r.preset) - 1))), to: today }
@@ -41,7 +41,7 @@ export function ComparePeriodsPage() {
   const { account } = useAccount()
   const id = account?.id
   const [params, setParams] = useSearchParams()
-  const today = todayUae()
+  const today = companyToday()
   const a = readRange(params, 'a', { from: ymd(addDays(parseISO(today), -29)), to: today })
   const lenA = differenceInCalendarDays(parseISO(a.to), parseISO(a.from)) + 1
   // Period B: the previous period (default), the same dates a year earlier, or custom dates
@@ -85,7 +85,7 @@ export function ComparePeriodsPage() {
   const { data: posts = [] } = useGetPosts(id, { checkpoint: cp })
   const calFrom = a.from < b.from ? a.from : b.from
   const calTo = a.to > b.to ? a.to : b.to
-  const histFrom = posts.reduce((m, p) => (p.published_at_uae.slice(0, 10) < m ? p.published_at_uae.slice(0, 10) : m), calFrom)
+  const histFrom = posts.reduce((m, p) => (p.published_at_local.slice(0, 10) < m ? p.published_at_local.slice(0, 10) : m), calFrom)
   const { data: cal } = useGetCalendarItems(histFrom, calTo, differenceInCalendarDays(parseISO(calTo), parseISO(histFrom)) <= 800)
 
   const view = useMemo(() => {

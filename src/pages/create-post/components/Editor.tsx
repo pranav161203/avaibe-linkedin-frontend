@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { BackButton, PostRef, IconTile } from '@/components/common'
 import { PostingTimeHint } from './PostingTimeHint'
-import { isoToZonedInput, UAE, useTz, zonedInputToIso, zoneLabel } from '@/context/timezone'
+import { isoToZonedInput, useTz, zoneCity, zonedInputToIso } from '@/context/timezone'
 import { PLANNED_FORMATS, type PlannedDetails, type PlannedFormat, type PlannedPost, type PlannedPostInput, type PostGoal, POST_GOALS } from '@/lib/api'
 import { PLANNED_FORMAT_LABELS } from '@/lib/publishing'
 import { cn } from '@/lib/utils'
@@ -20,6 +20,7 @@ import { PreviewDialog } from './PreviewDialog'
 import { MAX_CHARS, GOAL_ICON, FORMAT_ICON } from '../constants'
 import { visualFor } from '../utils'
 import { useSavePlannedPost } from '@/pages/create-post/queries'
+import { market, topicNames } from '@/lib/market'
 
 export function Editor({ accountId, accountName, initial }: { accountId: number; accountName: string; initial?: PlannedPost }) {
   const tz = useTz()
@@ -195,7 +196,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
                 rows={9}
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
-                placeholder={'Start with a strong opening line.\n\n…\n\n#UAE #EdTech'}
+                placeholder={'Start with a strong opening line.\n\n…\n\n#YourTopic'}
                 className="min-h-48 rounded-xl text-[15px] leading-relaxed"
               />
               <div className={cn('mt-1.5 flex justify-between text-xs', over ? 'text-bad-fg' : 'text-muted-foreground')}>
@@ -222,17 +223,17 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
             />
 
             <div>
-              <Label className="mb-2 block font-semibold">Post on ({zoneLabel(zone)})</Label>
+              <Label className="mb-2 block font-semibold">Post on ({zoneCity(zone)})</Label>
               <DateTimePicker
                 value={scheduled}
                 onChange={setScheduled}
-                zoneLabel={zoneLabel(zone)}
+                zoneLabel={zoneCity(zone)}
                 placeholder="Not planned yet"
                 minDate={initial ? undefined : new Date()}
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                {scheduled && zone !== UAE
-                  ? `= ${isoToZonedInput(zonedInputToIso(scheduled, zone), UAE).replace('T', ' ')} UAE`
+                {scheduled && zone !== tz.company
+                  ? `= ${isoToZonedInput(zonedInputToIso(scheduled, zone), tz.company).replace('T', ' ')} ${zoneCity(tz.company)}`
                   : 'Leave empty to save as an unplanned draft.'}
               </p>
             </div>
@@ -242,15 +243,15 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <Label className="mb-2 block font-semibold">Topic</Label>
-                <Input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. LMS" className="h-10 rounded-xl" />
+                <Input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={`e.g. ${topicNames()[0] ?? 'Product launch'}`} className="h-10 rounded-xl" />
               </div>
               <div>
                 <Label className="mb-2 block font-semibold">Industry</Label>
-                <Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="e.g. Education" className="h-10 rounded-xl" />
+                <Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder={`e.g. ${market().target_industry_labels[0] ?? 'Retail'}`} className="h-10 rounded-xl" />
               </div>
               <div>
                 <Label className="mb-2 block font-semibold">CTA</Label>
-                <Input value={cta} onChange={(e) => setCta(e.target.value)} placeholder="e.g. Comment LMS" className="h-10 rounded-xl" />
+                <Input value={cta} onChange={(e) => setCta(e.target.value)} placeholder="e.g. Comment GUIDE" className="h-10 rounded-xl" />
               </div>
             </div>
           </div>

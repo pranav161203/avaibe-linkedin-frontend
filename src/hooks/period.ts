@@ -4,7 +4,7 @@ import { addDays, addYears, differenceInCalendarDays, format, parseISO, subYears
 import type { TimeRange } from '@/components/TimeRange'
 import type { PageDay } from '@/lib/api'
 import { useGetPageDaily } from '@/pages/data/queries'
-import { todayUae, ymd } from '@/lib/dates'
+import { companyToday, ymd } from '@/lib/dates'
 
 
 type Field = Exclude<keyof PageDay, 'date'>
@@ -26,7 +26,7 @@ export const engagementOf = (t: Totals) =>
 
 /** The chosen range as [from, to] dates; "All time" spans the data itself */
 export function windowOf(range: TimeRange, daily: PageDay[]): { from: string; to: string } | null {
-  const today = todayUae()
+  const today = companyToday()
   if (range.preset === 'custom') return range.from && range.to ? { from: range.from, to: range.to } : null
   if (range.preset === 'all') return daily.length ? { from: daily[0].date, to: daily[daily.length - 1].date } : null
   return { from: ymd(addDays(parseISO(today), -(Number(range.preset) - 1))), to: today }

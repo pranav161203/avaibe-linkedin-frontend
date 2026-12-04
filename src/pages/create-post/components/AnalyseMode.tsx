@@ -5,6 +5,7 @@ import { CalendarClock, Clock, ImagePlus, Sparkles, TriangleAlert, Type } from '
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/context/auth'
+import { useTz, zoneCity } from '@/context/timezone'
 import { type PlannedFormat, type PostAssistResult, type AnalysePart } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { SlidePromptsView, VisualPromptView } from './MediaPrompt'
@@ -30,6 +31,7 @@ export function AnalyseMode({
   getAttachment: (force?: boolean) => Promise<File | null>
 }) {
   const auth = useAuth()
+  const tz = useTz()
   const parts = useParts(draft, visual)
   const [picking, setPicking] = useState(false)
   const [picked, setPicked] = useState<AnalysePart[]>(['text', 'visual', 'timing', 'poll'])
@@ -218,7 +220,7 @@ export function AnalyseMode({
                 <p className="text-sm">{r.timing.verdict}</p>
                 {r.timing.suggested_time && (
                   <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                    <Clock className="size-3.5" /> Try {r.timing.suggested_time} (UAE)
+                    <Clock className="size-3.5" /> Try {r.timing.suggested_time} ({zoneCity(tz.company)})
                   </p>
                 )}
                 {r.timing.suggestions.length > 0 && (

@@ -24,13 +24,13 @@ export interface ChartMetric {
   get: (d: PageDay) => number | null
 }
 
-const MARKER_KINDS = new Set(['uae_holiday', 'period', 'event'])
+const MARKER_KINDS = new Set(['holiday', 'period', 'event'])
 
-const MARKER_COLOR: Record<string, string> = { uae_holiday: 'var(--cal-uae)', period: 'var(--cal-period)', event: 'var(--cal-event)' }
+const MARKER_COLOR: Record<string, string> = { holiday: 'var(--cal-holiday)', period: 'var(--cal-period)', event: 'var(--cal-event)' }
 
 const chartConfig = { value: { label: 'Value', color: 'var(--chart-current)' } } satisfies ChartConfig
 
-const postDate = (p: Post) => p.published_at_uae.slice(0, 10)
+const postDate = (p: Post) => p.published_at_local.slice(0, 10)
 
 const postTitle = (p: Post) => p.caption?.split('\n').find((l) => l.trim())?.trim() || p.topic || p.ref || `Post ${p.id}`
 

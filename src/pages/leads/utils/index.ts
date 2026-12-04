@@ -1,16 +1,18 @@
 import { differenceInCalendarDays } from 'date-fns'
 import type { Lead, LeadInput } from '@/lib/api'
 import { fmtNumber } from '@/lib/format'
+import { companyDayStart } from '@/lib/tz'
 import { STALE_DAYS } from '../constants'
 
-export const aed = (v: number | null | undefined) => (v == null ? '–' : `AED ${fmtNumber(v)}`)
+/** A formatter for amounts in the company's currency: money('SAR')(40000) → "SAR 40,000" */
+export const money = (currency: string) => (v: number | null | undefined) => (v == null ? '–' : `${currency} ${fmtNumber(v)}`)
 
 export const daysSinceUpdate = (l: Lead) => differenceInCalendarDays(new Date(), new Date(l.updated_at))
 
 export const isStale = (l: Lead) => !['won', 'lost'].includes(l.stage) && daysSinceUpdate(l) >= STALE_DAYS
 
 export function replyHours(l: Lead, now = Date.now()): number {
-  const start = new Date(`${l.received_on}T00:00:00+04:00`).getTime()
+  const start = companyDayStart(l.received_on)
   const end = l.replied_at ? new Date(l.replied_at).getTime() : now
   return Math.max(0, (end - start) / 3_600_000)
 }
@@ -28,12 +30,12 @@ export const toInput = (l: Lead): LeadInput => ({
   post_id: l.post_id,
   company: l.company,
   industry: l.industry,
-  in_uae: l.in_uae,
+  in_target_market: l.in_target_market,
   role: l.role,
   decision_maker: l.decision_maker,
   service: l.service,
   stage: l.stage,
-  value_aed: l.value_aed,
+  value: l.value,
   closed_on: l.closed_on,
   notes: l.notes,
   how_heard: l.how_heard,

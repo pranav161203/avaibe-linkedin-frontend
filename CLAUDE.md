@@ -10,9 +10,11 @@ rules are in the backend repository's `CLAUDE.md`.
 - A page uses only its own `components/`, `constants/`, `utils/`. Anything two pages need moves to `components/`
   (UI) or `lib/` (logic), never imported sideways from another page.
 - One component for each job: `DatePicker` / `DateTimeFields` / `DateTimePicker` (all in `components/DatePicker.tsx`),
-  `CountryPicker` (also the dialling code), `FormField` (`Field`, `FormError`), `Segmented`, `SimpleSelect`,
+  `CountryPicker` (also the dialling code), `SearchSelect` (long or multi-choice lists: time zones, currencies, target countries and industries), `FormField` (`Field`, `FormError`), `Segmented`, `SimpleSelect`,
   `LinkedInPageInput`, `PasswordInput` + `PasswordChecklist`. Search before writing a new helper; merge duplicates.
 - Names: component files PascalCase after their main export; other modules kebab-case; hooks `useX`.
+- No fixed market: never write a country, time zone, currency or customer name into a screen. Use `useMarket()` or
+  `lib/market.ts` (`place()`, `deciders()`); times use the company zone (`useTz`). `npm run check` enforces it.
 
 ## Design bar (the product owner checks this)
 

@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input'
 import { SimpleSelect } from '@/components/common'
 import { DIMENSIONS, type Dimension } from '@/lib/api'
 import { DIMENSION_LABELS } from '@/lib/format'
+import type { MarketProfile } from '@/lib/api'
+import { useMarket } from '@/hooks/market'
 
 export interface EditorRow {
   dimension: Dimension
@@ -15,15 +17,12 @@ export interface EditorRow {
 
 const DIMENSION_OPTIONS = DIMENSIONS.map((d) => ({ value: d, label: DIMENSION_LABELS[d] }))
 
-// Typical values worth recording for AVAIBE's target audience
-const QUICK_ADD: { dimension: Dimension; value: string }[] = [
-  { dimension: 'location', value: 'United Arab Emirates' },
-  { dimension: 'location', value: 'Dubai' },
-  { dimension: 'location', value: 'Abu Dhabi' },
-  { dimension: 'location', value: 'India' },
-  { dimension: 'industry', value: 'Primary and Secondary Education' },
-  { dimension: 'industry', value: 'Education Administration Programs' },
-  { dimension: 'industry', value: 'IT Services and IT Consulting' },
+// Typical values worth recording: the target market (Settings → Market) first, then common seniorities
+const titleCase = (v: string) => v.replace(/\b\w/g, (c) => c.toUpperCase())
+const quickAdd = (m: MarketProfile): { dimension: Dimension; value: string }[] => [
+  ...m.target_country_names.map((value) => ({ dimension: 'location' as const, value })),
+  ...m.target_cities.slice(0, 3).map((c) => ({ dimension: 'location' as const, value: titleCase(c) })),
+  ...m.target_industry_labels.map((value) => ({ dimension: 'industry' as const, value })),
   { dimension: 'seniority', value: 'Director' },
   { dimension: 'seniority', value: 'Owner' },
   { dimension: 'seniority', value: 'CXO' },
@@ -48,6 +47,7 @@ export function AudienceEditor({ rows, onChange, withCount = false }: {
   onChange: (rows: EditorRow[]) => void
   withCount?: boolean
 }) {
+  const market = useMarket()
   const [lastDim, setLastDim] = useState<Dimension>('location')
   const update = (i: number, patch: Partial<EditorRow>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)))
   const add = (dimension: Dimension, value = '') => onChange([...rows, { dimension, value, pct: '', count: '' }])
@@ -96,7 +96,7 @@ export function AudienceEditor({ rows, onChange, withCount = false }: {
           <Plus /> Add row
         </Button>
         <span className="ml-2 text-xs text-muted-foreground">Quick add:</span>
-        {QUICK_ADD.filter((q) => !existing.has(`${q.dimension}|${q.value.toLowerCase()}`)).map((q) => (
+        {quickAdd(market).filter((q) => !existing.has(`${q.dimension}|${q.value.toLowerCase()}`)).map((q) => (
           <button
             key={`${q.dimension}|${q.value}`}
             type="button"

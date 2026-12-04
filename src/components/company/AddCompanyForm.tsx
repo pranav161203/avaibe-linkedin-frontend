@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Loader2 } from 'lucide-react'
 import { CountryPicker } from '@/components/CountryPicker'
+import { SearchSelect } from '@/components/SearchSelect'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { Company } from '@/lib/api'
@@ -8,6 +9,7 @@ import { useCreateMyCompany } from '@/pages/settings/queries'
 import { Field, FormError } from '@/components/FormField'
 import { LinkedInPageInput } from '@/components/LinkedInPageInput'
 import { linkedInPageUrl } from '@/lib/linkedin'
+import { COUNTRY_OPTIONS, INDUSTRIES } from '@/lib/markets'
 
 const optional = <span className="text-xs text-muted-foreground">Optional</span>
 
@@ -23,6 +25,8 @@ export function AddCompanyForm({ onCreated, secondary, submitLabel = 'Add compan
   const [website, setWebsite] = useState('')
   const [industry, setIndustry] = useState('')
   const [country, setCountry] = useState('AE')
+  const [targetCountries, setTargetCountries] = useState<string[]>([])
+  const [targetIndustries, setTargetIndustries] = useState<string[]>([])
   const [errors, setErrors] = useState<{ name?: string; linkedin?: string }>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const create = useCreateMyCompany()
@@ -45,6 +49,8 @@ export function AddCompanyForm({ onCreated, secondary, submitLabel = 'Add compan
         website: site || null,
         industry: industry.trim() || null,
         country,
+        target_countries: targetCountries,
+        target_industries: targetIndustries,
       },
       { onSuccess: onCreated, onError: (e) => setServerError(e.message) },
     )
@@ -91,6 +97,15 @@ export function AddCompanyForm({ onCreated, secondary, submitLabel = 'Add compan
         </Field>
         <Field label="Country" htmlFor="company_country">
           <CountryPicker id="company_country" value={country} onChange={setCountry} />
+        </Field>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Countries you sell to" htmlFor="company_targets" aside={optional}>
+          <SearchSelect multiple id="company_targets" options={COUNTRY_OPTIONS} value={targetCountries} onChange={setTargetCountries} placeholder="Same as your country" searchLabel="Search country" />
+        </Field>
+        <Field label="Industries you sell to" htmlFor="company_target_industries" aside={optional}>
+          <SearchSelect multiple id="company_target_industries" options={INDUSTRIES} value={targetIndustries} onChange={setTargetIndustries} placeholder="All industries" searchLabel="Search industry" />
         </Field>
       </div>
 

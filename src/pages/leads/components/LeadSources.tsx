@@ -1,17 +1,18 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import type { Lead } from '@/lib/api'
 import { SOURCE_LABEL } from '../constants'
+import { place } from '@/lib/market'
 
 export function LeadSources({ leads }: { leads: Lead[] }) {
   const group = (key: (l: Lead) => string | null) => {
-    const m = new Map<string, { n: number; won: number; uae: number }>()
+    const m = new Map<string, { n: number; won: number; inMarket: number }>()
     for (const l of leads) {
       const k = key(l)
       if (!k) continue
-      const g = m.get(k) ?? { n: 0, won: 0, uae: 0 }
+      const g = m.get(k) ?? { n: 0, won: 0, inMarket: 0 }
       g.n += 1
       if (l.stage === 'won') g.won += 1
-      if (l.in_uae) g.uae += 1
+      if (l.in_target_market) g.inMarket += 1
       m.set(k, g)
     }
     return [...m.entries()].sort((a, b) => b[1].n - a[1].n)
@@ -19,7 +20,7 @@ export function LeadSources({ leads }: { leads: Lead[] }) {
   const bySource = group((l) => SOURCE_LABEL[l.source])
   const byTopic = group((l) => l.post_topic ?? (l.post_id ? 'Untagged post' : null))
   const max = Math.max(1, ...bySource.map(([, g]) => g.n))
-  const list = (title: string, rows: [string, { n: number; won: number; uae: number }][], note?: string) => (
+  const list = (title: string, rows: [string, { n: number; won: number; inMarket: number }][], note?: string) => (
     <div>
       <div className="mb-2 text-sm font-medium">{title}</div>
       {rows.length === 0 ? (
@@ -35,7 +36,7 @@ export function LeadSources({ leads }: { leads: Lead[] }) {
                 <span className="block h-full rounded-full bg-primary" style={{ width: `${(g.n / max) * 100}%` }} />
               </span>
               <span className="w-28 text-xs text-muted-foreground tabular-nums">
-                <b className="text-foreground">{g.n}</b> · {g.uae} UAE · {g.won} won
+                <b className="text-foreground">{g.n}</b> · {g.inMarket} in {place()} · {g.won} won
               </span>
             </div>
           ))}

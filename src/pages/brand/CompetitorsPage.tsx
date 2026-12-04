@@ -28,7 +28,7 @@ export function CompetitorsPage() {
       <PageHeader
         eyebrow="Brand"
         title="Competitors"
-        description="Public activity of competing UAE software, ERP, education technology and IT companies, and opportunities to differentiate. Use public information only."
+        description="Public activity of your competitors, and opportunities to differentiate. Use public information only."
         actions={
           canEdit ? (
             <Button size="sm" onClick={() => setEditing('new')}>

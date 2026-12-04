@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint src",
     "knip": "knip",
-    "check": "tsc -b && oxlint src && knip",
+    "check": "tsc -b && oxlint src && knip && node scripts/check-market-words.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

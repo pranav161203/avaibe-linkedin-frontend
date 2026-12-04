@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import { CircleAlert, CircleCheck, Copy, Download, FileSpreadsheet, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { useTz } from '@/context/timezone'
+import { useTz, zoneCity } from '@/context/timezone'
 import { PLAN_TEMPLATE_URL, POST_GOALS, type PlanImportResult } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useImportPlan } from '@/pages/publishing/queries'
@@ -75,7 +75,7 @@ export function ImportPlanDialog({ accountId, accountName, onClose }: { accountI
           <Step n={1} title="Download the template">
             <p>An Excel template with Format, Goal and Visibility options, instructions and an example.</p>
             <a href={PLAN_TEMPLATE_URL} download className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-lg border bg-card px-3 text-sm font-medium text-foreground hover:bg-accent">
-              <Download className="size-4" /> avaibe_post_plan_template.xlsx
+              <Download className="size-4" /> post_plan_template.xlsx
             </a>
           </Step>
 
@@ -85,7 +85,7 @@ export function ImportPlanDialog({ accountId, accountName, onClose }: { accountI
                 <b className="font-medium text-foreground">Required:</b> Format, Goal and Post text.
               </li>
               <li>
-                <b className="font-medium text-foreground">To schedule:</b> Date and Time in UAE time, like <span className="tabular-nums">2026-12-02</span> and{' '}
+                <b className="font-medium text-foreground">To schedule:</b> Date and Time in {zoneCity(tz.company)} time, like <span className="tabular-nums">2026-12-02</span> and{' '}
                 <span className="tabular-nums">10:30</span>. Leave both empty to keep a post unscheduled.
               </li>
               <li>

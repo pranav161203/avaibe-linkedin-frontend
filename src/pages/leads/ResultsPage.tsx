@@ -9,16 +9,19 @@ import { CardHeading, EmptyState, PageHeader, SimpleSelect } from '@/components/
 import { useAccount } from '@/context/account'
 import { type Lead } from '@/lib/api'
 import { FORMAT_LABELS, fmtNumber, fmtPct } from '@/lib/format'
-import { aed } from '@/pages/leads/utils'
+import { useMarket } from '@/hooks/market'
+import { money } from '@/pages/leads/utils'
 import { FROM_LINKEDIN, SOURCE_LABEL } from '@/pages/leads/constants'
 import { MoneyList } from './components/MoneyList'
 import { PERIODS } from './constants/periods'
 import { latestImpressions, latestClicks } from './utils/post-numbers'
 import { useGetAllPosts } from '@/pages/data/queries'
 import { useGetLeads } from '@/pages/leads/queries'
+import { place } from '@/lib/market'
 
 export function ResultsPage() {
   const { account } = useAccount()
+  const fmtMoney = money(useMarket().currency)
   const [period, setPeriod] = useState('90')
   const { data: leads = [], isLoading: leadsLoading } = useGetLeads(account?.id)
   const { data: allPosts = [], isLoading: postsLoading } = useGetAllPosts()
@@ -26,11 +29,11 @@ export function ResultsPage() {
   const r = useMemo(() => {
     if (!account) return null
     const inPeriod = (date: string) => period === 'all' || differenceInCalendarDays(new Date(), parseISO(date)) < Number(period)
-    const posts = allPosts.filter((p) => p.account_id === account.id && inPeriod(p.published_at_uae.slice(0, 10)))
+    const posts = allPosts.filter((p) => p.account_id === account.id && inPeriod(p.published_at_local.slice(0, 10)))
     const periodLeads = leads.filter((l) => inPeriod(l.received_on))
     const fromLinkedIn = periodLeads.filter((l) => FROM_LINKEDIN.includes(l.source))
     const won = fromLinkedIn.filter((l) => l.stage === 'won')
-    const sumAed = (ls: Lead[]) => ls.reduce((s, l) => s + (l.value_aed ?? 0), 0)
+    const sumValue = (ls: Lead[]) => ls.reduce((s, l) => s + (l.value ?? 0), 0)
 
     const postById = new Map(allPosts.map((p) => [p.id, p]))
     const byPost = new Map<number, Lead[]>()
@@ -46,40 +49,40 @@ export function ResultsPage() {
           leads: ls.length,
           qualified: ls.filter((l) => l.is_qualified).length,
           won: ls.filter((l) => l.stage === 'won').length,
-          wonAed: sumAed(ls.filter((l) => l.stage === 'won')),
+          wonValue: sumValue(ls.filter((l) => l.stage === 'won')),
           per10k: imp ? (ls.length / imp) * 10_000 : null,
         }
       })
-      .sort((a, b) => b.qualified - a.qualified || b.leads - a.leads || b.wonAed - a.wonAed)
+      .sort((a, b) => b.qualified - a.qualified || b.leads - a.leads || b.wonValue - a.wonValue)
 
     const group = (key: (l: Lead) => string) => {
-      const m = new Map<string, { leads: number; won: number; wonAed: number; openAed: number }>()
+      const m = new Map<string, { leads: number; won: number; wonValue: number; openValue: number }>()
       for (const l of periodLeads) {
         const k = key(l)
-        const g = m.get(k) ?? { leads: 0, won: 0, wonAed: 0, openAed: 0 }
+        const g = m.get(k) ?? { leads: 0, won: 0, wonValue: 0, openValue: 0 }
         g.leads += 1
         if (l.stage === 'won') {
           g.won += 1
-          g.wonAed += l.value_aed ?? 0
-        } else if (l.stage !== 'lost') g.openAed += l.value_aed ?? 0
+          g.wonValue += l.value ?? 0
+        } else if (l.stage !== 'lost') g.openValue += l.value ?? 0
         m.set(k, g)
       }
-      return [...m.entries()].sort((a, b) => b[1].wonAed - a[1].wonAed || b[1].leads - a[1].leads)
+      return [...m.entries()].sort((a, b) => b[1].wonValue - a[1].wonValue || b[1].leads - a[1].leads)
     }
-    const totalWonAed = sumAed(periodLeads.filter((l) => l.stage === 'won'))
+    const totalWonValue = sumValue(periodLeads.filter((l) => l.stage === 'won'))
 
     return {
       funnel: [
         { label: 'Impressions', value: posts.reduce((s, p) => s + latestImpressions(p), 0), hint: `${posts.length} posts` },
         { label: 'Clicks', value: posts.reduce((s, p) => s + latestClicks(p), 0), hint: 'On these posts' },
         { label: 'Leads from LinkedIn', value: fromLinkedIn.length, hint: `Of ${periodLeads.length} total leads` },
-        { label: 'Qualified', value: fromLinkedIn.filter((l) => l.is_qualified).length, hint: 'UAE decision-makers' },
-        { label: 'Won', value: won.length, hint: aed(sumAed(won)) },
+        { label: 'Qualified', value: fromLinkedIn.filter((l) => l.is_qualified).length, hint: `Decision-makers in ${place()}` },
+        { label: 'Won', value: won.length, hint: fmtMoney(sumValue(won)) },
       ],
       postRows,
       bySource: group((l) => SOURCE_LABEL[l.source]),
-      totalWonAed,
-      linkedInWonAed: sumAed(won),
+      totalWonValue,
+      linkedInWonValue: sumValue(won),
       leadsCount: periodLeads.length,
     }
   }, [account, allPosts, leads, period])
@@ -164,13 +167,13 @@ export function ResultsPage() {
                             {row.title}
                           </Link>
                           <div className="text-xs text-muted-foreground">
-                            {[row.post?.topic, row.post ? FORMAT_LABELS[row.post.format] : null, row.post?.published_at_uae.slice(0, 10)].filter(Boolean).join(' · ')}
+                            {[row.post?.topic, row.post ? FORMAT_LABELS[row.post.format] : null, row.post?.published_at_local.slice(0, 10)].filter(Boolean).join(' · ')}
                           </div>
                         </TableCell>
                         <TableCell className="text-right tabular-nums">{row.leads}</TableCell>
                         <TableCell className="text-right tabular-nums">{row.qualified}</TableCell>
                         <TableCell className="text-right tabular-nums">{row.won}</TableCell>
-                        <TableCell className="text-right tabular-nums">{row.wonAed ? aed(row.wonAed) : '–'}</TableCell>
+                        <TableCell className="text-right tabular-nums">{row.wonValue ? fmtMoney(row.wonValue) : '–'}</TableCell>
                         <TableCell className="pr-4 text-right tabular-nums">{row.per10k == null ? '–' : row.per10k.toFixed(1)}</TableCell>
                       </TableRow>
                     ))}
@@ -186,8 +189,8 @@ export function ResultsPage() {
                 icon={Banknote}
                 title="Revenue by source"
                 sub={
-                  r.totalWonAed
-                    ? `${aed(r.linkedInWonAed)} of ${aed(r.totalWonAed)} won this period came through LinkedIn (${fmtPct(r.linkedInWonAed / r.totalWonAed)})`
+                  r.totalWonValue
+                    ? `${fmtMoney(r.linkedInWonValue)} of ${fmtMoney(r.totalWonValue)} won this period came through LinkedIn (${fmtPct(r.linkedInWonValue / r.totalWonValue)})`
                     : 'No deals won this period. Open deals are shown below.'
                 }
               />

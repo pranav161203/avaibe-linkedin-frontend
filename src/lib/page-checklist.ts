@@ -1,11 +1,15 @@
 import type { Suggestion } from '@/lib/api'
+import { capital, deciders, place } from '@/lib/market'
 
-export const PAGE_CHECKLIST: { id: string; label: string; why: string; priority: Suggestion['priority'] }[] = [
-  { id: 'tagline', label: 'State the offering, audience and location in the tagline', why: 'Example: “Custom software, ERP and school systems for UAE businesses”. The tagline is the first text visitors read.', priority: 'high' },
+type ChecklistItem = { id: string; label: string; why: string; priority: Suggestion['priority'] }
+
+/** The page set-up checklist, worded for the company's market */
+export const pageChecklist = (): ChecklistItem[] => [
+  { id: 'tagline', label: 'State the offering, audience and location in the tagline', why: `Example: “[What you offer] for [who you serve] in ${place()}”. The tagline is the first text visitors read.`, priority: 'high' },
   { id: 'button', label: 'Configure the custom button (Visit website or Contact us)', why: 'Converts page visits into website visits or enquiries.', priority: 'high' },
-  { id: 'about', label: 'List services, industries and UAE presence in the About section', why: 'Improves LinkedIn search visibility and relevance for UAE visitors.', priority: 'high' },
-  { id: 'location', label: 'Set the UAE office as the primary location', why: 'Establishes a local presence for UAE visitors.', priority: 'high' },
-  { id: 'featured', label: 'Feature a post with a UAE-relevant offer or example', why: 'The featured post is the first content visitors see.', priority: 'medium' },
+  { id: 'about', label: `List services, industries and your presence in ${place()} in the About section`, why: `Improves LinkedIn search visibility and relevance for visitors from ${place()}.`, priority: 'high' },
+  { id: 'location', label: 'Set your main office in your target market as the primary location', why: `Establishes a local presence for visitors from ${place()}.`, priority: 'high' },
+  { id: 'featured', label: `Feature a post with an offer or example relevant to ${place()}`, why: 'The featured post is the first content visitors see.', priority: 'medium' },
   { id: 'proof', label: 'Publish at least one client case study (with permission)', why: 'Evidence of delivered work supports supplier evaluation.', priority: 'medium' },
   { id: 'logo_banner', label: 'Update the logo and banner with a single clear message', why: 'The banner is the most prominent element on the page.', priority: 'medium' },
   { id: 'services', label: 'Complete the Services section', why: 'Makes the company discoverable in service searches.', priority: 'medium' },
@@ -14,7 +18,9 @@ export const PAGE_CHECKLIST: { id: string; label: string; why: string; priority:
 ]
 
 const SHARED = {
-  who: 'UAE decision-makers who visit the company page',
+  get who() {
+    return `${capital(deciders())} who visit the company page`
+  },
   boost: 'Higher follow and enquiry rates from page visitors.',
   risk: 'None. Requires a few minutes on LinkedIn.',
   confidence: { level: 'medium' as const, reason: 'Standard LinkedIn page practice; not yet measured on this page.' },
@@ -23,7 +29,7 @@ const SHARED = {
   progress: null,
 }
 
-export function checklistSuggestion(item: (typeof PAGE_CHECKLIST)[number]): Suggestion {
+export function checklistSuggestion(item: ChecklistItem): Suggestion {
   return {
     id: `page:${item.id}`,
     category: 'page',

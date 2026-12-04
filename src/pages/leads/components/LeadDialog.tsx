@@ -9,16 +9,20 @@ import { Input } from '@/components/ui/input'
 import { DatePicker, DateTimeFields } from '@/components/DatePicker'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { todayUae } from '@/lib/dates'
-import { isoToZonedInput, UAE, zonedInputToIso } from '@/context/timezone'
+import { companyToday } from '@/lib/dates'
+import { isoToZonedInput, useTz, zoneCity, zonedInputToIso } from '@/context/timezone'
+import { useMarket } from '@/hooks/market'
 import type { Lead, LeadInput, LeadSource, LeadStage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { SOURCE_LABEL, SOURCE_OPTIONS, STAGE_LABEL, STAGES } from '../constants'
 import { toInput } from '../utils'
 import { useGetPosts } from '@/pages/data/queries'
 import { useSaveLead } from '@/pages/leads/queries'
+import { place } from '@/lib/market'
 
 export function LeadDialog({ accountId, initial, onClose }: { accountId: number; initial?: Lead; onClose: () => void }) {
+  const tz = useTz()
+  const market = useMarket()
   const { data: posts = [] } = useGetPosts(accountId)
   const save = useSaveLead(accountId)
   const [f, setF] = useState<LeadInput>(
@@ -26,17 +30,17 @@ export function LeadDialog({ accountId, initial, onClose }: { accountId: number;
       ? toInput(initial)
       : {
           account_id: accountId,
-          received_on: todayUae(),
+          received_on: companyToday(),
           source: 'company_post',
           post_id: null,
           company: '',
           industry: null,
-          in_uae: null,
+          in_target_market: null,
           role: null,
           decision_maker: null,
           service: null,
           stage: 'new',
-          value_aed: null,
+          value: null,
           closed_on: null,
           notes: null,
           how_heard: null,
@@ -78,11 +82,11 @@ export function LeadDialog({ accountId, initial, onClose }: { accountId: number;
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="l-company">Company</Label>
-            <Input id="l-company" autoFocus value={f.company} onChange={(e) => set('company', e.target.value)} placeholder="Company or school name" />
+            <Input id="l-company" autoFocus value={f.company} onChange={(e) => set('company', e.target.value)} placeholder="Company name" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="l-date">Received on</Label>
-            <DatePicker id="l-date" value={f.received_on} max={todayUae()} onChange={(v) => set('received_on', v)} />
+            <DatePicker id="l-date" value={f.received_on} max={companyToday()} onChange={(v) => set('received_on', v)} />
           </div>
           <div className="space-y-1.5">
             <Label>Came from</Label>
@@ -111,12 +115,12 @@ export function LeadDialog({ accountId, initial, onClose }: { accountId: number;
               value={f.how_heard ?? ''}
               maxLength={300}
               onChange={(e) => set('how_heard', text(e.target.value))}
-              placeholder="For example: Saw our posts on school systems"
+              placeholder="For example: Saw our posts on LinkedIn"
             />
           </div>
           <div className="space-y-1.5">
-            <Label>Based in the UAE?</Label>
-            <SimpleSelect value={tri(f.in_uae)} onChange={(v) => set('in_uae', fromTri(v))} options={[{ value: 'unknown', label: 'Not sure' }, { value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]} />
+            <Label>Based in {place()}?</Label>
+            <SimpleSelect value={tri(f.in_target_market)} onChange={(v) => set('in_target_market', fromTri(v))} options={[{ value: 'unknown', label: 'Not sure' }, { value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]} />
           </div>
           <div className="space-y-1.5">
             <Label>Decision-maker?</Label>
@@ -147,7 +151,7 @@ export function LeadDialog({ accountId, initial, onClose }: { accountId: number;
                 value={f.qualified == null ? 'auto' : f.qualified ? 'yes' : 'no'}
                 onChange={(v) => set('qualified', v === 'auto' ? null : v === 'yes')}
                 options={[
-                  { value: 'auto', label: 'Automatic (UAE-based decision-maker)' },
+                  { value: 'auto', label: `Automatic (decision-maker in ${place()})` },
                   { value: 'yes', label: 'Yes (manual)' },
                   { value: 'no', label: 'No (manual)' },
                 ]}
@@ -158,19 +162,19 @@ export function LeadDialog({ accountId, initial, onClose }: { accountId: number;
               <DateTimeFields
                 id="l-replied"
                 clearable
-                value={f.replied_at ? isoToZonedInput(f.replied_at, UAE) : ''}
-                onChange={(v) => set('replied_at', v ? zonedInputToIso(v, UAE) : null)}
+                value={f.replied_at ? isoToZonedInput(f.replied_at, tz.zone) : ''}
+                onChange={(v) => set('replied_at', v ? zonedInputToIso(v, tz.zone) : null)}
               />
-              <p className="text-[11px] text-muted-foreground">UAE time</p>
+              <p className="text-[11px] text-muted-foreground">{zoneCity(tz.zone)} time</p>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="l-value">Expected value (AED)</Label>
+              <Label htmlFor="l-value">Expected value ({market.currency})</Label>
               <Input
                 id="l-value"
                 type="number"
                 min={0}
-                value={f.value_aed ?? ''}
-                onChange={(e) => set('value_aed', e.target.value === '' ? null : Math.max(0, Number(e.target.value)))}
+                value={f.value ?? ''}
+                onChange={(e) => set('value', e.target.value === '' ? null : Math.max(0, Number(e.target.value)))}
               />
             </div>
             <div className="space-y-1.5">

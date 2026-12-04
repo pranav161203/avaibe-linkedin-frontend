@@ -1,73 +1,85 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { isoToZonedInput, pad, partsIn, shiftSlot } from '@/lib/tz'
+import { useAuth } from '@/context/auth'
+import { setMarket } from '@/lib/market'
+import { isoToZonedInput, pad, partsIn, setCompanyZone, shiftSlot, zoneCity } from '@/lib/tz'
 
-export { isoToZonedInput, nowZonedInput, zonedInputToIso } from '@/lib/tz'
+export { isoToZonedInput, nowZonedInput, zonedInputToIso, zoneCity } from '@/lib/tz'
 
-export const ZONES = [
-  { id: 'Asia/Dubai', label: 'UAE', long: 'UAE (GST)' },
-  { id: 'Asia/Kolkata', label: 'IST', long: 'India (IST)' },
-  { id: 'Europe/London', label: 'London', long: 'London (GMT/BST)' },
-] as const
-export type ZoneId = (typeof ZONES)[number]['id']
-export const UAE: ZoneId = 'Asia/Dubai'
+/** Which time the person reads the app in: their company's (Settings → Market), their device's, or UTC */
+export type ZoneChoice = 'company' | 'device' | 'utc'
 
-const STORAGE_KEY = 'avaibe.timezone'
+const STORAGE_KEY = 'timezone.choice'
+const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
-function readStored(): ZoneId {
+function readStored(): ZoneChoice {
   try {
     const v = localStorage.getItem(STORAGE_KEY)
-    if (v && ZONES.some((z) => z.id === v)) return v as ZoneId
+    if (v === 'company' || v === 'device' || v === 'utc') return v
   } catch {}
-  return UAE
-}
-
-export function zoneLabel(zone: ZoneId): string {
-  return ZONES.find((z) => z.id === zone)?.label ?? zone
+  return 'company'
 }
 
 interface TzCtx {
-  zone: ZoneId
-  setZone: (z: ZoneId) => void
+  /** The zone times are shown in */
+  zone: string
+  /** The company's reporting zone: the server's dates, posting slots and "today" use it */
+  company: string
+  choice: ZoneChoice
+  setChoice: (c: ZoneChoice) => void
+  choices: { id: ZoneChoice; label: string }[]
   label: string
-  isUae: boolean
   dateTime: (iso: string | null | undefined) => string
   time: (iso: string | null | undefined) => string
   weekday: (iso: string | null | undefined) => string
+  /** The time in the shown zone, with the company's time beside it when they differ */
   dual: (iso: string | null | undefined) => string
-  slotInZone: (uaeSlot: string) => string | null
+  /** A company-time posting slot ("10 AM-12 PM") in the shown zone, or null when they are the same zone */
+  slotInZone: (slot: string) => string | null
 }
 
 const Ctx = createContext<TzCtx | null>(null)
 
 export function TimezoneProvider({ children }: { children: ReactNode }) {
-  const [zone, setZoneState] = useState<ZoneId>(readStored)
-  const setZone = (z: ZoneId) => {
-    setZoneState(z)
+  const { me } = useAuth()
+  const company = me?.market?.time_zone ?? 'UTC'
+  setCompanyZone(company)
+  setMarket(me?.market)
+  const [choice, setChoiceState] = useState<ZoneChoice>(readStored)
+  const setChoice = (c: ZoneChoice) => {
+    setChoiceState(c)
     try {
-      localStorage.setItem(STORAGE_KEY, z)
+      localStorage.setItem(STORAGE_KEY, c)
     } catch {}
   }
-  const label = zoneLabel(zone)
+  const zone = choice === 'device' ? deviceZone() : choice === 'utc' ? 'UTC' : company
+  const label = zoneCity(zone)
+  const companyLabel = zoneCity(company)
 
   const dateTime = (iso: string | null | undefined) => (iso ? isoToZonedInput(iso, zone).replace('T', ' ') : '—')
 
   const value: TzCtx = {
     zone,
-    setZone,
+    company,
+    choice,
+    setChoice,
+    choices: [
+      { id: 'company', label: `Company (${companyLabel})` },
+      { id: 'device', label: `This device (${zoneCity(deviceZone())})` },
+      { id: 'utc', label: 'UTC' },
+    ],
     label,
-    isUae: zone === UAE,
     dateTime,
     time: (iso) => (iso ? dateTime(iso).slice(11) : '—'),
     weekday: (iso) => (iso ? partsIn(new Date(iso).getTime(), zone).weekday : '—'),
     dual: (iso) => {
       if (!iso) return '—'
-      if (zone === UAE) return `${dateTime(iso)} UAE`
-      const u = partsIn(new Date(iso).getTime(), UAE)
-      return `${dateTime(iso)} ${label} (${pad(u.hour)}:${pad(u.minute)} UAE)`
+      if (zone === company) return `${dateTime(iso)} ${label}`
+      const c = partsIn(new Date(iso).getTime(), company)
+      return `${dateTime(iso)} ${label} (${pad(c.hour)}:${pad(c.minute)} ${companyLabel})`
     },
-    slotInZone: (uaeSlot) => {
-      if (zone === UAE) return null
-      const s = shiftSlot(uaeSlot, zone)
+    slotInZone: (slot) => {
+      if (zone === company) return null
+      const s = shiftSlot(slot, company, zone)
       return s ? `${s} ${label}` : null
     },
   }
@@ -79,4 +91,3 @@ export function useTz() {
   if (!ctx) throw new Error('useTz must be used inside TimezoneProvider')
   return ctx
 }
-

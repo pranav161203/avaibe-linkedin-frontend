@@ -55,6 +55,7 @@ type SaveSettingsArgs =
   | { section: 'segments'; body: AppSettings['current']['segments'] }
   | { section: 'performance'; body: AppSettings['current']['performance'] }
   | { section: 'brand'; body: AppSettings['current']['brand'] }
+  | { section: 'market'; body: AppSettings['current']['market'] }
   | { section: SettingsSection; reset: true }
 
 export const useSaveSettings = () => {

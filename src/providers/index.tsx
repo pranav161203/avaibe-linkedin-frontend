@@ -20,11 +20,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <TimezoneProvider>
-            <AuthProvider>
+          <AuthProvider>
+            <TimezoneProvider>
               <AccountProvider>{children}</AccountProvider>
-            </AuthProvider>
-          </TimezoneProvider>
+            </TimezoneProvider>
+          </AuthProvider>
           <ThemedToaster />
         </TooltipProvider>
       </QueryClientProvider>

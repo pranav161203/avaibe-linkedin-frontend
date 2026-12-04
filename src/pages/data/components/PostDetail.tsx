@@ -45,11 +45,11 @@ export function PostDetail({ post }: { post: Post }) {
             {FORMAT_LABELS[post.format]} ·{' '}
             {post.time_known ? (
               <>
-                {tz.weekday(post.published_at)} {tz.dual(post.published_at)} · UAE slot {post.slot_uae}
+                {tz.weekday(post.published_at)} {tz.dual(post.published_at)} · slot {post.slot_local}
               </>
             ) : (
               <>
-                {post.day_uae} {post.published_at_uae.slice(0, 10)} · time not available (LinkedIn export)
+                {post.day_local} {post.published_at_local.slice(0, 10)} · time not available (LinkedIn export)
               </>
             )}
             {post.topic_suggested && <> · topic suggested from the caption; edit and save to confirm</>}

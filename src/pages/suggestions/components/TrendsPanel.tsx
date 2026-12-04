@@ -1,6 +1,6 @@
 /**
  * Suggestions → Brand: what's trending, from three places.
- *  1. Coming up: the app's own calendar (UAE holidays, events, periods) for the next 45 days. No key needed.
+ *  1. Coming up: the app's own calendar (holidays, events, periods in your market) for the next 45 days. No key needed.
  *  2. Rising in your posts: topics whose posts beat that topic's usual impressions (7-day figures). No key needed.
  *  3. From the web: Claude with web search (news, industry, LinkedIn, culture, design, format and voice trends),
  *     each idea with its sources, use-by date, audience and risks. Needs the Claude key.
@@ -12,7 +12,7 @@ import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { Bot, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, Copy, ExternalLink, Globe, TrendingUp, TriangleAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { todayUae } from '@/lib/dates'
+import { companyToday } from '@/lib/dates'
 import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
 import { CLAUDE_TIP, fmtNumber } from '@/lib/format'
@@ -35,8 +35,9 @@ const TYPE_LABEL: Record<TrendType, string> = {
   calendar: 'Calendar',
   voice: 'Tone & voice',
 }
+/** Labels for the audience keys older trend runs used; newer runs name the audience in words */
 const AUDIENCE: Record<string, string> = { schools: 'Schools', smes: 'SMEs', tech: 'Tech leaders', partners: 'Partners' }
-const KIND_LABEL: Record<string, string> = { uae_holiday: 'UAE holiday', event: 'Event', period: 'Period', awareness: 'Awareness day' }
+const KIND_LABEL: Record<string, string> = { holiday: 'Holiday', other_holiday: 'Holiday elsewhere', event: 'Event', period: 'Period', awareness: 'Awareness day' }
 const FORMATS: PlannedFormat[] = ['text', 'image', 'carousel', 'video', 'article', 'poll']
 
 function Section({ icon: Icon, title, sub, children }: { icon: typeof Globe; title: string; sub: string; children: React.ReactNode }) {
@@ -71,12 +72,12 @@ export function TrendsPanel({ accountId }: { accountId: number }) {
 
 /** 1. The app's calendar, next 45 days */
 function ComingUp() {
-  const today = todayUae()
+  const today = companyToday()
   const until = format(addDays(parseISO(today), 45), 'yyyy-MM-dd')
   const { data } = useGetCalendarItems(today, until)
   const items = (data?.items ?? []).filter((i) => KIND_LABEL[i.kind] && i.end >= today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 6)
   return (
-    <Section icon={CalendarDays} title="Coming up" sub="UAE dates in the next 45 days">
+    <Section icon={CalendarDays} title="Coming up" sub="Dates in the next 45 days">
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">No dates in the next 45 days.</p>
       ) : (
@@ -256,7 +257,7 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
   const auth = useAuth()
   const decide = useSaveDecision(accountId)
   const [open, setOpen] = useState(false)
-  const today = todayUae()
+  const today = companyToday()
   const late = idea.use_by < today
   const daysLeft = differenceInCalendarDays(parseISO(idea.use_by), parseISO(today))
   const fmt = FORMATS.find((f) => idea.format.toLowerCase().includes(f))

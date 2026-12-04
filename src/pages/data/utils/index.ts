@@ -5,7 +5,7 @@ export const sum = (vals: (number | null)[]) => {
   return v.length ? v.reduce((a, b) => a + b, 0) : null
 }
 
-export const postDate = (p: Post) => p.published_at_uae.slice(0, 10)
+export const postDate = (p: Post) => p.published_at_local.slice(0, 10)
 
 export const postImpressions = (p: Post) => p.snapshots[p.snapshots.length - 1]?.impressions ?? null
 

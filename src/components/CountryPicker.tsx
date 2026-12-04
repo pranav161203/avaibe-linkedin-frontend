@@ -92,7 +92,7 @@ export function CountryPicker({
           </>
         )}
       </PopoverTrigger>
-      <PopoverContent align="start" className={cn('p-0', dial ? 'w-80 max-w-[calc(100vw-2rem)]' : 'w-(--anchor-width) min-w-64')}>
+      <PopoverContent align="start" className={cn('p-0', dial ? 'w-80 max-w-[calc(100vw-2rem)]' : 'w-72 max-w-[calc(100vw-2rem)]')}>
         <div className="flex items-center gap-2 border-b px-3">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input

@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { Shares } from '@/lib/api'
 import { cn } from '@/lib/utils'
+import { industries, place } from '@/lib/market'
 
 export function BackButton({ fallback }: { fallback: string }) {
   const navigate = useNavigate()
@@ -108,8 +109,8 @@ export function EmptyState({ children, icon: Icon = Sparkles }: { children: Reac
 
 export function ShareSummary({ shares, impressions }: { shares: Shares; impressions?: number | null }) {
   const items = [
-    { label: 'UAE', share: shares.uae_share },
-    { label: 'Education', share: shares.education_share },
+    { label: place(), share: shares.target_share },
+    { label: industries() || 'Target industries', share: shares.industry_share },
     { label: 'Decision-makers', share: shares.decision_maker_share },
   ]
   return (

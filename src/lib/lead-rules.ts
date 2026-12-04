@@ -1,9 +1,11 @@
+import { companyDayStart } from '@/lib/tz'
 import type { Lead, Post, Suggestion } from '@/lib/api'
+import { capital, deciders, place } from '@/lib/market'
 
 const REPLY_TARGET_HOURS = 24
 const MIN_FOR_PATTERN = 5
 
-const hoursWaiting = (l: Lead, now: number) => (now - new Date(`${l.received_on}T00:00:00+04:00`).getTime()) / 3_600_000
+const hoursWaiting = (l: Lead, now: number) => (now - companyDayStart(l.received_on)) / 3_600_000
 const open = (l: Lead) => l.stage !== 'won' && l.stage !== 'lost'
 /** A short, stable code for a text, so suggestion keys stay short and use only letters and digits (the server
  * accepts "rule:" + letters, digits, _ - : .) whatever the topic name or however many leads */
@@ -38,7 +40,7 @@ export function leadSuggestions(leads: Lead[], posts: Post[], now = Date.now()):
         'LinkedIn does not report enquiries. A log is required to attribute business to posts.',
         'Record each enquiry on the day it arrives, with its source.',
       ],
-      boost: 'Over time, shows which topics and formats generate qualified UAE leads.',
+      boost: `Over time, shows which topics and formats generate qualified leads in ${place()}.`,
       risk: 'Requires every enquiry to be logged. Incomplete records produce misleading results.',
       confidence: { level: 'high', reason: 'Lead analysis requires recorded leads.' },
       measure: { metric: 'Share of enquiries logged', period: 'Each month', target: 'Every enquiry' },
@@ -90,7 +92,7 @@ export function leadSuggestions(leads: Lead[], posts: Post[], now = Date.now()):
       priority: 'medium',
       title: `Complete qualification for ${unknownQual.length} lead${unknownQual.length === 1 ? '' : 's'}`,
       when: 'This week',
-      why: [`UAE and decision-maker status missing for: ${names(unknownQual)}.`, 'Qualified UAE leads are the primary measure; unqualified records are excluded.'],
+      why: [`Location and decision-maker status missing for: ${names(unknownQual)}.`, `Qualified leads in ${place()} are the primary measure; unqualified records are excluded.`],
       boost: 'Reliable qualified-lead reporting.',
       risk: 'None.',
       measure: { metric: 'Leads with qualification known', period: 'Each month', target: 'All leads' },
@@ -115,7 +117,7 @@ export function leadSuggestions(leads: Lead[], posts: Post[], now = Date.now()):
         priority: 'medium',
         title: `Increase posts on “${topic}”`,
         when: 'Over the next 30 days',
-        who: 'UAE decision-makers interested in this topic',
+        who: `${capital(deciders())} interested in this topic`,
         why: [
           `${n} of the ${linked.length} qualified leads linked to a post came from “${topic}” posts.`,
           `${onTopic} of ${recent.length} posts in the last 30 days covered this topic.`,

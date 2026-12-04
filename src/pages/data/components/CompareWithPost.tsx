@@ -107,7 +107,7 @@ function PostChoice({ p, onPick }: { p: Post; onPick: () => void }) {
           <div className="truncate text-sm font-medium">{firstLine(p)}</div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
             <PostRef id={p.ref} />
-            <span>{p.time_known ? tz.dateTime(p.published_at) : p.published_at_uae.slice(0, 10)}</span>
+            <span>{p.time_known ? tz.dateTime(p.published_at) : p.published_at_local.slice(0, 10)}</span>
             <span>· {FORMAT_LABELS[p.format]}</span>
           </div>
         </div>

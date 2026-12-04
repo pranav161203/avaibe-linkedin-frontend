@@ -1,5 +1,5 @@
 /**
- * Posts per week: one bar per week (Monday to Sunday, UAE time) for the last 12 weeks, with a dashed line at the
+ * Posts per week: one bar per week (Monday to Sunday, company time) for the last 12 weeks, with a dashed line at the
  * usual week (median of the full weeks). This week is drawn lighter, because it isn't over yet.
  */
 import { useState } from 'react'
@@ -10,18 +10,18 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { CardHeading } from '@/components/common'
 import type { Post } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { uaeDay, WEEKS } from '../utils'
+import { companyDay, WEEKS } from '../utils'
 import { median } from '@/lib/stats'
 
 export function WeeklyPostsCard({ posts }: { posts: Post[] }) {
-  const today = uaeDay(new Date().toISOString())
+  const today = companyDay(new Date().toISOString())
   const thisWeek = startOfWeek(today, { weekStartsOn: 1 })
   const weeks = Array.from({ length: WEEKS }, (_, i) => {
     const start = addDays(thisWeek, -(WEEKS - 1 - i) * 7)
     return { start, end: addDays(start, 6), n: 0, current: i === WEEKS - 1 }
   })
   for (const p of posts) {
-    const d = uaeDay(p.published_at)
+    const d = companyDay(p.published_at)
     const w = weeks.find((x) => d >= x.start && d <= x.end)
     if (w) w.n += 1
   }
@@ -36,7 +36,7 @@ export function WeeklyPostsCard({ posts }: { posts: Post[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardHeading icon={CalendarRange} title="Posts per week" sub="Last 12 weeks, Monday to Sunday (UAE time)" />
+        <CardHeading icon={CalendarRange} title="Posts per week" sub="Last 12 weeks, Monday to Sunday" />
       </CardHeader>
       <CardContent>
         <p className="text-sm">

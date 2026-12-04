@@ -55,16 +55,39 @@ export function fmt12(hour: number, minute: number): string {
 
 const SLOT_RE = /^(\d{1,2})(?: (AM|PM))?-(\d{1,2}) (AM|PM)$/
 
-export function shiftSlot(uaeSlot: string, zone: string, at: number = Date.now()): string | null {
-  const m = SLOT_RE.exec(uaeSlot)
+/** A posting slot ("10 AM-12 PM") in one zone, shown in another */
+export function shiftSlot(slot: string, from: string, zone: string, at: number = Date.now()): string | null {
+  const m = SLOT_RE.exec(slot)
   if (!m) return null
   const to24 = (h: number, ap: string) => (ap === 'PM' && h !== 12 ? h + 12 : ap === 'AM' && h === 12 ? 0 : h)
   const startH = to24(Number(m[1]), m[2] ?? m[4])
   const endH = to24(Number(m[3]), m[4])
-  const diffMin = Math.round((offsetMs(at, zone) - offsetMs(at, 'Asia/Dubai')) / 60000)
+  const diffMin = Math.round((offsetMs(at, zone) - offsetMs(at, from)) / 60000)
   const shift = (h: number) => {
     const total = (((h * 60 + diffMin) % 1440) + 1440) % 1440
     return fmt12(Math.floor(total / 60), total % 60)
   }
   return `${shift(startH)}–${shift(endH)}`
 }
+
+/** "Asia/Riyadh" → "Riyadh", "America/New_York" → "New York" */
+export function zoneCity(zone: string): string {
+  return zone.split('/').pop()!.replaceAll('_', ' ')
+}
+
+/* The company's reporting zone (its market profile), set by TimezoneProvider once the signed-in details load. The
+ * server's dates ("published_at_local"), "today" and posting slots are in this zone, so date maths here uses it too. */
+let companyZone = 'UTC'
+
+export function setCompanyZone(zone: string) {
+  companyZone = zone
+}
+
+/** The date of a moment in the company's time zone, as "YYYY-MM-DD" */
+export const companyDate = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: companyZone }).format(new Date(iso))
+
+/** The moment a company-time date ("YYYY-MM-DD") starts, in milliseconds */
+export const companyDayStart = (day: string) => new Date(zonedInputToIso(`${day}T00:00`, companyZone)).getTime()
+
+/** Today in the company's time zone, as "YYYY-MM-DD" */
+export const companyToday = () => companyDate(new Date().toISOString())

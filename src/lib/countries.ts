@@ -1,6 +1,6 @@
 /** Countries with their ISO code and dialling code, used by the phone number and company country pickers. */
 
-/** Dialling codes: the Gulf first, then the countries AVAIBE's team and clients most often use */
+/** Dialling codes: the Gulf first, then other common countries */
 export const COUNTRIES: { iso: string; name: string; code: string }[] = [
   { iso: 'AE', name: 'United Arab Emirates', code: '971' },
   { iso: 'SA', name: 'Saudi Arabia', code: '966' },

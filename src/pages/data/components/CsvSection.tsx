@@ -22,7 +22,7 @@ export function CsvSection({ accountId, accountName }: { accountId?: number; acc
         <Download className="size-4" /> linkedin_posts_template.csv
       </a>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
-        <li>Dates are UAE time as YYYY-MM-DD HH:MM. Leave metrics blank if LinkedIn does not report them.</li>
+        <li>Dates are in your company's time zone, as YYYY-MM-DD HH:MM. Leave metrics blank if LinkedIn does not report them.</li>
         <li>
           <b>format</b>: image, carousel, video, poll, newsletter or text
         </li>

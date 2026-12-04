@@ -7,7 +7,9 @@ import { useAuth } from '@/context/auth'
 import type { CalendarData } from '@/lib/api'
 import { fmtNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { SLOT_START } from '@/lib/timing-advice'
+import { useMarket } from '@/hooks/market'
+import { slotStart } from '@/lib/timing-advice'
+import { zonedInputToIso } from '@/lib/tz'
 import { KIND_META } from '../constants'
 import { DayIdeas } from './DayIdeas'
 import { covers, postFormat, plannedFormat, plannedStatus } from '../utils'
@@ -26,12 +28,13 @@ export function DayPanel({
   onClose: () => void
 }) {
   const canEdit = useAuth().can('admin')
+  const market = useMarket()
   const items = data.items.filter((i) => covers(i, day))
   const posts = data.posts.filter((p) => p.date === day)
   const planned = data.planned.filter((p) => p.date === day)
   const adv = data.timing.ready ? data.timing.days[day] : undefined
-  const start = (adv && SLOT_START[adv.best_slot]) || '10:00'
-  const newAt = new Date(`${day}T${start}:00+04:00`).toISOString()
+  const start = (adv && slotStart(adv.best_slot)) || '10:00'
+  const newAt = zonedInputToIso(`${day}T${start}`, market.time_zone)
 
   return (
     <>
@@ -60,6 +63,7 @@ export function DayPanel({
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {KIND_META[i.kind].label.replace(/s$/, '')}
+                  {i.country && ` · ${i.country}`}
                   {i.start !== i.end && ` · ${format(parseISO(i.start), 'd MMM')} – ${format(parseISO(i.end), 'd MMM')}`}
                   {i.note && ` · ${i.note}`}
                 </div>

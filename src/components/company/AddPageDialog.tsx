@@ -68,7 +68,7 @@ export function AddPageDialog({ open, onClose }: { open: boolean; onClose: () =>
               id="page_name"
               autoFocus
               aria-invalid={!!errors.name}
-              placeholder="e.g. AVAIBE"
+              placeholder="e.g. Your company"
               className="h-11 bg-card"
               value={name}
               onChange={(e) => {

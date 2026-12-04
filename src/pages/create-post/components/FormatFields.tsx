@@ -61,7 +61,7 @@ export function FormatFields(props: {
           onChange={(e) => setDetail('document_title', e.target.value)}
           maxLength={100}
           className="h-10 rounded-xl"
-          placeholder="Document title shown on LinkedIn, e.g. 5 signs your school has outgrown its LMS"
+          placeholder="Document title shown on LinkedIn, e.g. 5 signs you have outgrown spreadsheets"
         />
         <MediaPicker
           accept="application/pdf"

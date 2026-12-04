@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { todayUae } from '@/lib/dates'
+import { companyToday } from '@/lib/dates'
 import { useAccount } from '@/context/account'
 import { useAuth } from '@/context/auth'
 import type { Lead } from '@/lib/api'
@@ -20,6 +20,7 @@ import { Stat } from './components/Stat'
 import { SOURCE_LABEL, FROM_LINKEDIN, REPLY_TARGET_HOURS } from './constants'
 import { replyHours, fmtHours, sourceKnown, yesNo } from './utils'
 import { useDeleteLead, useGetLeads, useMarkLeadReplied } from '@/pages/leads/queries'
+import { place } from '@/lib/market'
 
 export function LeadsLogPage() {
   const { account } = useAccount()
@@ -66,12 +67,12 @@ export function LeadsLogPage() {
             <Stat
               label="Leads"
               value={fmtNumber(n)}
-              hint={`${leads.filter((l) => differenceInCalendarDays(parseISO(todayUae()), parseISO(l.received_on)) < 30).length} in the last 30 days · ${fmtPct(linkedIn / n)} from LinkedIn`}
+              hint={`${leads.filter((l) => differenceInCalendarDays(parseISO(companyToday()), parseISO(l.received_on)) < 30).length} in the last 30 days · ${fmtPct(linkedIn / n)} from LinkedIn`}
             />
             <Stat
               label="Qualified"
               value={fmtNumber(qualified)}
-              hint={`UAE-based decision-makers${qualKnown < n ? ` · ${n - qualKnown} unknown` : ''}`}
+              hint={`Decision-makers in ${place()}${qualKnown < n ? ` · ${n - qualKnown} unknown` : ''}`}
             />
             <Stat label="Source known" value={fmtPct(known / n)} hint="Target: above 80%" />
             <Stat
@@ -90,7 +91,7 @@ export function LeadsLogPage() {
                     <TableHead>Company</TableHead>
                     <TableHead>Came from</TableHead>
                     <TableHead>Role</TableHead>
-                    <TableHead>UAE</TableHead>
+                    <TableHead>In market</TableHead>
                     <TableHead>Service</TableHead>
                     <TableHead>Reply</TableHead>
                     <TableHead>Stage</TableHead>
@@ -118,7 +119,7 @@ export function LeadsLogPage() {
                         {l.role ?? '–'}
                         {l.is_qualified && <span className="ml-1.5 rounded-full bg-good/10 px-1.5 py-px text-[10px] text-good-fg">qualified</span>}
                       </TableCell>
-                      <TableCell>{yesNo(l.in_uae) || '–'}</TableCell>
+                      <TableCell>{yesNo(l.in_target_market) || '–'}</TableCell>
                       <TableCell>{l.service ?? '–'}</TableCell>
                       <TableCell className="whitespace-nowrap">
                         {l.replied_at ? (

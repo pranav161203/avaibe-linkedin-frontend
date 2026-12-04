@@ -1,5 +1,5 @@
 /**
- * Brand → Knowledge base: what Claude should know about AVAIBE (services, projects, case studies, policies).
+ * Brand → Knowledge base: what Claude should know about the company (services, projects, case studies, policies).
  * Shared by the whole workspace. Each source is split into short passages ("chunks"); a Claude feature
  * (Analyse, Chat, Ideas, Trends) is given only the few passages that match its task.
  */
@@ -151,7 +151,7 @@ function TryQuestion({ accountId, accountName }: { accountId?: number; accountNa
         }}
         className="flex gap-2"
       >
-        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="For example: Which schools use our LMS?" maxLength={300} />
+        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="For example: Which clients use our main service?" maxLength={300} />
         <Button type="submit" size="sm" variant="outline" disabled={text.trim().length < 2} aria-label="Search">
           <Search />
         </Button>

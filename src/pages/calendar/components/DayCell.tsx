@@ -2,7 +2,8 @@ import { format, parseISO } from 'date-fns'
 import { Clock } from 'lucide-react'
 import type { CalendarItem, CalendarPlanned, CalendarPost } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { UAE_WEEKEND } from '@/lib/timing-advice'
+import { useMarket } from '@/hooks/market'
+import { isWorkDay } from '@/lib/timing-advice'
 import { KIND_META } from '../constants'
 import { postFormat, plannedFormat, plannedStatus } from '../utils'
 
@@ -36,14 +37,14 @@ export function DayCell({
   allItems: CalendarItem[]
 }) {
   const d = parseISO(day)
-  const weekend = UAE_WEEKEND.has(d.getDay())
-  const uaeHoliday = allItems.some((i) => i.kind === 'uae_holiday')
-  const periods = items.filter((i) => i.start !== i.end && i.kind !== 'uae_holiday')
+  const weekend = !isWorkDay(d, useMarket().work_days)
+  const dayOff = allItems.some((i) => i.kind === 'holiday')
+  const periods = items.filter((i) => i.start !== i.end && i.kind !== 'holiday')
   const chips = items.filter((i) => !periods.includes(i))
   const own = posts.filter((p) => p.account_id === accountId)
   const entries: React.ReactNode[] = [
     ...chips.map((i) => (
-      <div key={`i-${i.title}-${i.start}`} className="flex items-center gap-1 truncate text-[11px] leading-4" title={i.title}>
+      <div key={`i-${i.title}-${i.start}`} className="flex items-center gap-1 truncate text-[11px] leading-4" title={i.country ? `${i.title} (${i.country})` : i.title}>
         <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: KIND_META[i.kind].color }} />
         <span className="truncate">
           {i.title}
@@ -69,7 +70,7 @@ export function DayCell({
     )),
   ]
   const MAX = 3
-  const showHint = hint && !isPast && !weekend && !uaeHoliday && inMonth
+  const showHint = hint && !isPast && !weekend && !dayOff && inMonth
   return (
     <button
       type="button"
@@ -80,7 +81,7 @@ export function DayCell({
         'relative flex min-h-[104px] flex-col gap-0.5 border-b border-r p-1.5 pt-2 text-left align-top outline-none transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
         (idx + 1) % 7 === 0 && 'border-r-0',
         !inMonth && 'bg-muted/30 text-muted-foreground',
-        inMonth && (weekend || uaeHoliday) && 'bg-muted/40',
+        inMonth && (weekend || dayOff) && 'bg-muted/40',
         selected && 'bg-accent/60 ring-2 ring-primary ring-inset',
       )}
     >

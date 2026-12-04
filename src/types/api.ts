@@ -47,6 +47,8 @@ export interface Me {
   /** Without a company: invitations waiting for this email, to accept in the app */
   invitations?: { id: number; company: string; invited_by: string | null }[]
   default_account_id?: number | null
+  /** The company's market profile (time zone, currency, work days...); null without a company */
+  market?: MarketProfile | null
 }
 
 export interface TeamMember {
@@ -118,9 +120,12 @@ export interface CompanyInput {
   website?: string | null
   country?: string
   industry?: string | null
+  /** Optional start of the market profile (Settings → Market) */
+  target_countries?: string[]
+  target_industries?: string[]
 }
 
-export type CompanyUpdate = Partial<CompanyInput>
+export type CompanyUpdate = Partial<Omit<CompanyInput, 'target_countries' | 'target_industries'>>
 
 /** One signed-in device (a sign-in session) of the current person */
 export interface SignedInDevice {
@@ -162,9 +167,6 @@ export interface InvitationInfo {
 }
 
 export interface SegmentSettings {
-  uae_country: string[]
-  uae_cities: string[]
-  education_industry: string[]
   decision_seniority: string[]
   decision_titles: string[]
   tech_functions: string[]
@@ -194,15 +196,66 @@ export interface BrandSettings {
   languages: string[]
 }
 
+/** What the company saved for its market: empty values mean "automatic" (from the country presets) */
+export interface MarketSettings {
+  target_countries: string[]
+  target_industries: string[]
+  target_cities: string[]
+  /** Countries whose public holidays the calendar also shows, as notes */
+  holiday_countries: string[]
+  time_zone: string
+  currency: string
+  /** 0 = Monday ... 6 = Sunday */
+  work_days: number[]
+  posting_start: number | null
+  posting_end: number | null
+  topics: MarketTopic[]
+}
+
+/** The market profile with every empty value filled in from the presets */
+export interface MarketTopic {
+  name: string
+  /** Regular expressions matched in the lower-case caption */
+  keywords: string[]
+  industry: string
+  rule: '' | 'opening' | 'fallback'
+  covers: string[]
+}
+
+export interface MarketProfile {
+  company_name: string
+  target_countries: string[]
+  target_country_names: string[]
+  /** "United Arab Emirates", "Saudi Arabia and Qatar", or "your target market" */
+  target_label: string
+  target_cities: string[]
+  target_industries: string[]
+  target_industry_labels: string[]
+  industry_keywords: string[]
+  /** What a LinkedIn location must contain to count as the target market (lower case) */
+  location_keywords: string[]
+  holiday_countries: string[]
+  /** Which target country a city belongs to ("riyadh" → "Saudi Arabia") */
+  city_countries: Record<string, string>
+  time_zone: string
+  currency: string
+  work_days: number[]
+  posting_hours: { start: number; end: number }
+  topics: MarketTopic[]
+}
+
+type SettingsSections = { segments: SegmentSettings; performance: PerformanceSettings; brand: BrandSettings; market: MarketSettings }
+
 export interface AppSettings {
   /** The company these settings belong to */
   company_id?: number
-  current: { segments: SegmentSettings; performance: PerformanceSettings; brand: BrandSettings }
-  defaults: { segments: SegmentSettings; performance: PerformanceSettings; brand: BrandSettings }
+  current: SettingsSections
+  defaults: SettingsSections
+  market: MarketProfile
 }
 
 export interface ClaudeUsage {
-  month_start_uae: string
+  month_start_local: string
   runs: number
   failed_runs: number
   input_tokens: number
@@ -234,12 +287,12 @@ export interface LeadInput {
   post_id: number | null
   company: string
   industry: string | null
-  in_uae: boolean | null
+  in_target_market: boolean | null
   role: string | null
   decision_maker: boolean | null
   service: string | null
   stage: LeadStage
-  value_aed: number | null
+  value: number | null
   closed_on: string | null
   notes: string | null
   how_heard: string | null
@@ -344,7 +397,8 @@ export interface TrendIdea {
   trend: string
   angle: string
   service: string
-  audiences: ('schools' | 'smes' | 'tech' | 'partners')[]
+  /** Short audience names; older runs used the keys schools, smes, tech and partners */
+  audiences: string[]
   avoid_for: string | null
   format: string
   look: string
@@ -407,9 +461,9 @@ export interface PlannedPost {
   has_image: boolean
   image_alt: string | null
   scheduled_at: string | null
-  scheduled_at_uae: string | null
-  scheduled_day_uae: string | null
-  scheduled_slot_uae: string | null
+  scheduled_at_local: string | null
+  scheduled_day_local: string | null
+  scheduled_slot_local: string | null
   status: PlannedStatus
   topic: string | null
   industry: string | null
@@ -437,7 +491,7 @@ export interface PlannedPostInput {
 
 export type PostGoal = 'brand' | 'sales' | 'engagement'
 export const POST_GOALS: { value: PostGoal; label: string; hint: string }[] = [
-  { value: 'brand', label: 'Brand', hint: 'Brand awareness: get AVAIBE known to the right people in the UAE' },
+  { value: 'brand', label: 'Brand', hint: 'Brand awareness: get known to the right people in your target market' },
   { value: 'sales', label: 'Sales', hint: 'Bring in enquiries (comments, DMs, demo requests) and move people towards a deal' },
   { value: 'engagement', label: 'Engagement', hint: 'Start conversations and grow the community' },
 ]
@@ -476,10 +530,9 @@ export interface PostSummary {
   linkedin_post_id: string | null
   author: string | null
   published_at: string
-  published_at_uae: string
-  published_at_ist: string
-  day_uae: string
-  slot_uae: string | null
+  published_at_local: string
+  day_local: string
+  slot_local: string | null
   time_known: boolean
   targeted: boolean | null
   format: PostFormat
@@ -498,8 +551,8 @@ export const DIMENSIONS = ['location', 'industry', 'seniority', 'job_title', 'jo
 export type Dimension = (typeof DIMENSIONS)[number]
 
 export interface Shares {
-  uae_share: number | null
-  education_share: number | null
+  target_share: number | null
+  industry_share: number | null
   decision_maker_share: number | null
   tech_share?: number | null
   partner_share?: number | null
@@ -521,11 +574,11 @@ export interface Post extends PostSummary {
 
 export interface AudienceStats {
   posts_with_audience: number
-  median_uae_share: number | null
-  median_education_share: number | null
+  median_target_share: number | null
+  median_industry_share: number | null
   median_decision_maker_share: number | null
-  median_uae_impressions: number | null
-  median_education_impressions: number | null
+  median_target_impressions: number | null
+  median_industry_impressions: number | null
 }
 
 export interface PageAudienceRow {
@@ -586,10 +639,10 @@ export interface DueSnapshot {
   format: PostFormat
   checkpoint: Checkpoint
   due_at: string
-  due_at_uae: string
+  due_at_local: string
   hours_late: number
   closes_at: string
-  closes_at_uae: string
+  closes_at_local: string
 }
 
 export interface Suggestion {
@@ -782,13 +835,18 @@ export interface PageDay {
   new_followers: number | null
 }
 
-export type CalendarKind = 'uae_holiday' | 'india_holiday' | 'period' | 'event' | 'awareness' | 'business'
+/** holiday: a public holiday in the target market (a day off); other_holiday: one in an "also show" country (a note) */
+export type CalendarKind = 'holiday' | 'other_holiday' | 'period' | 'event' | 'awareness' | 'business'
 
 export interface CalendarItem {
   start: string
   end: string
   title: string
   kind: CalendarKind
+  /** The country's name; '' for dates that apply everywhere (Ramadan, awareness days) */
+  country: string
+  /** 'ramadan' or 'summer' for those periods */
+  tag: string | null
   status: 'confirmed' | 'expected'
   note: string
 }
@@ -865,9 +923,11 @@ export interface CalendarData {
   items: CalendarItem[]
   timing: CalendarTiming
   dates_cover: [number, number]
+  /** Target or "also show" countries whose holidays aren't listed yet */
+  holidays_missing: string[]
 }
 
-export type SettingsSection = 'segments' | 'performance' | 'brand'
+export type SettingsSection = 'segments' | 'performance' | 'brand' | 'market'
 export type PostAssistBody = {
   account_id: number
   format: string

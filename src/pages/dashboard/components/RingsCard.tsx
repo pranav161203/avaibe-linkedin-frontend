@@ -1,7 +1,8 @@
-/** Two progress rings: the UAE share of followers, and posts this month against a usual month. */
+/** Two progress rings: the target-market share of followers, and posts this month against a usual month. */
 import { Link } from 'react-router-dom'
 import { Card } from '@/components/ui/card'
 import { fmtNumber } from '@/lib/format'
+import { place } from '@/lib/market'
 
 function Ring({ fraction, center, sub }: { fraction: number | null; center: string; sub?: string }) {
   const r = 42
@@ -29,7 +30,7 @@ export function RingsCard({
   uae,
   posts,
 }: {
-  /** UAE share of followers (0–1), with the total and date it's from; null for accounts without demographics */
+  /** Target-market share of followers (0–1), with the total and date it's from; null for accounts without demographics */
   uae: { share: number | null; total: number | null; asOf: string | null; to: string }
   posts: { count: number; usual: number | null; month: string; to: string }
 }) {
@@ -39,7 +40,7 @@ export function RingsCard({
         <Link to={uae.to} className="group flex items-center gap-5">
           <Ring fraction={uae.share} center={uae.share == null ? '—' : `${(uae.share * 100).toFixed(1)}%`} />
           <div className="min-w-0">
-            <div className="text-sm font-semibold group-hover:text-primary">UAE followers</div>
+            <div className="text-sm font-semibold group-hover:text-primary">Followers in {place()}</div>
             <div className="mt-0.5 text-xs text-muted-foreground">
               {uae.share == null
                 ? 'Import follower demographics'

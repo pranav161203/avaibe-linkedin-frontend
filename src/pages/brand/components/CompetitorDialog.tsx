@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { DatePicker } from '@/components/DatePicker'
-import { todayUae } from '@/lib/dates'
+import { companyToday } from '@/lib/dates'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { SimpleSelect } from '@/components/common'
@@ -84,7 +84,7 @@ export function CompetitorDialog({
               </div>
               <div>
                 <Label className="mb-1.5 block text-xs">Checked on</Label>
-                <DatePicker value={c.checked_on ?? ''} max={todayUae()} clearable onChange={(v) => text('checked_on')({ target: { value: v } })} />
+                <DatePicker value={c.checked_on ?? ''} max={companyToday()} clearable onChange={(v) => text('checked_on')({ target: { value: v } })} />
               </div>
               <div className="sm:col-span-3">
                 <Label className="mb-1.5 block text-xs">Main topics</Label>

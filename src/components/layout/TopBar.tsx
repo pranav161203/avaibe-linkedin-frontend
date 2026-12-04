@@ -18,9 +18,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useTheme, type Theme } from '@/context/theme'
-import { useTz, ZONES, type ZoneId } from '@/context/timezone'
+import { useTz, type ZoneChoice } from '@/context/timezone'
 import { UserAvatar } from '@/components/layout/UserAvatar'
-import { todayUae, ymd } from '@/lib/dates'
+import { companyToday, ymd } from '@/lib/dates'
 import { useAccount } from '@/context/account'
 import { useAuth } from '@/context/auth'
 import { useMe } from '@/lib/me'
@@ -49,7 +49,7 @@ interface Note {
 
 const AHEAD_DAYS = 14 // how far ahead holidays and events show
 const SEEN_KEY = 'avaibe.notesSeen'
-const HOLIDAY_KINDS = new Set(['uae_holiday', 'event'])
+const HOLIDAY_KINDS = new Set(['holiday', 'event'])
 
 function readSeen(): string[] {
   try {
@@ -62,7 +62,7 @@ function readSeen(): string[] {
 function useNotes(): Note[] {
   const { account } = useAccount()
   const { data: planned = [] } = useGetPlannedPosts(account?.id)
-  const today = todayUae()
+  const today = companyToday()
   const until = ymd(addDays(parseISO(today), AHEAD_DAYS))
   const { data: cal } = useGetCalendarItems(today, until)
 
@@ -92,7 +92,7 @@ function useNotes(): Note[] {
         key: `cal:${i.title}:${i.start}`,
         tone: 'info',
         icon: CalendarDays,
-        text: i.kind === 'uae_holiday' ? `UAE holiday: ${i.title}` : i.title,
+        text: i.kind === 'holiday' ? `Holiday in ${i.country}: ${i.title}` : i.title,
         sub: `${when}${i.status === 'expected' ? ' (date to be confirmed)' : ''}`,
         to: `/calendar?month=${i.start.slice(0, 7)}`,
       })
@@ -164,7 +164,7 @@ function Notifications() {
           <SheetTitle className="flex items-center gap-2 text-base font-semibold">
             <Bell className="size-4" /> Notifications
           </SheetTitle>
-          <SheetDescription className="text-xs">Pending actions, and UAE holidays and events in the next {AHEAD_DAYS} days.</SheetDescription>
+          <SheetDescription className="text-xs">Pending actions, and holidays and events in the next {AHEAD_DAYS} days.</SheetDescription>
         </SheetHeader>
         <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
           {notes.length === 0 ? (
@@ -251,10 +251,10 @@ function ProfileButton() {
               <Clock /> Time zone <span className="ml-auto pl-2 text-xs text-muted-foreground">{tz.label}</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
-              <DropdownMenuRadioGroup value={tz.zone} onValueChange={(v) => tz.setZone(v as ZoneId)}>
-                {ZONES.map((z) => (
+              <DropdownMenuRadioGroup value={tz.choice} onValueChange={(v) => tz.setChoice(v as ZoneChoice)}>
+                {tz.choices.map((z) => (
                   <DropdownMenuRadioItem key={z.id} value={z.id}>
-                    {z.long}
+                    {z.label}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>

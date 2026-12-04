@@ -65,7 +65,7 @@ export function ClaudeTab() {
         <Section
           icon={Receipt}
           title="Usage this month"
-          description={`Since ${u.month_start_uae} (UAE time). Cost is estimated from token counts and list prices. See the Anthropic Console for actual billing.`}
+          description={`Since ${u.month_start_local}. Cost is estimated from token counts and list prices. See the Anthropic Console for actual billing.`}
         >
           <dl className="grid gap-4 text-sm sm:grid-cols-4">
             <div>

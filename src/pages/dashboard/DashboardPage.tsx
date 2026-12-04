@@ -18,7 +18,7 @@ import { Attention } from './components/Attention'
 import { AudienceCard } from './components/AudienceCard'
 import { BestPosts } from './components/BestPosts'
 import { Kpi } from './components/Kpi'
-import { uaeDay } from './utils'
+import { companyDay } from './utils'
 import { useGetOverview, useGetPageAudience, useGetPosts } from '@/pages/data/queries'
 
 export function DashboardPage() {
@@ -48,7 +48,7 @@ export function DashboardPage() {
     const latest = (aud: 'followers' | 'visitors') =>
       audience.filter((a) => a.audience === aud).sort((a, b) => a.as_of.localeCompare(b.as_of)).at(-1)
     const f = latest('followers')
-    return { share: f?.shares.uae_share ?? null, total: f?.total ?? null, asOf: f?.as_of ?? null, visitors: latest('visitors')?.shares.uae_share ?? null }
+    return { share: f?.shares.target_share ?? null, total: f?.total ?? null, asOf: f?.as_of ?? null, visitors: latest('visitors')?.shares.target_share ?? null }
   }, [audience])
 
   // Day-by-day values for the hero chart and the tiles' trend lines
@@ -70,11 +70,11 @@ export function DashboardPage() {
 
   // Posts this calendar month, against a usual month (median of the last 3 full months)
   const monthPosts = useMemo(() => {
-    const now = uaeDay(new Date().toISOString())
+    const now = companyDay(new Date().toISOString())
     const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}`
     const counts = new Map<string, number>()
     for (const p of posts) {
-      const k = key(uaeDay(p.published_at))
+      const k = key(companyDay(p.published_at))
       counts.set(k, (counts.get(k) ?? 0) + 1)
     }
     const last3 = [1, 2, 3].map((n) => counts.get(key(subMonths(startOfMonth(now), n))) ?? 0).sort((a, b) => a - b)

@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input'
 import { DateTimeFields } from '@/components/DatePicker'
 import { Textarea } from '@/components/ui/textarea'
 import { SimpleSelect } from '@/components/common'
-import { isoToZonedInput, nowZonedInput, UAE, useTz, zonedInputToIso, zoneLabel } from '@/context/timezone'
+import { isoToZonedInput, nowZonedInput, useTz, zoneCity, zonedInputToIso } from '@/context/timezone'
 import { FORMATS, type Post, type PostFormat, type PostInput } from '@/lib/api'
 import { FORMAT_LABELS } from '@/lib/format'
 import { Field } from '@/components/FormField'
@@ -67,12 +67,12 @@ export function PostForm({ accountId, initial, onSubmit, submitting, submitLabel
         <Input value={f.post_url} onChange={set('post_url')} placeholder="https://www.linkedin.com/feed/update/urn:li:activity:…" />
       </Field>
       <Field
-        label={`Published at (${zoneLabel(zone)} time) *`}
+        label={`Published at (${zoneCity(zone)} time) *`}
         hint={
           !timeKnown
             ? 'Imported from LinkedIn: the date is accurate but the time is a placeholder. Set the actual time to include this post in the time-of-day analysis.'
-            : zone !== UAE && f.published_at
-              ? `= ${isoToZonedInput(zonedInputToIso(f.published_at, zone), UAE).replace('T', ' ')} UAE`
+            : zone !== tz.company && f.published_at
+              ? `= ${isoToZonedInput(zonedInputToIso(f.published_at, zone), tz.company).replace('T', ' ')} ${zoneCity(tz.company)}`
               : undefined
         }
       >
@@ -96,7 +96,7 @@ export function PostForm({ accountId, initial, onSubmit, submitting, submitLabel
         label="Topic"
         hint={initial?.topic_suggested ? 'Topic and CTA were suggested from the caption. Review and save to confirm.' : undefined}
       >
-        <Input value={f.topic} onChange={set('topic')} placeholder="e.g. ERP challenges for UAE traders" />
+        <Input value={f.topic} onChange={set('topic')} placeholder="e.g. One of your topics" />
       </Field>
       <Field label="Industry">
         <Input value={f.industry} onChange={set('industry')} placeholder="e.g. Education, Trading, Construction" />
@@ -105,7 +105,7 @@ export function PostForm({ accountId, initial, onSubmit, submitting, submitLabel
         <Input value={f.cta} onChange={set('cta')} placeholder="e.g. Comment 'ERP' for the checklist" />
       </Field>
       <Field label="Author">
-        <Input value={f.author} onChange={set('author')} placeholder="e.g. AVAIBE" />
+        <Input value={f.author} onChange={set('author')} placeholder="e.g. Your company" />
       </Field>
       <Field label="Hashtags" hint="Space or comma separated">
         <Input value={f.hashtags} onChange={set('hashtags')} placeholder="#erp #uae #smes" />

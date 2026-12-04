@@ -2,7 +2,9 @@ import { format, parseISO } from 'date-fns'
 import type { CalendarItem, Checkpoint, PlannedFormat, Post } from '@/lib/api'
 import { FORMAT_LABELS, fmtNumber } from '@/lib/format'
 import { median } from '@/lib/stats'
-import { uaeDate } from '@/lib/dates'
+import { companyDate } from '@/lib/dates'
+import { market } from '@/lib/market'
+import { zoneCity } from '@/lib/tz'
 
 export type Evidence = 'likely' | 'possible' | 'unlikely' | 'unknown'
 export interface Finding {
@@ -29,8 +31,8 @@ export const periodLabel = (from: string, to: string) =>
 const CTA_WORDS = /\b(comment|dm|message us|book|visit|link in|sign up|register|download|reach out|contact|follow us|learn more|demo)\b/i
 
 export const FACTORS: { key: string; label: string; get: (p: Post, items: Map<string, CalendarItem[]>) => string | null }[] = [
-  { key: 'slot', label: 'Time slot', get: (p) => (p.time_known ? p.slot_uae : null) },
-  { key: 'weekday', label: 'Day of the week', get: (p) => (p.day_uae ? (['Saturday', 'Sunday'].includes(p.day_uae) ? `${p.day_uae} (UAE weekend)` : p.day_uae) : null) },
+  { key: 'slot', label: 'Time slot', get: (p) => (p.time_known ? p.slot_local : null) },
+  { key: 'weekday', label: 'Day of the week', get: (p) => p.day_local ?? null },
   { key: 'format', label: 'Format', get: (p) => (p.format === 'untagged' ? null : FORMAT_LABELS[p.format]) },
   { key: 'topic', label: 'Topic', get: (p) => p.topic ?? null },
   {
@@ -62,7 +64,7 @@ export const FACTORS: { key: string; label: string; get: (p: Post, items: Map<st
     key: 'event',
     label: 'Holiday or event that day',
     get: (p, items) => {
-      const its = (items.get(uaeDate(p.published_at)) ?? []).filter((i) => i.kind !== 'india_holiday' && i.kind !== 'business')
+      const its = (items.get(companyDate(p.published_at)) ?? []).filter((i) => i.kind !== 'other_holiday' && i.kind !== 'business')
       return its.length ? its.map((i) => i.title).join(', ') : 'none'
     },
   },
@@ -191,7 +193,7 @@ export function analysePosts(posts: Post[], history: Post[], cp: Checkpoint, ite
   const fmtValue = win.p.format === 'newsletter' ? 'article' : win.p.format === 'untagged' ? undefined : (win.p.format as PlannedFormat)
   if (fmt || slot)
     next.push({
-      text: `Make another ${fmt ? FORMAT_LABELS[win.p.format].toLowerCase() : ''} post${slot ? ` and schedule it for ${win.p.slot_uae} UAE` : ''}.`.replace('another  post', 'another post'),
+      text: `Make another ${fmt ? FORMAT_LABELS[win.p.format].toLowerCase() : ''} post${slot ? ` and schedule it for ${win.p.slot_local} ${zoneCity(market().time_zone)}` : ''}.`.replace('another  post', 'another post'),
       format: fmt ? fmtValue : undefined,
     })
   if (topic && win.p.topic) next.push({ text: `Publish a follow-up on “${win.p.topic}” from a new angle.`, topic: win.p.topic, format: fmtValue })
@@ -221,7 +223,7 @@ export interface PeriodSide {
 
 export function periodSide(from: string, to: string, history: Post[], cp: Checkpoint, items: CalendarItem[]): PeriodSide {
   const posts = history.filter((p) => {
-    const d = uaeDate(p.published_at)
+    const d = companyDate(p.published_at)
     return d >= from && d <= to
   })
   const days = Math.round((parseISO(to).getTime() - parseISO(from).getTime()) / 86_400_000) + 1
@@ -241,7 +243,7 @@ export function periodSide(from: string, to: string, history: Post[], cp: Checkp
     perPost: median(posts.map((p) => impAt(p, cp)).filter((v): v is number => v != null)),
     formats: count((p) => (p.format === 'untagged' ? null : FORMAT_LABELS[p.format])),
     topics: count((p) => p.topic),
-    events: items.filter((i) => i.end >= from && i.start <= to && i.kind !== 'india_holiday'),
+    events: items.filter((i) => i.end >= from && i.start <= to && i.kind !== 'other_holiday'),
   }
 }
 

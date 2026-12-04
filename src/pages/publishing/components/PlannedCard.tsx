@@ -63,7 +63,7 @@ export function PlannedCard({
             {p.status === 'published' && p.published_at
               ? `Posted ${tz.weekday(p.published_at)} ${tz.dual(p.published_at)}`
               : p.scheduled_at
-                ? `${tz.weekday(p.scheduled_at)} ${tz.dual(p.scheduled_at)} · UAE slot ${p.scheduled_slot_uae}`
+                ? `${tz.weekday(p.scheduled_at)} ${tz.dual(p.scheduled_at)} · slot ${p.scheduled_slot_local}`
                 : 'No date planned'}
           </span>
           {p.goal && <Badge variant="secondary">{POST_GOALS.find((g) => g.value === p.goal)?.label}</Badge>}

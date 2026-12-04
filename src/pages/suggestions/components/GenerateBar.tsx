@@ -58,7 +58,7 @@ export function GenerateBar({ accountId, state }: { accountId: number; state: Id
             value={focus}
             onChange={(e) => setFocus(e.target.value)}
             maxLength={300}
-            placeholder="Focus (optional), e.g. UAE school principals"
+            placeholder="Focus (optional), e.g. a role, region or service"
             disabled={busy}
             className="h-8 flex-1"
           />

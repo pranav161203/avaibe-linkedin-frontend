@@ -72,7 +72,7 @@ export function AddKnowledge({ maxChars }: { maxChars: number }) {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               rows={9}
-              placeholder={'## ERP for trading companies\nWhat we build, for whom, a recent project and its result.\n\n## School systems (LMS)\n…'}
+              placeholder={'## Our main service\nWhat we offer, for whom, a recent project and its result.\n\n## Another service\n…'}
               className="font-mono text-xs"
             />
             <p className={cn('text-xs text-muted-foreground tabular-nums', content.length > maxChars && 'text-bad-fg')}>

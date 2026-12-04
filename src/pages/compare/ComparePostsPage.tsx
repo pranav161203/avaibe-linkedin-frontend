@@ -16,7 +16,7 @@ import { AGE, MIN_FOR_TYPICAL } from './constants'
 import { useComparePosts, useGetCompareStatus, useGetPostsByIds } from './queries'
 import { analysePosts, firstLine, itemsByDate } from './utils/insights'
 import { median } from '@/lib/stats'
-import { uaeDate } from '@/lib/dates'
+import { companyDate } from '@/lib/dates'
 
 type NumRow = { label: string; get: (s: Snapshot | undefined) => number | null; fmt: (v: number) => string; hint?: string }
 
@@ -50,9 +50,9 @@ export function ComparePostsPage() {
   const shared = CHECKPOINTS.filter((c) => posts.length > 1 && posts.every((p) => hasAt(p, c)))
   const histCount = (c: Checkpoint) => all.filter((p) => hasAt(p, c)).length
   const insightCp = shared.length ? shared.reduce((b, c) => (histCount(c) > histCount(b) ? c : b)) : null
-  const today = uaeDate(new Date().toISOString())
-  const histFrom = all.reduce((m, p) => (uaeDate(p.published_at) < m ? uaeDate(p.published_at) : m), today)
-  const from400 = uaeDate(new Date(Date.now() - 400 * 86_400_000).toISOString())
+  const today = companyDate(new Date().toISOString())
+  const histFrom = all.reduce((m, p) => (companyDate(p.published_at) < m ? companyDate(p.published_at) : m), today)
+  const from400 = companyDate(new Date(Date.now() - 400 * 86_400_000).toISOString())
   const calFrom = histFrom < from400 ? from400 : histFrom
   const { data: cal } = useGetCalendarItems(calFrom, today, all.length > 0)
   const insights = insightCp && cal && posts.length >= 2 ? analysePosts(posts, all, insightCp, itemsByDate(cal.items, calFrom, today), AGE[insightCp]) : null
@@ -83,8 +83,8 @@ export function ComparePostsPage() {
   ]
 
   const TEXT_ROWS: { label: string; get: (p: Post) => string }[] = [
-    { label: 'Posted', get: (p) => (p.time_known ? `${tz.weekday(p.published_at)} ${tz.dateTime(p.published_at)}` : `${p.day_uae} ${p.published_at_uae.slice(0, 10)} (time unknown)`) },
-    { label: 'Time slot (UAE)', get: (p) => p.slot_uae ?? '—' },
+    { label: 'Posted', get: (p) => (p.time_known ? `${tz.weekday(p.published_at)} ${tz.dateTime(p.published_at)}` : `${p.day_local} ${p.published_at_local.slice(0, 10)} (time unknown)`) },
+    { label: 'Time slot', get: (p) => p.slot_local ?? '—' },
     { label: 'Format', get: (p) => FORMAT_LABELS[p.format] ?? p.format },
     { label: 'Goal', get: (p) => POST_GOALS.find((g) => g.value === p.goal)?.label ?? '—' },
     { label: 'Topic', get: (p) => p.topic ?? '—' },

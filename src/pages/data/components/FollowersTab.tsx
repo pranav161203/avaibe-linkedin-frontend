@@ -5,11 +5,12 @@ import { MetricsChart } from '@/components/MetricsChart'
 import { FOLLOWER_METRICS } from '../constants'
 import { useSnapshots } from '../hooks/useSnapshots'
 import type { TabProps } from '../types'
+import { place } from '@/lib/market'
 
 export function FollowersTab({ accountId, daily, win, stats, dates, compareLabel, posts }: TabProps) {
   const { latest, before } = useSnapshots(accountId, 'followers')
-  const uaeNow = latest?.total != null && latest.shares.uae_share != null ? Math.round(latest.total * latest.shares.uae_share) : null
-  const uaeBefore = before?.total != null && before.shares.uae_share != null ? Math.round(before.total * before.shares.uae_share) : null
+  const uaeNow = latest?.total != null && latest.shares.target_share != null ? Math.round(latest.total * latest.shares.target_share) : null
+  const uaeBefore = before?.total != null && before.shares.target_share != null ? Math.round(before.total * before.shares.target_share) : null
   const asOf = latest ? `As of ${format(parseISO(latest.as_of), 'd MMM')}` : 'Import or record follower demographics'
 
   return (
@@ -20,7 +21,7 @@ export function FollowersTab({ accountId, daily, win, stats, dates, compareLabel
         items={[
           { label: 'Total followers', value: latest?.total ?? null, prev: before?.total ?? null, hint: asOf },
           { label: 'New followers', value: stats.cur.new_followers, prev: stats.prev?.new_followers },
-          { label: 'UAE followers (est.)', value: uaeNow, prev: uaeBefore, hint: latest ? 'Total × UAE share' : undefined },
+          { label: `Followers in ${place()} (est.)`, value: uaeNow, prev: uaeBefore, hint: latest ? `Total × share in ${place()}` : undefined },
           {
             label: 'Decision-makers',
             value: latest?.shares.decision_maker_share ?? null,

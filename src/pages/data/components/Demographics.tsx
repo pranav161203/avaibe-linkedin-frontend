@@ -8,6 +8,8 @@ import { fmtNumber, fmtPct } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { IconTile } from '@/components/common'
 import { Segmented } from '@/components/Segmented'
+import { COUNTRIES } from '@/lib/countries'
+import { homeCountry, inTargetMarket, marketRanks } from '@/lib/market'
 
 const DIM_LABELS: Record<string, string> = {
   country: 'Country',
@@ -18,7 +20,9 @@ const DIM_LABELS: Record<string, string> = {
   company_size: 'Company size',
 }
 
-const UAE = /united arab emirates|\buae\b|dubai|abu dhabi|sharjah|ajman|ras al|fujairah|umm al/i
+
+/** A place LinkedIn lists as a country on its own ("India") is that country */
+const COUNTRY_NAMES = new Map(COUNTRIES.map((c) => [c.name.toLowerCase(), c.name]))
 
 export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapshot | undefined; noun: string }) {
   const [dim, setDim] = useState('country')
@@ -38,7 +42,7 @@ export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapsho
       const by = new Map<string, number>()
       for (const r of loc) {
         // A region without a country ("Los Angeles Metropolitan Area") can't be placed reliably
-        const c = r.value.includes(',') ? r.value.split(',').at(-1)!.trim() : UAE.test(r.value) ? 'United Arab Emirates' : 'Other (region only)'
+        const c = r.value.includes(',') ? r.value.split(',').at(-1)!.trim() : (COUNTRY_NAMES.get(r.value.trim().toLowerCase()) ?? homeCountry(r.value) ?? 'Other (region only)')
         by.set(c, (by.get(c) ?? 0) + r.n)
       }
       out.set('country', [...by].map(([value, n]) => ({ value, n, isCount: loc[0].isCount })))
@@ -67,11 +71,9 @@ export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapsho
   const rows = groups.get(active) ?? []
   const total = snapshot.total
   const geo = active === 'country' || active === 'location'
-  // The top 6, plus UAE rows further down: the target market is always shown
-  const top = [...rows.slice(0, 6), ...(geo ? rows.slice(6).filter((r) => UAE.test(r.value)).slice(0, 3) : [])]
+  // The top 6, plus target-market rows further down: the target market is always shown
+  const top = [...rows.slice(0, 6), ...(geo ? rows.slice(6).filter((r) => inTargetMarket(r.value)).slice(0, 3) : [])]
   const max = top[0]?.n ?? 1
-  const uaeRow = geo ? rows.filter((r) => UAE.test(r.value)) : []
-  const uaeRank = active === 'country' ? rows.findIndex((r) => UAE.test(r.value)) : -1
 
   return (
     <Card>
@@ -90,14 +92,14 @@ export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapsho
       <CardContent>
         <ul className="space-y-2.5">
           {top.map((r) => {
-            const isUae = geo && UAE.test(r.value)
+            const inTarget = geo && inTargetMarket(r.value)
             const share = r.isCount && total ? r.n / total : r.isCount ? null : r.n / 100
             return (
               <li key={r.value} className="text-sm">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className={cn('truncate', isUae && 'font-semibold')}>
+                  <span className={cn('truncate', inTarget && 'font-semibold')}>
                     {r.value}
-                    {isUae && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Target market</span>}
+                    {inTarget && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Target market</span>}
                   </span>
                   <span className="shrink-0 tabular-nums text-muted-foreground">
                     {r.isCount ? fmtNumber(r.n) : `${r.n}%`}
@@ -105,7 +107,7 @@ export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapsho
                   </span>
                 </div>
                 <div className="mt-1 h-1.5 rounded-full bg-muted">
-                  <div className={cn('h-1.5 rounded-full', isUae ? 'bg-primary' : 'bg-[var(--chart-current)] opacity-60')} style={{ width: `${(r.n / max) * 100}%` }} />
+                  <div className={cn('h-1.5 rounded-full', inTarget ? 'bg-primary' : 'bg-[var(--chart-current)] opacity-60')} style={{ width: `${(r.n / max) * 100}%` }} />
                 </div>
               </li>
             )
@@ -113,9 +115,10 @@ export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapsho
         </ul>
         {active === 'country' && (
           <p className="mt-4 text-xs text-muted-foreground">
-            {uaeRow.length
-              ? `The UAE is #${uaeRank + 1} of ${rows.length} countries${uaeRank >= 6 ? ' (added to the list above)' : ''}. `
-              : 'No UAE locations in the LinkedIn data. '}
+            {marketRanks(
+              rows.map((r) => r.value),
+              noun,
+            )}{' '}
             Country totals are aggregated from LinkedIn regions. LinkedIn reports only the largest regions, so smaller countries are undercounted.
           </p>
         )}

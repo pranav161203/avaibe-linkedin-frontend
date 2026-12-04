@@ -7,6 +7,7 @@ import { useAuth } from '@/context/auth'
 import { AudienceTab } from './components/AudienceTab'
 import { ClaudeTab } from './components/ClaudeTab'
 import { GeneralTab } from './components/GeneralTab'
+import { MarketTab } from './components/MarketTab'
 import { PerformanceTab } from './components/PerformanceTab'
 import { TeamTab } from './components/TeamTab'
 import { TABS } from './constants'
@@ -25,7 +26,7 @@ export function SettingsPage() {
       <PageHeader
         eyebrow="Workspace"
         title="Settings"
-        description="Company details, LinkedIn pages, team, audience definitions, performance rules and AI configuration."
+        description="Company details, LinkedIn pages, team, market, audience definitions, performance rules and AI configuration."
       />
       {!isOwner && (
         <div className="mb-4 flex items-center gap-2 rounded-lg border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground">
@@ -45,9 +46,10 @@ export function SettingsPage() {
           )
         }
       >
-        <TabsList className="flex-wrap">
+        <TabsList className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto [&>*]:flex-none">
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="team">Team</TabsTrigger>
+          <TabsTrigger value="market">Market</TabsTrigger>
           <TabsTrigger value="audience">Audience definitions</TabsTrigger>
           <TabsTrigger value="performance">Performance rules</TabsTrigger>
           <TabsTrigger value="claude">Claude</TabsTrigger>
@@ -60,6 +62,9 @@ export function SettingsPage() {
         </TabsContent>
         {/* A disabled fieldset turns every field and button inside read-only for admins */}
         <fieldset disabled={!isOwner} className="min-w-0">
+          <TabsContent value="market" className="mt-4">
+            {isLoading || !data ? <Skeleton className="h-96" /> : <MarketTab key={JSON.stringify(data.current.market)} settings={data} />}
+          </TabsContent>
           <TabsContent value="audience" className="mt-4">
             {isLoading || !data ? (
               <Skeleton className="h-96" />
