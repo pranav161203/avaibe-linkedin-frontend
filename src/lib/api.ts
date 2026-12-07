@@ -234,6 +234,23 @@ export async function createAccount(body: Omit<Account, 'id'>): Promise<Account>
   return res.data
 }
 
+/** A page's name and LinkedIn link (owner) */
+export async function editPage({ id, ...body }: { id: number; name: string; linkedin_url: string }): Promise<Account> {
+  const res = await axiosAuth.put(API_ENDPOINTS.ACCOUNTS.ACCOUNT(id), body)
+  return res.data
+}
+
+/** Remove a page and everything under it (owner). The last page can't be removed. */
+export async function removePage(id: number): Promise<void> {
+  await axiosAuth.delete(API_ENDPOINTS.ACCOUNTS.ACCOUNT(id))
+}
+
+/** The owner deletes the company and all its data, and keeps their own account */
+export async function deleteCompany(body: { password: string; company_name: string }): Promise<{ company_deleted: string; members_removed: number }> {
+  const res = await axiosAuth.post(API_ENDPOINTS.COMPANY.DELETE, body)
+  return res.data
+}
+
 export async function getPageAudience(accountId: number): Promise<PageAudienceSnapshot[]> {
   const res = await axiosAuth.get(API_ENDPOINTS.ACCOUNTS.PAGE_AUDIENCE(accountId))
   return res.data

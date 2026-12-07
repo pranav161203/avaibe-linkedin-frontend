@@ -1,26 +1,24 @@
-import { useState } from 'react'
 import { formatDistanceToNowStrict, parseISO } from 'date-fns'
 import { toast } from 'sonner'
-import { AlertCircle, Link2, Loader2, MoreHorizontal, RefreshCw, Unlink } from 'lucide-react'
+import { AlertCircle, Link2, Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useAuth } from '@/context/auth'
 import type { Account } from '@/lib/api'
-import { useChooseLinkedInPage, useConnectLinkedIn, useDisconnectLinkedIn, useLinkedIn, useSyncLinkedIn } from '../queries'
+import { useChooseLinkedInPage, useConnectLinkedIn, useLinkedIn, useSyncLinkedIn } from '../queries'
 
 /** Days before the connection ends from which the owner is reminded to connect again */
 const WARN_DAYS = 14
 
 const ago = (iso: string) => `${formatDistanceToNowStrict(parseISO(iso))} ago`
 
-/** A page's connection to LinkedIn, in the LinkedIn pages table: status and actions. */
+/** A page's connection to LinkedIn, in the LinkedIn pages table: status, Connect and Sync now. Connect again and
+ * Disconnect are in the row's menu (PageMenu). */
 export function LinkedInConnection({ account, choosing, onChoose }: { account: Account; choosing: boolean; onChoose: (open: boolean) => void }) {
   const { isOwner } = useAuth()
   const { data, isLoading } = useLinkedIn(account.id)
   const connect = useConnectLinkedIn()
   const sync = useSyncLinkedIn()
-  const [disconnecting, setDisconnecting] = useState(false)
 
   if (isLoading || !data) return <span className="text-xs text-muted-foreground">…</span>
 
@@ -87,23 +85,7 @@ export function LinkedInConnection({ account, choosing, onChoose }: { account: A
         >
           <RefreshCw className={running ? 'animate-spin' : undefined} />
         </Button>
-        {isOwner && (
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button size="sm" variant="ghost" aria-label="More" />}>
-              <MoreHorizontal />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem onClick={startConnect}>
-                <Link2 /> Connect again
-              </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onClick={() => setDisconnecting(true)}>
-                <Unlink /> Disconnect
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
       </div>
-      {disconnecting && <DisconnectDialog account={account} onClose={() => setDisconnecting(false)} />}
     </div>
   )
 }
@@ -135,36 +117,6 @@ function ChoosePageDialog({ account, choices, onClose }: { account: Account; cho
             </Button>
           ))}
         </div>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-function DisconnectDialog({ account, onClose }: { account: Account; onClose: () => void }) {
-  const disconnect = useDisconnectLinkedIn()
-  const confirm = () =>
-    disconnect.mutate(account.id, {
-      onSuccess: () => {
-        toast.success(`${account.name} is disconnected from LinkedIn`)
-        onClose()
-      },
-      onError: (e) => toast.error(e.message),
-    })
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Disconnect {account.name} from LinkedIn?</DialogTitle>
-          <DialogDescription>The app stops syncing this page. Data already synced stays.</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={disconnect.isPending}>
-            Cancel
-          </Button>
-          <Button variant="destructive" onClick={confirm} disabled={disconnect.isPending}>
-            {disconnect.isPending ? <Loader2 className="animate-spin" /> : <Unlink />} Disconnect
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

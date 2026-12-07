@@ -77,7 +77,7 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
                 <span className="text-foreground">{company}</span> and all of its LinkedIn pages, posts, leads, knowledge and settings are deleted.
               </li>
               <li>Everyone else in the company loses access and is signed out.</li>
-              <li>To keep the company, transfer ownership in Settings → Team first.</li>
+              <li>To keep the company, transfer ownership in Settings → Team first. To delete only the company, use Settings → General.</li>
             </ul>
           ) : (
             <p className="text-sm text-muted-foreground">Your account is deleted and you are signed out everywhere. Posts and other work you created stay with your company.</p>

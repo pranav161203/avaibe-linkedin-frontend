@@ -31,10 +31,14 @@ const API_ENDPOINTS = {
   COMPANY: {
     /** The signed-in person's own company */
     MINE: '/company',
+    /** The owner deletes the company and keeps their own account */
+    DELETE: '/company/delete',
   },
   ACCOUNTS: {
     GET_ACCOUNTS: '/accounts',
     POST_ACCOUNT: '/accounts',
+    /** One page: PUT changes its name and link, DELETE removes it with everything under it */
+    ACCOUNT: (accountId: number) => `/accounts/${accountId}`,
     PAGE_AUDIENCE: (accountId: number) => `/accounts/${accountId}/page-audience`,
     GET_PAGE_DAILY: (accountId: number) => `/accounts/${accountId}/page-daily`,
     DOC: (accountId: number, kind: string) => `/accounts/${accountId}/docs/${kind}`,

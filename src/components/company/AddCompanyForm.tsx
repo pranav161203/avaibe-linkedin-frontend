@@ -36,16 +36,17 @@ export function AddCompanyForm({ onCreated, secondary, submitLabel = 'Add compan
     const next: typeof errors = {}
     if (name.trim().length < 2) next.name = 'Enter your company name.'
     const linkedinUrl = linkedInPageUrl(linkedin)
-    if (linkedinUrl === false) next.linkedin = 'Enter the name from your LinkedIn page link, for example avaibe.'
+    if (linkedinUrl === null) next.linkedin = 'Enter your company’s LinkedIn page.'
+    else if (linkedinUrl === false) next.linkedin = 'Enter the name from your LinkedIn page link, for example avaibe.'
     setErrors(next)
-    if (Object.keys(next).length) return
+    if (Object.keys(next).length || !linkedinUrl) return
     let site = website.trim()
     if (site && !/^https?:\/\//i.test(site)) site = `https://${site}`
     setServerError(null)
     create.mutate(
       {
         name: name.trim(),
-        linkedin_url: linkedinUrl || null,
+        linkedin_url: linkedinUrl,
         website: site || null,
         industry: industry.trim() || null,
         country,
@@ -74,7 +75,7 @@ export function AddCompanyForm({ onCreated, secondary, submitLabel = 'Add compan
         />
       </Field>
 
-      <Field label="LinkedIn company page" htmlFor="company_linkedin" aside={optional} error={errors.linkedin}>
+      <Field label="LinkedIn company page" htmlFor="company_linkedin" error={errors.linkedin}>
         <LinkedInPageInput
           id="company_linkedin"
           value={linkedin}

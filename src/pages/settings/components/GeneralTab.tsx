@@ -5,7 +5,9 @@ import { Building2, Plus } from 'lucide-react'
 import { AddPageDialog } from '@/components/company/AddPageDialog'
 import { useAuth } from '@/context/auth'
 import { CompanyDetails } from './CompanyDetails'
+import { DeleteCompany } from './DeleteCompany'
 import { LinkedInConnection } from './LinkedInConnection'
+import { PageMenu } from './PageMenu'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -61,6 +63,7 @@ export function GeneralTab() {
                 <TableHead>Name</TableHead>
                 <TableHead className="hidden sm:table-cell">LinkedIn link</TableHead>
                 <TableHead className="sm:w-80">LinkedIn data</TableHead>
+                {isOwner && <TableHead className="w-10" aria-label="Actions" />}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -81,12 +84,18 @@ export function GeneralTab() {
                   <TableCell className="whitespace-normal">
                     <LinkedInConnection account={a} choosing={choosing === a.id} onChoose={(open) => setChoosing(open ? a.id : null)} />
                   </TableCell>
+                  {isOwner && (
+                    <TableCell className="w-10 text-right">
+                      <PageMenu account={a} last={accounts.length === 1} />
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
       </Section>
+      {isOwner && <DeleteCompany />}
       {isOwner && <AddPageDialog open={adding} onClose={() => setAdding(false)} />}
     </div>
   )

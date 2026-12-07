@@ -31,11 +31,12 @@ export function AddPageDialog({ open, onClose }: { open: boolean; onClose: () =>
     const next: typeof errors = {}
     if (!name.trim()) next.name = 'Enter the page name.'
     const url = linkedInPageUrl(link)
-    if (url === false) next.link = 'Enter the name from the LinkedIn link, for example avaibe.'
+    if (url === null) next.link = 'Enter the page’s LinkedIn link.'
+    else if (url === false) next.link = 'Enter the name from the LinkedIn link, for example avaibe.'
     setErrors(next)
-    if (Object.keys(next).length) return
+    if (Object.keys(next).length || !url) return
     create.mutate(
-      { name: name.trim(), kind: 'company', linkedin_url: url || null, is_test: false },
+      { name: name.trim(), kind: 'company', linkedin_url: url, is_test: false },
       {
         onSuccess: (acc) => {
           setAccountId(acc.id)
@@ -78,7 +79,7 @@ export function AddPageDialog({ open, onClose }: { open: boolean; onClose: () =>
             />
           </Field>
 
-          <Field label="LinkedIn link" htmlFor="page_link" aside={<span className="text-xs text-muted-foreground">Optional</span>} error={errors.link}>
+          <Field label="LinkedIn link" htmlFor="page_link" error={errors.link}>
             <LinkedInPageInput
               id="page_link"
               value={link}

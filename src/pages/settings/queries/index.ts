@@ -5,6 +5,8 @@ import {
   connectLinkedIn,
   createAccount,
   createMyCompany,
+  deleteCompany,
+  editPage,
   getAccounts,
   getClaudeStatus,
   getLinkedIn,
@@ -14,6 +16,7 @@ import {
   getSettings,
   getTeam,
   inviteTeamMember,
+  removePage,
   removeTeamMember,
   renewInvitation,
   resetSettings,
@@ -42,6 +45,25 @@ export const useCreateAccount = () => {
     mutationFn: createAccount,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['accounts'] }),
   })
+}
+
+export const useEditPage = () => {
+  return useMutation({
+    mutationFn: editPage,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['accounts'] }),
+  })
+}
+
+/** Everything may have shown the removed page's data: refresh all */
+export const useRemovePage = () => {
+  return useMutation({
+    mutationFn: removePage,
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+export const useDeleteCompany = () => {
+  return useMutation({ mutationFn: deleteCompany })
 }
 
 /** Settings always belong to your own company */

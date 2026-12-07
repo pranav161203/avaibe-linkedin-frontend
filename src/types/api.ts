@@ -115,8 +115,8 @@ export interface Company {
 
 export interface CompanyInput {
   name: string
-  /** Its LinkedIn company page: becomes the company's first tracked page */
-  linkedin_url?: string | null
+  /** Its LinkedIn company page (required): becomes the company's first tracked page */
+  linkedin_url: string
   website?: string | null
   country?: string
   industry?: string | null
