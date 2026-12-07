@@ -1,24 +1,17 @@
 import { CheckCircle2, CircleAlert, Receipt, Sparkles } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Section } from '@/components/common'
-import { BrandKitForm } from './BrandKitForm'
 import { fmtNumber } from '@/lib/format'
-import { useGetClaudeStatus, useGetSettings } from '@/pages/settings/queries'
+import { useGetClaudeStatus } from '@/pages/settings/queries'
 import { useAuth } from '@/context/auth'
 
 export function ClaudeTab() {
   const { data, isLoading } = useGetClaudeStatus()
-  const settings = useGetSettings()
   const { isOwner } = useAuth()
   if (isLoading || !data) return <Skeleton className="h-48" />
   const u = data.usage
   return (
     <div className="space-y-4">
-      {settings.data ? (
-        <BrandKitForm key={JSON.stringify(settings.data.current.brand)} current={settings.data.current.brand} />
-      ) : (
-        <Skeleton className="h-48" />
-      )}
       <Section
         icon={Sparkles}
         title="Claude connection"
@@ -49,9 +42,7 @@ export function ClaudeTab() {
           </div>
         </dl>
         {!data.configured && !isOwner && (
-          <div className="mt-4 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-            Contact the platform owner to enable Claude.
-          </div>
+          <div className="mt-4 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Contact the platform owner to enable Claude.</div>
         )}
         {!data.configured && isOwner && (
           <div className="mt-4 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">

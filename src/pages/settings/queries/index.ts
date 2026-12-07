@@ -1,9 +1,15 @@
+import { useEffect, useRef } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
+  chooseLinkedInPage,
+  connectLinkedIn,
   createAccount,
   createMyCompany,
   getAccounts,
   getClaudeStatus,
+  getLinkedIn,
+  getLinkedInUsage,
+  disconnectLinkedIn,
   getMyCompany,
   getSettings,
   getTeam,
@@ -14,9 +20,11 @@ import {
   revokeInvitation,
   saveSettings,
   setDefaultAccount,
+  syncLinkedIn,
   transferOwnership,
   updateMyCompany,
   type AppSettings,
+  type LinkedInStatus,
   type SettingsSection,
 } from '@/lib/api'
 import { queryClient } from '@/providers'
@@ -144,5 +152,65 @@ export const useCreateMyCompany = () => {
   return useMutation({
     mutationFn: createMyCompany,
     onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** A page's LinkedIn connection. Polls while a sync runs; when it ends, every screen reloads its data. */
+export const useLinkedIn = (accountId: number | null) => {
+  const query = useQuery({
+    queryKey: ['linkedin', accountId],
+    queryFn: () => getLinkedIn(accountId!),
+    enabled: accountId != null,
+    refetchInterval: (q) => (q.state.data?.sync_status === 'running' ? 3000 : false),
+  })
+  const status = query.data?.sync_status
+  const was = useRef(status)
+  useEffect(() => {
+    if (was.current === 'running' && status !== 'running') queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'linkedin' })
+    was.current = status
+  }, [status])
+  return query
+}
+
+const setLinkedIn = (accountId: number) => (data: LinkedInStatus) => queryClient.setQueryData(['linkedin', accountId], data)
+
+/** Sends the browser to LinkedIn; it comes back to Settings */
+export const useConnectLinkedIn = () => {
+  return useMutation({
+    mutationFn: connectLinkedIn,
+    onSuccess: ({ url }) => window.location.assign(url),
+  })
+}
+
+export const useChooseLinkedInPage = () => {
+  return useMutation({
+    mutationFn: chooseLinkedInPage,
+    onSuccess: (data, { accountId }) => {
+      setLinkedIn(accountId)(data)
+      queryClient.invalidateQueries({ queryKey: ['accounts'] })
+    },
+  })
+}
+
+export const useSyncLinkedIn = () => {
+  return useMutation({
+    mutationFn: syncLinkedIn,
+    onSuccess: (data, { accountId }) => setLinkedIn(accountId)(data),
+  })
+}
+
+export const useDisconnectLinkedIn = () => {
+  return useMutation({
+    mutationFn: disconnectLinkedIn,
+    onSuccess: (data, accountId) => setLinkedIn(accountId)(data),
+  })
+}
+
+/** Refreshes every 30 seconds while open, and after every sync (see useLinkedIn) */
+export const useLinkedInUsage = () => {
+  return useQuery({
+    queryKey: ['linkedin-usage'],
+    queryFn: getLinkedInUsage,
+    refetchInterval: 30_000,
   })
 }

@@ -6,7 +6,7 @@ import type { Idea } from '../constants'
 
 const FORMATS: PlannedFormat[] = ['carousel', 'text', 'image', 'article']
 
-/** Everyday post ideas: one per company topic (Settings → Market), or general ones until topics are set */
+/** Everyday post ideas: one per company topic (the market profile), or general ones until topics are set */
 function themes(): Idea[] {
   const names = topicNames()
   if (names.length)

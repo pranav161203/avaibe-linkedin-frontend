@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { PageLoading } from '@/components/layout/PageLoading'
 import { AppSidebar } from '@/components/layout/AppSidebar'
 import { TopBar } from '@/components/layout/TopBar'
+import { LinkedInAutoSync } from '@/components/layout/LinkedInAutoSync'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAccount } from '@/context/account'
@@ -95,6 +96,7 @@ export function Layout() {
 
   return (
     <SidebarProvider>
+      {!noCompany && <LinkedInAutoSync />}
       <AppSidebar />
       <SidebarInset className="min-w-0">
         <header className="flex h-14 shrink-0 items-center px-4 md:px-8">

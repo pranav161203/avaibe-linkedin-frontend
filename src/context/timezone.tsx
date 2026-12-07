@@ -5,7 +5,7 @@ import { isoToZonedInput, pad, partsIn, setCompanyZone, shiftSlot, zoneCity } fr
 
 export { isoToZonedInput, nowZonedInput, zonedInputToIso, zoneCity } from '@/lib/tz'
 
-/** Which time the person reads the app in: their company's (Settings → Market), their device's, or UTC */
+/** Which time the person reads the app in: their company's (Settings → General), their device's, or UTC */
 export type ZoneChoice = 'company' | 'device' | 'utc'
 
 const STORAGE_KEY = 'timezone.choice'

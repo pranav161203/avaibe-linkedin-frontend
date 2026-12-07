@@ -13,13 +13,7 @@ import { ROLES, type Invitation, type TeamMember } from '@/lib/api'
 import { AddMember } from './AddMember'
 import { InviteLink } from './InviteLink'
 import { TransferOwnershipDialog } from './TransferOwnershipDialog'
-import {
-  useGetTeam,
-  useRemoveTeamMember,
-  useRenewInvitation,
-  useRevokeInvitation,
-  useSetDefaultAccount,
-} from '@/pages/settings/queries'
+import { useGetTeam, useRemoveTeamMember, useRenewInvitation, useRevokeInvitation, useSetDefaultAccount } from '@/pages/settings/queries'
 
 /**
  * The company's team: its owner (the one super admin) and its admins.

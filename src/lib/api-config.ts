@@ -38,6 +38,13 @@ const API_ENDPOINTS = {
     PAGE_AUDIENCE: (accountId: number) => `/accounts/${accountId}/page-audience`,
     GET_PAGE_DAILY: (accountId: number) => `/accounts/${accountId}/page-daily`,
     DOC: (accountId: number, kind: string) => `/accounts/${accountId}/docs/${kind}`,
+    /** The page's connection to LinkedIn's API: GET status, DELETE disconnects */
+    LINKEDIN: (accountId: number) => `/accounts/${accountId}/linkedin`,
+    LINKEDIN_CONNECT: (accountId: number) => `/accounts/${accountId}/linkedin/connect`,
+    LINKEDIN_PAGE: (accountId: number) => `/accounts/${accountId}/linkedin/page`,
+    LINKEDIN_SYNC: (accountId: number) => `/accounts/${accountId}/linkedin/sync`,
+    /** The company's LinkedIn API calls (Settings → LinkedIn) */
+    LINKEDIN_USAGE: '/linkedin/usage',
   },
   POSTS: {
     GET_POSTS: '/posts',

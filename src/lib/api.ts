@@ -17,6 +17,8 @@ import type {
   ExportImportResult,
   IdeasRun,
   IdeasState,
+  LinkedInStatus,
+  LinkedInUsage,
   ImportResult,
   PlanImportResult,
   KnowledgeHit,
@@ -239,6 +241,38 @@ export async function getPageAudience(accountId: number): Promise<PageAudienceSn
 
 export async function getPageDaily(accountId: number): Promise<PageDay[]> {
   const res = await axiosAuth.get(API_ENDPOINTS.ACCOUNTS.GET_PAGE_DAILY(accountId))
+  return res.data
+}
+
+export async function getLinkedIn(accountId: number): Promise<LinkedInStatus> {
+  const res = await axiosAuth.get(API_ENDPOINTS.ACCOUNTS.LINKEDIN(accountId))
+  return res.data
+}
+
+/** LinkedIn's sign-in address; the browser goes there and comes back to Settings */
+export async function connectLinkedIn(accountId: number): Promise<{ url: string }> {
+  const res = await axiosAuth.post(API_ENDPOINTS.ACCOUNTS.LINKEDIN_CONNECT(accountId))
+  return res.data
+}
+
+export async function chooseLinkedInPage({ accountId, urn }: { accountId: number; urn: string }): Promise<LinkedInStatus> {
+  const res = await axiosAuth.post(API_ENDPOINTS.ACCOUNTS.LINKEDIN_PAGE(accountId), { urn })
+  return res.data
+}
+
+/** onlyIfDue: when the app opens, sync only if the last attempt is a few hours old */
+export async function syncLinkedIn({ accountId, onlyIfDue = false }: { accountId: number; onlyIfDue?: boolean }): Promise<LinkedInStatus> {
+  const res = await axiosAuth.post(API_ENDPOINTS.ACCOUNTS.LINKEDIN_SYNC(accountId), { only_if_due: onlyIfDue })
+  return res.data
+}
+
+export async function disconnectLinkedIn(accountId: number): Promise<LinkedInStatus> {
+  const res = await axiosAuth.delete(API_ENDPOINTS.ACCOUNTS.LINKEDIN(accountId))
+  return res.data
+}
+
+export async function getLinkedInUsage(): Promise<LinkedInUsage> {
+  const res = await axiosAuth.get(API_ENDPOINTS.ACCOUNTS.LINKEDIN_USAGE)
   return res.data
 }
 

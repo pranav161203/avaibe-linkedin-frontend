@@ -46,7 +46,7 @@ export function AppRoutes() {
             <Route path="posts" element={<Navigate to="/data?tab=posts" replace />} />
             <Route path="audience" element={<Navigate to="/data?tab=audience" replace />} />
             <Route path="brand" element={<Navigate to="/brand/competitors" replace />} />
-            <Route path="brand/kit" element={<Navigate to="/settings?tab=claude" replace />} />
+            <Route path="brand/kit" element={<Navigate to="/settings?tab=brand" replace />} />
             <Route path="brand/checklist" element={<Navigate to="/suggestions?area=brand" replace />} />
             <Route path="leads" element={<Navigate to="/leads/log" replace />} />
             <Route path="sales" element={<Navigate to="/leads/pipeline" replace />} />

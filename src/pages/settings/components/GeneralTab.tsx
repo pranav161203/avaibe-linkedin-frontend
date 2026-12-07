@@ -1,8 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 import { Building2, Plus } from 'lucide-react'
 import { AddPageDialog } from '@/components/company/AddPageDialog'
 import { useAuth } from '@/context/auth'
 import { CompanyDetails } from './CompanyDetails'
+import { LinkedInConnection } from './LinkedInConnection'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -13,6 +16,25 @@ export function GeneralTab() {
   const { accounts } = useAccount()
   const { isOwner } = useAuth()
   const [adding, setAdding] = useState(false)
+  const [params, setParams] = useSearchParams()
+  // Back from LinkedIn with several pages to choose from: open the choice for that page
+  const [choosing, setChoosing] = useState<number | null>(() => (params.get('linkedin') === 'choose' ? Number(params.get('account')) : null))
+
+  // Back from LinkedIn: say how connecting went, then tidy the address
+  useEffect(() => {
+    const outcome = params.get('linkedin')
+    const problem = params.get('linkedin_error')
+    if (!outcome && !problem) return
+    if (problem) toast.error(problem)
+    else if (outcome === 'connected') toast.success('Connected to LinkedIn. The page’s data is syncing.')
+    setParams(
+      (p) => {
+        for (const k of ['linkedin', 'linkedin_error', 'account']) p.delete(k)
+        return p
+      },
+      { replace: true },
+    )
+  }, [params, setParams])
 
   return (
     <div className="space-y-4">
@@ -37,7 +59,8 @@ export function GeneralTab() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>LinkedIn link</TableHead>
+                <TableHead className="hidden sm:table-cell">LinkedIn link</TableHead>
+                <TableHead className="sm:w-80">LinkedIn data</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -46,7 +69,7 @@ export function GeneralTab() {
                   <TableCell className="font-medium">
                     {a.name} {a.is_test && <Badge variant="outline">test</Badge>}
                   </TableCell>
-                  <TableCell className="max-w-64 truncate text-xs">
+                  <TableCell className="hidden max-w-64 truncate text-xs sm:table-cell">
                     {a.linkedin_url ? (
                       <a href={a.linkedin_url} target="_blank" rel="noreferrer" className="underline">
                         {a.linkedin_url}
@@ -54,6 +77,9 @@ export function GeneralTab() {
                     ) : (
                       '—'
                     )}
+                  </TableCell>
+                  <TableCell className="whitespace-normal">
+                    <LinkedInConnection account={a} choosing={choosing === a.id} onChoose={(open) => setChoosing(open ? a.id : null)} />
                   </TableCell>
                 </TableRow>
               ))}

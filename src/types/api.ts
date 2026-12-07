@@ -120,7 +120,7 @@ export interface CompanyInput {
   website?: string | null
   country?: string
   industry?: string | null
-  /** Optional start of the market profile (Settings → Market) */
+  /** Optional start of the market profile (Settings → Brand & audience) */
   target_countries?: string[]
   target_industries?: string[]
 }
@@ -503,6 +503,37 @@ export interface Account {
   kind: 'company'
   linkedin_url: string | null
   is_test: boolean
+}
+
+/** A page's connection to LinkedIn's API and its data sync */
+export interface LinkedInStatus {
+  connected: boolean
+  /** The server has the LinkedIn app's keys */
+  configured: boolean
+  page_urn?: string | null
+  /** The LinkedIn member manages several pages: the owner picks this account's */
+  choices?: { urn: string; name: string }[]
+  connected_at?: string
+  /** When the connection stops working unless the page is connected again (null: it renews itself) */
+  ends_at?: string | null
+  days_left?: number | null
+  sync_status?: '' | 'running' | 'ok' | 'failed'
+  last_synced_at?: string | null
+  sync_error?: string
+  sync_summary?: { posts_created?: number; posts_updated?: number; snapshots?: number; days?: number }
+}
+
+/** The app's LinkedIn API calls today against its daily budget (LinkedIn's limits reset at midnight UTC) */
+export interface LinkedInUsage {
+  calls_today: number
+  limit: number
+  /** Automatic syncing has stopped for today */
+  paused: boolean
+  /** LinkedIn refused a call today: a limit was reached */
+  throttled: boolean
+  resets_at: string
+  days: { date: string; calls: number }[]
+  last_sync: { at: string; page: string; calls: number; ok: boolean; error: string } | null
 }
 
 export interface Classification {

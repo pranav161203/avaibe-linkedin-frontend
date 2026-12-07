@@ -30,7 +30,7 @@ src/
   hooks/                 hooks shared by several pages (period totals, suggestion items)
   routes/                every address; pages load on demand
   components/ui/         shadcn/ui building blocks (as generated)
-  components/layout/     sidebar, top bar, page frame
+  components/layout/     sidebar, top bar, page frame, LinkedIn auto-sync when the app opens
   components/company/    adding a company or a LinkedIn page, pending invitations
   components/*.tsx       shared components: DatePicker, CountryPicker, SearchSelect, FormField, Segmented, MetricsChart,
                          FeedPreview, PasswordInput, LinkedInPageInput, ImportPlanDialog… and common.tsx

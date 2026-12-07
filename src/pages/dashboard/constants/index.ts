@@ -18,7 +18,7 @@ export const GROUPS: { key: keyof Shares; label: string; hint: string; color: st
     get label() {
       return industries() ? `${industries()} sector` : 'Target industries'
     },
-    hint: 'Your target industries (Settings → Market)',
+    hint: 'Your target industries (Settings → Brand & audience)',
     color: 'var(--chart-3)',
   },
   { key: 'tech_share', label: 'Technology professionals', hint: 'Engineering and IT roles', color: 'var(--chart-4)' },

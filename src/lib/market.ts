@@ -46,7 +46,7 @@ export const inTargetMarket = (location: string) => {
 /** The company's name, or "the company" */
 export const companyName = () => current.company_name || 'the company'
 
-/** The company's topics (Settings → Market), in order */
+/** The company's topics (the market profile), in order */
 export const topicNames = () => current.topics.filter((t) => t.rule !== 'fallback').map((t) => t.name)
 
 /** The whole profile, for code outside components */

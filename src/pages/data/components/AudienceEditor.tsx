@@ -17,7 +17,7 @@ export interface EditorRow {
 
 const DIMENSION_OPTIONS = DIMENSIONS.map((d) => ({ value: d, label: DIMENSION_LABELS[d] }))
 
-// Typical values worth recording: the target market (Settings → Market) first, then common seniorities
+// Typical values worth recording: the target market (Settings → Brand & audience) first, then common seniorities
 const titleCase = (v: string) => v.replace(/\b\w/g, (c) => c.toUpperCase())
 const quickAdd = (m: MarketProfile): { dimension: Dimension; value: string }[] => [
   ...m.target_country_names.map((value) => ({ dimension: 'location' as const, value })),

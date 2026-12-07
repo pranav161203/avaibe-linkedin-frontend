@@ -1,4 +1,4 @@
-/** The choices of the market profile (Settings → Market, and adding a company). The server's
+/** The choices of the market profile (Settings → General and Brand & audience, and adding a company). The server's
  * core/constants/markets.py holds the same keys and checks them; countries are in countries.ts. */
 import { COUNTRIES } from './countries'
 
