@@ -41,8 +41,9 @@ export function DataPage() {
       return p
     }, { replace: true })
 
-  // Time range: like LinkedIn's own analytics, kept in the address so it can be shared
-  const range: TimeRange = { preset: params.get('range') ?? '30', from: params.get('from') ?? undefined, to: params.get('to') ?? undefined }
+  // Time range: like LinkedIn's own analytics, kept in the address so it can be shared. The posts table starts wider
+  // (a month holds too few posts to compare); the charts start at LinkedIn's 30 days.
+  const range: TimeRange = { preset: params.get('range') ?? (tab === 'posts' ? '90' : '30'), from: params.get('from') ?? undefined, to: params.get('to') ?? undefined }
   const setRange = (r: TimeRange) =>
     setParams((p) => {
       p.set('range', r.preset)
