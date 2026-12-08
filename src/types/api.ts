@@ -551,6 +551,8 @@ export interface LinkedInStatus {
   last_synced_at?: string | null
   sync_error?: string
   sync_summary?: { posts_created?: number; posts_updated?: number; snapshots?: number; days?: number }
+  /** LinkedIn allowed posting as the page (Post now); false for connections made before posting was added */
+  can_post?: boolean
 }
 
 /** The app's LinkedIn API calls today against its daily budget (LinkedIn's limits reset at midnight UTC) */

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { DateTimePicker } from '@/components/DatePicker'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { CalendarClock, ChevronRight, Eye, PenSquare } from 'lucide-react'
+import { CalendarClock, ChevronRight, Eye, PenSquare, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,7 +12,9 @@ import { BackButton, PostRef, IconTile } from '@/components/common'
 import { PostingTimeHint } from './PostingTimeHint'
 import { isoToZonedInput, useTz, zoneCity, zonedInputToIso } from '@/context/timezone'
 import { PLANNED_FORMATS, type PlannedDetails, type PlannedFormat, type PlannedPost, type PlannedPostInput, type PostGoal, POST_GOALS } from '@/lib/api'
-import { PLANNED_FORMAT_LABELS } from '@/lib/publishing'
+import { PLANNED_FORMAT_LABELS, POST_NOW_FORMATS } from '@/lib/publishing'
+import { PostNowDialog } from '@/components/PostNowDialog'
+import { useCanPostNow, usePublishPlanned } from '@/hooks/linkedin'
 import { cn } from '@/lib/utils'
 import { AiPanel } from './AiPanel'
 import { FormatFields } from './FormatFields'
@@ -29,7 +31,15 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [zone] = useState(tz.zone)
   const formatParam = params.get('format') as PlannedFormat | null
   // Where the editor was opened from: the back link and "save" return there
-  const origin = params.get('from') === 'calendar' ? { to: '/calendar', label: 'Calendar' } : params.get('from') === 'dashboard' ? { to: '/', label: 'Dashboard' } : { to: '/publishing', label: 'Publishing' }
+  const from = params.get('from')
+  const origin =
+    from === 'calendar'
+      ? { to: '/calendar', label: 'Calendar' }
+      : from === 'dashboard'
+        ? { to: '/', label: 'Dashboard' }
+        : from === 'suggestions'
+          ? { to: '/suggestions', label: 'Suggestions' }
+          : { to: '/publishing', label: 'Publishing' }
   const [format, setFormat] = useState<PlannedFormat>(initial?.format ?? (formatParam && PLANNED_FORMATS.includes(formatParam) ? formatParam : 'text'))
   const [details, setDetails] = useState<PlannedDetails>(initial?.details ?? {})
   const setDetail = <K extends keyof PlannedDetails>(k: K, v: PlannedDetails[K]) => setDetails((d) => ({ ...d, [k]: v }))
@@ -47,12 +57,15 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [imageAlt, setImageAlt] = useState(initial?.image_alt ?? '')
   const [file, setFile] = useState<File | null>(null)
   const [removeImage, setRemoveImage] = useState(false)
-  const [saving, setSaving] = useState<'draft' | 'schedule' | null>(null)
+  const [saving, setSaving] = useState<'draft' | 'schedule' | 'post' | null>(null)
+  const [confirmPost, setConfirmPost] = useState(false)
+  const publish = usePublishPlanned(accountId)
+  const postNow = useCanPostNow(accountId) && POST_NOW_FORMATS.includes(format)
   const savePost = useSavePlannedPost(accountId)
   const [preview, setPreview] = useState(false)
   const over = caption.length > MAX_CHARS
 
-  const save = async (mode: 'draft' | 'schedule') => {
+  const save = async (mode: 'draft' | 'schedule' | 'post') => {
     if (!goal) {
       setGoalMissing(true)
       document.getElementById('goal')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -63,6 +76,8 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
     const options = (details.options ?? []).map((o) => o.trim()).filter(Boolean)
     if (format === 'poll' && (!details.question?.trim() || options.length < 2)) return toast.error('A poll needs a question and at least 2 options')
     if (mode === 'schedule' && !scheduled) return toast.error('Select a date and time')
+    if (mode === 'post' && format === 'image' && !file && (!initial?.has_image || removeImage)) return toast.error('Add the image first')
+    if (mode === 'post' && format === 'article' && !details.link?.trim()) return toast.error('Add the link first')
     const body: PlannedPostInput = {
       account_id: accountId,
       format,
@@ -78,7 +93,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
     }
     setSaving(mode)
     try {
-      await savePost.mutateAsync({
+      const saved = await savePost.mutateAsync({
         id: initial?.id,
         body,
         image: file,
@@ -86,13 +101,23 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
         media,
         approve: mode === 'schedule',
       })
-      if (mode === 'schedule') toast.success('Approved. A reminder appears at the planned time to post it on LinkedIn.')
+      if (mode === 'post') {
+        try {
+          await publish.mutateAsync(saved.id)
+        } catch (e) {
+          // Saved but not posted: it waits in Publishing, so a second try doesn't make another draft
+          toast.error(`${(e as Error).message} The post is saved in Publishing.`, { duration: 10000 })
+          return navigate('/publishing')
+        }
+        toast.success(`Posted on ${accountName}. Its numbers appear in Data after the next sync.`, { duration: 8000 })
+      } else if (mode === 'schedule') toast.success('Approved. A reminder appears at the planned time to post it on LinkedIn.')
       else toast.success(initial?.status === 'approved' ? 'Saved as a draft. It needs approval again.' : 'Draft saved')
       navigate(origin.to)
     } catch (e) {
       toast.error((e as Error).message)
     } finally {
       setSaving(null)
+      setConfirmPost(false)
     }
   }
 
@@ -260,9 +285,14 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
             <Button variant="outline" size="lg" onClick={() => save('draft')} disabled={!!saving}>
               {saving === 'draft' ? 'Saving…' : 'Save as draft'}
             </Button>
-            <Button size="lg" onClick={() => save('schedule')} disabled={!!saving}>
+            <Button size="lg" variant={postNow ? 'outline' : 'default'} onClick={() => save('schedule')} disabled={!!saving}>
               <CalendarClock /> {saving === 'schedule' ? 'Saving…' : 'Approve'}
             </Button>
+            {postNow && (
+              <Button size="lg" onClick={() => setConfirmPost(true)} disabled={!!saving}>
+                <Send /> Post now
+              </Button>
+            )}
           </footer>
         </section>
 
@@ -286,6 +316,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
         />
       </div>
 
+      <PostNowDialog open={confirmPost} pageName={accountName} busy={saving === 'post'} onClose={() => setConfirmPost(false)} onConfirm={() => save('post')} />
       <PreviewDialog
         open={preview}
         onClose={() => setPreview(false)}

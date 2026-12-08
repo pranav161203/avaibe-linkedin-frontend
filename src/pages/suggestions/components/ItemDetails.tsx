@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleAlert, Clock3, Copy, FilePlus2, Lightbulb, type LucideIcon, Users } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleAlert, Clock3, Copy, FilePlus2, Lightbulb, type LucideIcon, Send, Users } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/context/auth'
 import type { Idea, Suggestion } from '@/lib/api'
 import { cn } from '@/lib/utils'
+import { useCanPostNow } from '@/hooks/linkedin'
 import { useCreateDraftFromIdea } from '@/pages/suggestions/queries'
 
 export function RuleDetails({ s }: { s: Suggestion }) {
@@ -26,6 +27,11 @@ export function IdeaDetails({ idea, runId, index, accountId }: { idea: Idea; run
   const auth = useAuth()
   const toDraft = useCreateDraftFromIdea(accountId)
   const [draftId, setDraftId] = useState<number | null>(null)
+  const navigate = useNavigate()
+  const canPost = useCanPostNow(accountId)
+  // Review & post: the idea becomes a draft, opened in the editor with Post now
+  const reviewAndPost = () =>
+    toDraft.mutate({ runId, index }, { onSuccess: (d) => navigate(`/create/${d.planned_id}?from=suggestions`), onError: (e) => toast.error(e.message) })
 
   const copy = async () => {
     try {
@@ -65,6 +71,10 @@ export function IdeaDetails({ idea, runId, index, accountId }: { idea: Idea; run
                   <Link to="/publishing" className={buttonVariants({ size: 'xs', variant: 'outline' })}>
                     Open in Publishing
                   </Link>
+                ) : canPost ? (
+                  <Button size="xs" disabled={toDraft.isPending} onClick={reviewAndPost}>
+                    <Send /> Review &amp; post
+                  </Button>
                 ) : (
                   <Button
                     size="xs"

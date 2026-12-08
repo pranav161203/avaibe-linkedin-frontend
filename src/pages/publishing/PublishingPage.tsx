@@ -34,7 +34,7 @@ export function PublishingPage() {
     <div className="mx-auto max-w-page space-y-4">
       <PageHeader eyebrow="Content"
         title="Publishing"
-        description="Approve posts, post them on LinkedIn at their planned time, then mark them as posted to start tracking."
+        description="Approve posts, then post them now or on LinkedIn by hand and mark them as posted."
       />
 
       <div className="flex flex-wrap items-center gap-3">

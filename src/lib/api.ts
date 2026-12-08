@@ -596,6 +596,12 @@ export async function plannedPostAction({ id, action, now }: { id: number; actio
   return res.data
 }
 
+/** Post now: the app posts the planned post on the company page and starts tracking it */
+export async function publishPlanned(id: number): Promise<PlannedPost> {
+  const res = await axiosAuth.post(API_ENDPOINTS.PLANNER.POST_ACTION(id, 'publish'))
+  return res.data
+}
+
 export async function markPlannedPosted({ id, postUrl }: { id: number; postUrl: string }): Promise<PlannedPost> {
   const res = await axiosAuth.post(API_ENDPOINTS.PLANNER.POST_MARK_POSTED(id), { post_url: postUrl })
   return res.data

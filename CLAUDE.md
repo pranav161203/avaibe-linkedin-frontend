@@ -32,8 +32,8 @@ Ask the product owner first:
 
 - **Company pages only.** No founder or personal profile screens, labels or branches (`Account.kind` is `'company'`).
 - **Two roles:** Owner (`superadmin`) and Admin.
-- **No publishing from the app** until LinkedIn's Community Management API is approved: approve → post by hand →
-  Mark as posted.
+- **Posting: company pages, Post now only** (text, image, link, poll; since 2026-12-08). Carousels and videos:
+  post by hand → Mark as posted. No scheduled auto-posting.
 - **No sample-data, demo sign-in or local mode.**
 
 ## No dead code, no leftovers

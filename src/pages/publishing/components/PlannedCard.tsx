@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { CalendarClock, CheckCircle2, Copy, ExternalLink, Link2, Pencil, Trash2, Undo2 } from 'lucide-react'
+import { CalendarClock, CheckCircle2, Copy, ExternalLink, Link2, Pencil, Send, Trash2, Undo2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PostRef } from '@/components/common'
 import { useTz } from '@/context/timezone'
 import { getPlannedImageUrl, type PlannedPost, POST_GOALS } from '@/lib/api'
-import { dueNow, PLANNED_FORMAT_LABELS } from '@/lib/publishing'
+import { dueNow, PLANNED_FORMAT_LABELS, POST_NOW_FORMATS } from '@/lib/publishing'
+import { PostNowDialog } from '@/components/PostNowDialog'
+import { useCanPostNow, usePublishPlanned } from '@/hooks/linkedin'
 import { ApproveDialog } from './ApproveDialog'
 import { FormatSummary } from './FormatSummary'
 import { MarkPostedDialog } from './MarkPostedDialog'
@@ -31,6 +33,9 @@ export function PlannedCard({
   const tz = useTz()
   const [reviewing, setReviewing] = useState(false)
   const [markPosted, setMarkPosted] = useState(false)
+  const [posting, setPosting] = useState(false)
+  const publish = usePublishPlanned(accountId)
+  const postNow = useCanPostNow(accountId) && POST_NOW_FORMATS.includes(p.format)
   const approve = useApprovePlannedPost(accountId, p.id)
   const unapprove = useUnapprovePlannedPost(accountId, p.id)
   const remove = useDeletePlannedPost(accountId, p.id)
@@ -92,12 +97,25 @@ export function PlannedCard({
                   <Undo2 /> Withdraw approval
                 </Button>
               )}
-              <Button size="sm" variant="outline" onClick={() => copyText(p.caption)}>
-                <Copy /> Copy text
-              </Button>
-              <Button size="sm" onClick={() => setMarkPosted(true)}>
-                <Link2 /> Mark as posted
-              </Button>
+              {postNow ? (
+                <>
+                  <Button size="sm" variant="outline" onClick={() => setMarkPosted(true)}>
+                    <Link2 /> Mark as posted
+                  </Button>
+                  <Button size="sm" onClick={() => setPosting(true)}>
+                    <Send /> Post now
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button size="sm" variant="outline" onClick={() => copyText(p.caption)}>
+                    <Copy /> Copy text
+                  </Button>
+                  <Button size="sm" onClick={() => setMarkPosted(true)}>
+                    <Link2 /> Mark as posted
+                  </Button>
+                </>
+              )}
             </>
           )}
           {p.status === 'published' && (
@@ -142,6 +160,24 @@ export function PlannedCard({
       <FormatSummary p={p} />
 
       {markPosted && <MarkPostedDialog p={p} accountId={accountId} onClose={() => setMarkPosted(false)} />}
+      <PostNowDialog
+        open={posting}
+        pageName={accountName}
+        busy={publish.isPending}
+        onClose={() => setPosting(false)}
+        onConfirm={() =>
+          publish.mutate(p.id, {
+            onSuccess: () => {
+              setPosting(false)
+              toast.success('Posted on LinkedIn. Its numbers appear in Data after the next sync.')
+            },
+            onError: (e) => {
+              setPosting(false)
+              toast.error(e.message, { duration: 10000 })
+            },
+          })
+        }
+      />
 
       <ApproveDialog
         open={reviewing}

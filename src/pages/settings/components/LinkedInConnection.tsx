@@ -52,6 +52,8 @@ export function LinkedInConnection({ account, choosing, onChoose }: { account: A
   const running = data.sync_status === 'running' || sync.isPending
   const failed = data.sync_status === 'failed'
   const ending = data.days_left != null && data.days_left <= WARN_DAYS
+  // Connected before the app could post: Post now needs LinkedIn's posting permission, given on connecting again
+  const noPosting = !data.can_post && !ending
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="min-w-0 text-xs">
@@ -66,6 +68,7 @@ export function LinkedInConnection({ account, choosing, onChoose }: { account: A
         ) : (
           <span className="text-muted-foreground">{data.last_synced_at ? `Synced ${ago(data.last_synced_at)}` : 'Connected'}</span>
         )}
+        {noPosting && <p className="mt-0.5 text-muted-foreground">Posting not allowed yet</p>}
         {ending && (
           <p className="mt-0.5 text-warn-fg">
             {data.days_left === 0 ? 'Connection ends today' : `Connection ends in ${data.days_left} days`}
@@ -74,7 +77,7 @@ export function LinkedInConnection({ account, choosing, onChoose }: { account: A
         )}
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        {ending && connectButton('Connect again')}
+        {(ending || noPosting) && connectButton('Connect again')}
         <Button
           size="sm"
           variant="ghost"
