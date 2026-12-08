@@ -9,19 +9,20 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { Bot, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, Copy, ExternalLink, Globe, TrendingUp, TriangleAlert } from 'lucide-react'
+import { Bot, CalendarDays, ChevronDown, ChevronRight, Copy, ExternalLink, Globe, TrendingUp, TriangleAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { companyToday } from '@/lib/dates'
 import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
 import { CLAUDE_TIP, fmtNumber } from '@/lib/format'
-import type { PlannedFormat, Post, TrendIdea, TrendType } from '@/lib/api'
+import type { DecisionStatus, PlannedFormat, Post, TrendIdea, TrendType } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useGetCalendarItems } from '@/pages/calendar/queries'
 import { useGetPosts } from '@/pages/data/queries'
 
-import { useFindTrends, useGetDecisions, useGetTrends, useSaveDecision } from '../queries'
+import { useFindTrends, useGetDecisions, useGetTrends } from '../queries'
+import { DecisionButtons } from './DecisionButtons'
 import { median } from '@/lib/stats'
 
 const TYPE_LABEL: Record<TrendType, string> = {
@@ -235,7 +236,7 @@ function FromTheWeb({ accountId }: { accountId: number }) {
       {closed.length > 0 && (
         <div className="mt-2">
           <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setShowDecided((v) => !v)}>
-            {showDecided ? <ChevronDown /> : <ChevronRight />} Done, dismissed &amp; later ({closed.length})
+            {showDecided ? <ChevronDown /> : <ChevronRight />} Implemented, not implemented &amp; later ({closed.length})
           </Button>
           {showDecided && (
             <ul className="mt-2 space-y-2.5 opacity-75">
@@ -253,17 +254,13 @@ function FromTheWeb({ accountId }: { accountId: number }) {
   )
 }
 
-function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string; accountId: number; status?: string }) {
-  const auth = useAuth()
-  const decide = useSaveDecision(accountId)
+function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string; accountId: number; status?: DecisionStatus }) {
   const [open, setOpen] = useState(false)
   const today = companyToday()
   const late = idea.use_by < today
   const daysLeft = differenceInCalendarDays(parseISO(idea.use_by), parseISO(today))
   const fmt = FORMATS.find((f) => idea.format.toLowerCase().includes(f))
   const qs = new URLSearchParams({ topic: idea.title.slice(0, 200), ...(fmt ? { format: fmt } : {}) })
-  const set = (s: 'done' | 'later' | 'dismissed' | null, msg: string) =>
-    decide.mutate({ key: k, status: s }, { onSuccess: () => toast.success(msg), onError: (e) => toast.error(e.message) })
 
   return (
     <li className="rounded-xl p-4 ring-1 ring-border">
@@ -298,24 +295,7 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
           <Link to={`/create?${qs}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
             Start post
           </Link>
-          {auth.can('admin') &&
-            (status ? (
-              <Button size="sm" variant="ghost" onClick={() => set(null, 'Restored')}>
-                Restore
-              </Button>
-            ) : (
-              <>
-                <Button size="sm" variant="outline" title="Mark as completed" onClick={() => set('done', 'Marked as completed')}>
-                  <CheckCircle2 /> Done
-                </Button>
-                <Button size="sm" variant="ghost" title="Snooze for 7 days" onClick={() => set('later', 'Snoozed for 7 days')}>
-                  Later
-                </Button>
-                <Button size="sm" variant="ghost" title="Dismiss as not relevant" onClick={() => set('dismissed', 'Dismissed')}>
-                  Dismiss
-                </Button>
-              </>
-            ))}
+          <DecisionButtons accountId={accountId} k={k} title={idea.title} area="brand" status={status} />
         </div>
       </div>
 

@@ -2,7 +2,9 @@ import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAccount } from '@/context/account'
 import { AREAS, COMBINED, useSuggestionItems, type AreaId } from '@/hooks/suggestion-items'
 import { cn } from '@/lib/utils'
+import { PageHeader } from '@/components/common'
 import { AreaPage } from './components/AreaPage'
+import { TrackingPanel } from './components/TrackingPanel'
 import { TrendsPanel } from './components/TrendsPanel'
 
 /** The chips on the one Suggestions page: each is a set of areas */
@@ -12,6 +14,8 @@ const FILTERS: { id: string; label: string; areas: AreaId[] }[] = [
   { id: 'brand', label: 'Brand', areas: ['brand'] },
   { id: 'leads', label: 'Leads & sales', areas: ['leads', 'sales'] },
 ]
+/** The last chip: the record of implemented and not-implemented suggestions, not a set of areas */
+const TRACKING = 'tracking'
 
 export function SuggestionsPage() {
   const { area } = useParams()
@@ -30,6 +34,7 @@ function CombinedSuggestions() {
   const [params, setParams] = useSearchParams()
   const { account } = useAccount()
   const { counts } = useSuggestionItems(account?.id)
+  const tracking = params.get('area') === TRACKING
   const current = FILTERS.find((f) => f.id === params.get('area')) ?? FILTERS[0]
   const pick = (id: string) =>
     setParams(
@@ -45,7 +50,7 @@ function CombinedSuggestions() {
     <div role="tablist" aria-label="Which suggestions" className="flex flex-wrap gap-1.5">
       {FILTERS.map((f) => {
         const n = f.areas.reduce((a, x) => a + counts[x], 0)
-        const on = f.id === current.id
+        const on = !tracking && f.id === current.id
         return (
           <button
             key={f.id}
@@ -63,8 +68,30 @@ function CombinedSuggestions() {
           </button>
         )
       })}
+      <span aria-hidden className="mx-1 w-px self-stretch bg-border" />
+      <button
+        role="tab"
+        aria-selected={tracking}
+        type="button"
+        onClick={() => pick(TRACKING)}
+        className={cn(
+          'inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 transition-colors',
+          tracking ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card text-foreground ring-border hover:bg-accent',
+        )}
+      >
+        Tracking
+      </button>
     </div>
   )
+
+  if (tracking && account)
+    return (
+      <div className="mx-auto max-w-page space-y-5">
+        <PageHeader eyebrow="Content" title="Suggestions" description="Which suggestions were implemented, and whether they worked." />
+        {chips}
+        <TrackingPanel accountId={account.id} />
+      </div>
+    )
 
   return (
     <AreaPage

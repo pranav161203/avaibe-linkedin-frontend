@@ -380,7 +380,37 @@ export interface AccountDoc<K extends keyof AccountDocs> {
   updated_at: string | null
 }
 
-export type DecisionStatus = 'later' | 'dismissed' | 'done'
+export type DecisionStatus = 'later' | 'not_implemented' | 'implemented'
+export type Verdict = 'worked' | 'no_change' | 'didnt_work'
+
+/** The page's numbers over a period (30 days before or after a suggestion was implemented) */
+export interface PageNumbers {
+  checkpoint: string
+  posts: number
+  median_impressions: number | null
+  median_engagement_rate: number | null
+  new_followers: number | null
+  page_views: number | null
+}
+
+/** An implemented or not-implemented suggestion, kept after the suggestion itself is gone */
+export interface SuggestionRecord {
+  id: number
+  key: string
+  title: string
+  area: string
+  status: 'implemented' | 'not_implemented'
+  decided_at: string
+  decided_by: string | null
+  verdict: Verdict | null
+  note: string
+  verdict_at: string | null
+  /** Only for implemented suggestions */
+  before: PageNumbers | null
+  after: PageNumbers | null
+  measured_until: string | null
+  measure_complete: boolean
+}
 export interface Decision {
   key: string
   status: DecisionStatus

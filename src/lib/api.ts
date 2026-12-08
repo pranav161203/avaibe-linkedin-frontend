@@ -13,6 +13,8 @@ import type {
   ClaudeStatus,
   Decision,
   DecisionStatus,
+  SuggestionRecord,
+  Verdict,
   DueSnapshot,
   ExportImportResult,
   IdeasRun,
@@ -496,8 +498,25 @@ export async function getDecisions(accountId: number): Promise<Decision[]> {
   return res.data
 }
 
-export async function saveDecision(body: { account_id: number; key: string; status: DecisionStatus | null }): Promise<{ key: string; status: DecisionStatus | null }> {
+/** title / area: what the suggestion said, kept in the tracking record when it is implemented or not */
+export async function saveDecision(body: {
+  account_id: number
+  key: string
+  status: DecisionStatus | null
+  title: string
+  area: string
+}): Promise<{ key: string; status: DecisionStatus | null }> {
   const res = await axiosAuth.put(API_ENDPOINTS.SUGGESTIONS.DECISIONS, body)
+  return res.data
+}
+
+export async function getSuggestionRecords(accountId: number): Promise<SuggestionRecord[]> {
+  const res = await axiosAuth.get(API_ENDPOINTS.SUGGESTIONS.RECORDS, { params: { account_id: accountId } })
+  return res.data
+}
+
+export async function saveVerdict({ id, ...body }: { id: number; verdict: Verdict | null; note: string }): Promise<SuggestionRecord> {
+  const res = await axiosAuth.put(API_ENDPOINTS.SUGGESTIONS.RECORD(id), body)
   return res.data
 }
 

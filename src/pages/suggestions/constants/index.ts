@@ -22,8 +22,8 @@ export const IDEA_TYPE: Record<Idea['type'], string> = {
 
 export const STATUS_LABEL: Record<DecisionStatus, string> = {
   later: 'Later',
-  dismissed: 'Dismissed',
-  done: 'Done',
+  not_implemented: 'Not implemented',
+  implemented: 'Implemented',
 }
 
 export const VERDICT: Record<NonNullable<SimilarResult['verdict']>, { text: string; cls: string }> = {

@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { createDraftFromIdea, generateIdeas, getDecisions, findTrends, getIdeas, getTrends, getSimilarPosts, getSuggestions, saveDecision, type DecisionStatus } from '@/lib/api'
+import { createDraftFromIdea, generateIdeas, getDecisions, findTrends, getIdeas, getTrends, getSimilarPosts, getSuggestionRecords, getSuggestions, saveDecision, saveVerdict, type DecisionStatus } from '@/lib/api'
 import { queryClient } from '@/providers'
 
 export const useGetSuggestions = (accountId: number | undefined) => {
@@ -57,8 +57,26 @@ export const useGetSimilarPosts = (accountId: number | undefined, queries: { key
 
 export const useSaveDecision = (accountId: number) => {
   return useMutation({
-    mutationFn: ({ key, status }: { key: string; status: DecisionStatus | null }) => saveDecision({ account_id: accountId, key, status }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['decisions', accountId] }),
+    mutationFn: (b: { key: string; status: DecisionStatus | null; title: string; area: string }) => saveDecision({ account_id: accountId, ...b }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['decisions', accountId] })
+      queryClient.invalidateQueries({ queryKey: ['suggestion-records', accountId] })
+    },
+  })
+}
+
+export const useSuggestionRecords = (accountId: number | undefined) => {
+  return useQuery({
+    queryKey: ['suggestion-records', accountId],
+    queryFn: () => getSuggestionRecords(accountId!),
+    enabled: !!accountId,
+  })
+}
+
+export const useSaveVerdict = (accountId: number) => {
+  return useMutation({
+    mutationFn: saveVerdict,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['suggestion-records', accountId] }),
   })
 }
 

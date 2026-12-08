@@ -1,39 +1,31 @@
 import { CLAUDE_TIP, MEASURED_TIP } from '@/lib/format'
 import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { toast } from 'sonner'
-import { CheckCircle2, ChevronDown, ChevronRight, Sparkles, Undo2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, Sparkles } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
 import { AREAS, type Item } from '@/hooks/suggestion-items'
-import type { DecisionStatus } from '@/lib/api'
 import { fmtNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { RuleDetails, IdeaDetails } from './ItemDetails'
 import { SimilarLine, SimilarList } from './SimilarPosts'
 import { PRIORITY, IDEA_TYPE, STATUS_LABEL } from '../constants'
 import { SimilarCtx } from '../context/similar'
-import { useSaveDecision } from '@/pages/suggestions/queries'
+import { DecisionButtons } from './DecisionButtons'
 
 const AREA_TAG: Partial<Record<Item['area'], string>> = { content: 'Content', brand: 'Brand', leads: 'Leads & sales', sales: 'Leads & sales' }
 
 export function ItemCard({ item, accountId, highlight, muted, showArea }: { item: Item; accountId: number; highlight?: boolean; muted?: boolean; showArea?: boolean }) {
   const [open, setOpen] = useState(false)
-  const auth = useAuth()
   const tz = useTz()
-  const decide = useSaveDecision(accountId)
   const status = item.decision?.status
   const measured = item.rule?.confidence.pct ?? null
   const estimate = item.idea?.idea.confidence_pct ?? null
   const progress = item.rule?.progress
   const similarAll = useContext(SimilarCtx)
   const similar = similarAll?.results[item.key]
-
-  const set = (s: DecisionStatus | null, msg: string) =>
-    decide.mutate({ key: item.key, status: s }, { onSuccess: () => toast.success(msg), onError: (e) => toast.error(e.message) })
 
   return (
     <Card className={cn('relative overflow-hidden p-0', muted && 'opacity-75')}>
@@ -103,25 +95,7 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
               {item.rule.action.label}
             </Link>
           )}
-          {auth.can('admin') &&
-            (!status ? (
-              <>
-                {/* Only records the team's decision; nothing is changed on LinkedIn or in the app */}
-                <Button size="sm" variant="outline" title="Mark as completed" disabled={decide.isPending} onClick={() => set('done', 'Marked as completed')}>
-                  <CheckCircle2 /> Done
-                </Button>
-                <Button size="sm" variant="ghost" title="Snooze for 7 days" disabled={decide.isPending} onClick={() => set('later', 'Snoozed for 7 days')}>
-                  Later
-                </Button>
-                <Button size="sm" variant="ghost" title="Dismiss as not relevant" disabled={decide.isPending} onClick={() => set('dismissed', 'Dismissed')}>
-                  Dismiss
-                </Button>
-              </>
-            ) : (
-              <Button size="sm" variant="ghost" disabled={decide.isPending} onClick={() => set(null, 'Restored')}>
-                <Undo2 /> Restore
-              </Button>
-            ))}
+          <DecisionButtons accountId={accountId} k={item.key} title={item.title} area={item.area} status={status} />
         </div>
 
         {progress && progress.total > 0 && (

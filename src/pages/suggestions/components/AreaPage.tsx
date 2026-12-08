@@ -101,7 +101,7 @@ export function AreaPage({ areas, eyebrow = 'Suggestions', title, description, f
           {closed.length > 0 && (
             <div>
               <Button size="sm" variant="ghost" onClick={() => setShowClosed((v) => !v)} className="text-muted-foreground">
-                {showClosed ? <ChevronDown /> : <ChevronRight />} Done, dismissed &amp; later ({closed.length})
+                {showClosed ? <ChevronDown /> : <ChevronRight />} Implemented, not implemented &amp; later ({closed.length})
               </Button>
               {showClosed && <ItemList items={closed} accountId={account.id} muted showArea={showArea} />}
             </div>

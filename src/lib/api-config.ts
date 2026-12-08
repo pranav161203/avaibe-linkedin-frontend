@@ -81,6 +81,10 @@ const API_ENDPOINTS = {
   },
   SUGGESTIONS: {
     DECISIONS: '/suggestions/decisions',
+    /** Implemented and not-implemented suggestions, with before / after numbers */
+    RECORDS: '/suggestions/records',
+    /** The team's verdict on one */
+    RECORD: (id: number) => `/suggestions/records/${id}`,
   },
   AI: {
     IDEAS: '/ai/ideas',
