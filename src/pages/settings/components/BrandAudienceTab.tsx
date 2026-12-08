@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Palette, RotateCcw, Target, UsersRound } from 'lucide-react'
+import { Palette, Plus, RotateCcw, Target, UsersRound } from 'lucide-react'
 import { Section } from '@/components/common'
 import { SearchSelect } from '@/components/SearchSelect'
 import { TagInput } from '@/components/TagInput'
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/context/auth'
 import type { AppSettings, BrandSettings, MarketSettings, SegmentSettings } from '@/lib/api'
+import { COUNTRIES, REGIONS } from '@/lib/countries'
 import { COUNTRY_OPTIONS, INDUSTRIES } from '@/lib/markets'
 import { SEGMENT_FIELDS } from '../constants'
 import { useGetMyCompany, useSaveSettings } from '@/pages/settings/queries'
@@ -21,6 +22,9 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 /** "abu dhabi" -> "Abu Dhabi" */
 const title = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase())
 const clean = (list: string[]) => list.map((s) => s.trim()).filter(Boolean)
+/** A region's countries as country codes ("GCC" → AE, SA, QA, KW, BH, OM) */
+const ISO = new Map(COUNTRIES.map((c) => [c.name, c.iso]))
+const regionCodes = (countries: string[]) => countries.map((n) => ISO.get(n)!).filter(Boolean)
 
 /** What Claude and the analytics know about the brand and who it reaches: the brand kit, the market's targets and the
  * keywords that sort followers into groups. One save for all three. */
@@ -114,17 +118,36 @@ export function BrandAudienceTab({ settings }: { settings: AppSettings }) {
       <Section icon={Target} title="Who you reach" description="Empty fields follow your company’s country.">
         <SettingRows>
           <SettingRow label="Countries" htmlFor="reach_countries" note="Where your customers are.">
-            <SearchSelect
-              multiple
-              id="reach_countries"
-              className={SELECT}
-              options={COUNTRY_OPTIONS}
-              value={targets.target_countries}
-              onChange={t('target_countries')}
-              placeholder={`Automatic: ${auto.target_country_names.join(', ') || 'your company’s country'}`}
-              searchLabel="Search country"
-              disabled={!isOwner}
-            />
+            <div className="space-y-2">
+              <SearchSelect
+                multiple
+                id="reach_countries"
+                className={SELECT}
+                options={COUNTRY_OPTIONS}
+                value={targets.target_countries}
+                onChange={t('target_countries')}
+                placeholder={`Automatic: ${auto.target_country_names.join(', ') || 'your company’s country'}`}
+                searchLabel="Search country"
+                disabled={!isOwner}
+              />
+              {isOwner &&
+                REGIONS.map((g) => {
+                  const codes = regionCodes(g.countries)
+                  if (codes.every((c) => targets.target_countries.includes(c))) return null
+                  return (
+                    <Button
+                      key={g.name}
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full"
+                      onClick={() => t('target_countries')([...new Set([...targets.target_countries, ...codes])])}
+                    >
+                      <Plus /> Add {g.name} ({codes.length} countries)
+                    </Button>
+                  )
+                })}
+            </div>
           </SettingRow>
           <SettingRow label="Industries" htmlFor="reach_industries" note="Empty means all industries.">
             <SearchSelect

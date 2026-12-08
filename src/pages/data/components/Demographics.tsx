@@ -8,8 +8,8 @@ import { fmtNumber, fmtPct } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { IconTile } from '@/components/common'
 import { Segmented } from '@/components/Segmented'
-import { COUNTRIES } from '@/lib/countries'
-import { homeCountry, inTargetMarket, marketRanks } from '@/lib/market'
+import { COUNTRIES, REGIONS } from '@/lib/countries'
+import { homeCountry, inTargetIndustry, inTargetMarket, industries, market, marketRanks } from '@/lib/market'
 
 const DIM_LABELS: Record<string, string> = {
   country: 'Country',
@@ -20,36 +20,48 @@ const DIM_LABELS: Record<string, string> = {
   company_size: 'Company size',
 }
 
+type Row = { value: string; n: number; isCount: boolean }
+type Order = 'size' | 'growth'
 
 /** A place LinkedIn lists as a country on its own ("India") is that country */
 const COUNTRY_NAMES = new Map(COUNTRIES.map((c) => [c.name.toLowerCase(), c.name]))
 
-export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapshot | undefined; noun: string }) {
+/** One snapshot's rows by dimension. Countries come from LinkedIn's exact per-country counts when the snapshot has them
+ * (API sync); otherwise they are rolled up from LinkedIn's top places ("Greater Delhi Area, India" → India). */
+function byDimension(snapshot: PageAudienceSnapshot | undefined) {
+  const out = new Map<string, Row[]>()
+  if (!snapshot) return { groups: out, exactCountries: false }
+  for (const r of snapshot.rows) {
+    const n = r.count ?? r.pct
+    if (n == null) continue
+    const list = out.get(r.dimension) ?? []
+    list.push({ value: r.value, n, isCount: r.count != null })
+    out.set(r.dimension, list)
+  }
+  const exactCountries = !!out.get('country')?.length
+  const loc = out.get('location')
+  if (!exactCountries && loc?.length) {
+    const by = new Map<string, number>()
+    for (const r of loc) {
+      // A region without a country ("Los Angeles Metropolitan Area") can't be placed reliably
+      const c = r.value.includes(',') ? r.value.split(',').at(-1)!.trim() : (COUNTRY_NAMES.get(r.value.trim().toLowerCase()) ?? homeCountry(r.value) ?? 'Other (region only)')
+      by.set(c, (by.get(c) ?? 0) + r.n)
+    }
+    out.set('country', [...by].map(([value, n]) => ({ value, n, isCount: loc[0].isCount })))
+  }
+  for (const list of out.values()) list.sort((a, b) => b.n - a.n)
+  return { groups: out, exactCountries }
+}
+
+/**
+ * A follower or visitor breakdown (country, location, industry...). With `since` (an earlier follower snapshot), each
+ * row also shows its change, and the list can be ordered by growth: where the page is gaining followers.
+ */
+export function Demographics({ snapshot, since, noun }: { snapshot: PageAudienceSnapshot | undefined; since?: PageAudienceSnapshot; noun: string }) {
   const [dim, setDim] = useState('country')
-  const groups = useMemo(() => {
-    const out = new Map<string, { value: string; n: number; isCount: boolean }[]>()
-    if (!snapshot) return out
-    for (const r of snapshot.rows) {
-      const n = r.count ?? r.pct
-      if (n == null) continue
-      const list = out.get(r.dimension) ?? []
-      list.push({ value: r.value, n, isCount: r.count != null })
-      out.set(r.dimension, list)
-    }
-    // Countries, rolled up from LinkedIn's regions ("Greater Delhi Area, India" → India)
-    const loc = out.get('location')
-    if (loc?.length) {
-      const by = new Map<string, number>()
-      for (const r of loc) {
-        // A region without a country ("Los Angeles Metropolitan Area") can't be placed reliably
-        const c = r.value.includes(',') ? r.value.split(',').at(-1)!.trim() : (COUNTRY_NAMES.get(r.value.trim().toLowerCase()) ?? homeCountry(r.value) ?? 'Other (region only)')
-        by.set(c, (by.get(c) ?? 0) + r.n)
-      }
-      out.set('country', [...by].map(([value, n]) => ({ value, n, isCount: loc[0].isCount })))
-    }
-    for (const list of out.values()) list.sort((a, b) => b.n - a.n)
-    return out
-  }, [snapshot])
+  const [order, setOrder] = useState<Order>('size')
+  const now = useMemo(() => byDimension(snapshot), [snapshot])
+  const then = useMemo(() => byDimension(since), [since])
 
   if (!snapshot) {
     return (
@@ -66,14 +78,38 @@ export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapsho
     )
   }
 
-  const dims = Object.keys(DIM_LABELS).filter((d) => groups.get(d)?.length)
+  const dims = Object.keys(DIM_LABELS).filter((d) => now.groups.get(d)?.length)
   const active = dims.includes(dim) ? dim : dims[0]
-  const rows = groups.get(active) ?? []
+  const rows = now.groups.get(active) ?? []
   const total = snapshot.total
   const geo = active === 'country' || active === 'location'
-  // The top 6, plus target-market rows further down: the target market is always shown
-  const top = [...rows.slice(0, 6), ...(geo ? rows.slice(6).filter((r) => inTargetMarket(r.value)).slice(0, 3) : [])]
-  const max = top[0]?.n ?? 1
+  const isTarget = (v: string) => (geo ? inTargetMarket(v) : active === 'industry' && inTargetIndustry(v))
+
+  // Change since the earlier snapshot: only where both snapshots list the value with a count, and both count countries
+  // the same way (exact, or rolled up from places)
+  const comparable = !!since && rows[0]?.isCount && (active !== 'country' || now.exactCountries === then.exactCountries)
+  const before = new Map((comparable ? (then.groups.get(active) ?? []) : []).filter((r) => r.isCount).map((r) => [r.value, r.n]))
+  const change = (r: Row) => (before.has(r.value) ? r.n - before.get(r.value)! : null)
+  const growth = comparable && before.size > 0
+  const ordered = growth && order === 'growth' ? [...rows].filter((r) => change(r) != null).sort((a, b) => change(b)! - change(a)! || b.n - a.n) : rows
+
+  // The top 6, plus target rows further down: the target market and target industries are always shown
+  const top = [...ordered.slice(0, 6), ...ordered.slice(6).filter((r) => isTarget(r.value)).slice(0, 4)]
+  const max = Math.max(1, ...top.map((r) => r.n))
+
+  // Regions that hold a target country, totalled from the countries listed ("GCC: 3,120 followers")
+  const targets = new Set(market().target_country_names.map((n) => n.toLowerCase()))
+  const regions =
+    active === 'country' && now.exactCountries
+      ? REGIONS.filter((g) => g.countries.some((c) => targets.has(c.toLowerCase()))).map((g) => {
+          const names = new Set(g.countries.map((c) => c.toLowerCase()))
+          const sum = (list: Row[]) => list.filter((r) => names.has(r.value.toLowerCase())).reduce((s, r) => s + r.n, 0)
+          return { name: g.name, n: sum(rows), change: growth ? sum(rows) - sum(then.groups.get('country') ?? []) : null }
+        })
+      : []
+
+  const share = (r: { n: number }) => (rows[0]?.isCount && total ? r.n / total : rows[0]?.isCount ? null : r.n / 100)
+  const sinceLabel = since ? format(parseISO(since.as_of), 'd MMM') : ''
 
   return (
     <Card>
@@ -84,30 +120,60 @@ export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapsho
             <div className="text-xs text-muted-foreground">
               As of {format(parseISO(snapshot.as_of), 'd MMM yyyy')}
               {total != null && ` · ${fmtNumber(total)} ${noun}`}
+              {growth && ` · change since ${sinceLabel}`}
             </div>
           </div>
-          <Segmented label="Breakdown" options={dims.map((d) => ({ value: d, label: DIM_LABELS[d] }))} value={active} onChange={setDim} />
+          <div className="flex flex-wrap items-center gap-2">
+            {growth && (
+              <Segmented
+                label="Order"
+                options={[
+                  { value: 'size', label: 'Largest' },
+                  { value: 'growth', label: 'Growing' },
+                ]}
+                value={order}
+                onChange={setOrder}
+              />
+            )}
+            <Segmented label="Breakdown" options={dims.map((d) => ({ value: d, label: DIM_LABELS[d] }))} value={active} onChange={setDim} />
+          </div>
         </div>
       </CardHeader>
       <CardContent>
+        {regions.length > 0 && (
+          <div className="mb-4 flex flex-wrap gap-2">
+            {regions.map((g) => (
+              <div key={g.name} className="rounded-lg border bg-primary/5 px-3 py-2 text-sm">
+                <span className="font-semibold">{g.name}</span>
+                <span className="ml-2 tabular-nums">{fmtNumber(g.n)}</span>
+                {share(g) != null && <span className="ml-2 tabular-nums text-muted-foreground">{fmtPct(share(g)!)}</span>}
+                {g.change != null && <Change n={g.change} />}
+              </div>
+            ))}
+          </div>
+        )}
         <ul className="space-y-2.5">
           {top.map((r) => {
-            const inTarget = geo && inTargetMarket(r.value)
-            const share = r.isCount && total ? r.n / total : r.isCount ? null : r.n / 100
+            const target = isTarget(r.value)
+            const s = share(r)
+            const c = growth ? change(r) : null
             return (
               <li key={r.value} className="text-sm">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className={cn('truncate', inTarget && 'font-semibold')}>
+                  <span className={cn('truncate', target && 'font-semibold')}>
                     {r.value}
-                    {inTarget && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Target market</span>}
+                    {target && (
+                      <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Target</span>
+                    )}
                   </span>
                   <span className="shrink-0 tabular-nums text-muted-foreground">
                     {r.isCount ? fmtNumber(r.n) : `${r.n}%`}
-                    {share != null && r.isCount && <span className="ml-2 inline-block w-12 text-right">{fmtPct(share)}</span>}
+                    {s != null && r.isCount && <span className="ml-2 inline-block w-12 text-right">{fmtPct(s)}</span>}
+                    {growth && <Change n={c} />}
                   </span>
                 </div>
                 <div className="mt-1 h-1.5 rounded-full bg-muted">
-                  <div className={cn('h-1.5 rounded-full', inTarget ? 'bg-primary' : 'bg-[var(--chart-current)] opacity-60')} style={{ width: `${(r.n / max) * 100}%` }} />
+                  <div className={cn('h-1.5 rounded-full', target ? 'bg-primary' : 'bg-[var(--chart-current)] opacity-60')} style={{ width: `${(r.n / max) * 100}%` }} />
                 </div>
               </li>
             )
@@ -118,11 +184,26 @@ export function Demographics({ snapshot, noun }: { snapshot: PageAudienceSnapsho
             {marketRanks(
               rows.map((r) => r.value),
               noun,
-            )}{' '}
-            Country totals are aggregated from LinkedIn regions. LinkedIn reports only the largest regions, so smaller countries are undercounted.
+            )}
+            {!now.exactCountries && ' Country totals are aggregated from LinkedIn regions. LinkedIn reports only the largest regions, so smaller countries are undercounted.'}
+          </p>
+        )}
+        {active === 'industry' && industries() && snapshot.shares.industry_share != null && (
+          <p className="mt-4 text-xs text-muted-foreground">
+            {fmtPct(snapshot.shares.industry_share)} of {noun} are in {industries()}
+            {since?.shares.industry_share != null && growth && ` (${fmtPct(since.shares.industry_share)} on ${sinceLabel})`}. LinkedIn lists the top 100 industries.
           </p>
         )}
       </CardContent>
     </Card>
+  )
+}
+
+/** "+12" / "−3" / "0" next to a number; a dash when there's nothing to compare with */
+function Change({ n }: { n: number | null }) {
+  return (
+    <span className={cn('ml-2 inline-block w-12 text-right text-xs', n == null ? 'text-muted-foreground' : n > 0 ? 'text-good-fg' : n < 0 ? 'text-bad-fg' : 'text-muted-foreground')}>
+      {n == null ? '–' : n > 0 ? `+${fmtNumber(n)}` : n < 0 ? `−${fmtNumber(-n)}` : '0'}
+    </span>
   )
 }

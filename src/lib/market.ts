@@ -43,6 +43,12 @@ export const inTargetMarket = (location: string) => {
   return current.location_keywords.some((k) => v.includes(k))
 }
 
+/** Whether a LinkedIn industry ("Primary and Secondary Education") is a target industry; false when every industry is */
+export const inTargetIndustry = (industry: string) => {
+  const v = industry.toLowerCase()
+  return current.industry_keywords.some((k) => v.includes(k))
+}
+
 /** The company's name, or "the company" */
 export const companyName = () => current.company_name || 'the company'
 

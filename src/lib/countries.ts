@@ -26,3 +26,6 @@ export const COUNTRIES: { iso: string; name: string; code: string }[] = [
   { iso: 'SG', name: 'Singapore', code: '65' },
 ]
 export const GULF = 6 // the first six rows, shown as their own group
+
+/** Groups of countries offered as one choice ("add the GCC") and totalled together in country breakdowns */
+export const REGIONS: { name: string; countries: string[] }[] = [{ name: 'GCC', countries: COUNTRIES.slice(0, GULF).map((c) => c.name) }]

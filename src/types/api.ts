@@ -613,7 +613,8 @@ export interface AudienceStats {
 }
 
 export interface PageAudienceRow {
-  dimension: Dimension
+  /** 'country': LinkedIn's exact per-country counts, stored by the API sync */
+  dimension: Dimension | 'country'
   value: string
   count: number | null
   pct: number | null

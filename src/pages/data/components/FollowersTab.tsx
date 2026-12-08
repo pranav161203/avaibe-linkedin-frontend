@@ -8,9 +8,12 @@ import type { TabProps } from '../types'
 import { place } from '@/lib/market'
 
 export function FollowersTab({ accountId, daily, win, stats, dates, compareLabel, posts }: TabProps) {
-  const { latest, before } = useSnapshots(accountId, 'followers')
+  const { latest, before, start } = useSnapshots(accountId, 'followers', win.from)
+  const exact = !!latest?.rows.some((r) => r.dimension === 'country')
+  // Exact country counts and estimates from top places aren't compared with each other
+  const sameKind = exact === !!before?.rows.some((r) => r.dimension === 'country')
   const uaeNow = latest?.total != null && latest.shares.target_share != null ? Math.round(latest.total * latest.shares.target_share) : null
-  const uaeBefore = before?.total != null && before.shares.target_share != null ? Math.round(before.total * before.shares.target_share) : null
+  const uaeBefore = sameKind && before?.total != null && before.shares.target_share != null ? Math.round(before.total * before.shares.target_share) : null
   const asOf = latest ? `As of ${format(parseISO(latest.as_of), 'd MMM')}` : 'Import or record follower demographics'
 
   return (
@@ -21,7 +24,7 @@ export function FollowersTab({ accountId, daily, win, stats, dates, compareLabel
         items={[
           { label: 'Total followers', value: latest?.total ?? null, prev: before?.total ?? null, hint: asOf },
           { label: 'New followers', value: stats.cur.new_followers, prev: stats.prev?.new_followers },
-          { label: `Followers in ${place()} (est.)`, value: uaeNow, prev: uaeBefore, hint: latest ? `Total × share in ${place()}` : undefined },
+          { label: `Followers in ${place()}${exact ? '' : ' (est.)'}`, value: uaeNow, prev: uaeBefore, hint: latest && !exact ? `Total × share in ${place()}` : undefined },
           {
             label: 'Decision-makers',
             value: latest?.shares.decision_maker_share ?? null,
@@ -32,7 +35,7 @@ export function FollowersTab({ accountId, daily, win, stats, dates, compareLabel
         ]}
       />
       <MetricsChart daily={daily} from={win.from} to={win.to} metrics={FOLLOWER_METRICS} posts={posts} param="fm" title="Follower growth" />
-      <Demographics snapshot={latest} noun="followers" />
+      <Demographics snapshot={latest} since={start} noun="followers" />
     </div>
   )
 }
