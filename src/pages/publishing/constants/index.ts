@@ -10,6 +10,9 @@ export const STATUS: Record<PlannedStatus, { label: string; cls: string }> = {
 /** An approved post whose time has come */
 export const DUE_BADGE = { label: 'Due: post on LinkedIn', cls: 'bg-warn/15 text-warn-fg border-warn/40' }
 
+/** The app posts it by itself at its planned time */
+export const SCHEDULED_BADGE = { label: 'Scheduled', cls: 'bg-info/10 text-info-fg border-info/30' }
+
 export const STATUS_FILTERS: { value: string; label: string; test: (p: PlannedPost) => boolean }[] = [
   { value: 'all', label: 'All', test: () => true },
   { value: 'action', label: 'Needs action', test: needsAction },

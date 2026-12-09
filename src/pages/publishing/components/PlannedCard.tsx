@@ -7,13 +7,13 @@ import { Button } from '@/components/ui/button'
 import { PostRef } from '@/components/common'
 import { useTz } from '@/context/timezone'
 import { getPlannedImageUrl, type PlannedPost, POST_GOALS } from '@/lib/api'
-import { dueNow, PLANNED_FORMAT_LABELS, POST_NOW_FORMATS } from '@/lib/publishing'
+import { autoPosting, dueNow, PLANNED_FORMAT_LABELS, POST_NOW_FORMATS } from '@/lib/publishing'
 import { PostNowDialog } from '@/components/PostNowDialog'
 import { useCanPostNow, usePublishPlanned } from '@/hooks/linkedin'
 import { ApproveDialog } from './ApproveDialog'
 import { FormatSummary } from './FormatSummary'
 import { MarkPostedDialog } from './MarkPostedDialog'
-import { DUE_BADGE, STATUS } from '../constants'
+import { DUE_BADGE, SCHEDULED_BADGE, STATUS } from '../constants'
 import { copyText } from '../utils'
 import { useApprovePlannedPost, useDeletePlannedPost, useUnapprovePlannedPost } from '@/pages/publishing/queries'
 
@@ -40,16 +40,18 @@ export function PlannedCard({
   const unapprove = useUnapprovePlannedPost(accountId, p.id)
   const remove = useDeletePlannedPost(accountId, p.id)
   const due = dueNow(p)
-  const badge = due ? DUE_BADGE : STATUS[p.status]
+  const badge = due ? DUE_BADGE : autoPosting(p) ? SCHEDULED_BADGE : STATUS[p.status]
 
-  const onApprove = (now: boolean) =>
-    approve.mutate(now, {
+  const onApprove = (now: boolean, auto: boolean) =>
+    approve.mutate({ now, auto }, {
       onSuccess: () => {
         setReviewing(false)
+        const when = p.scheduled_at ? `${tz.weekday(p.scheduled_at)} ${tz.dual(p.scheduled_at)}` : ''
         if (now) {
           copyText(p.caption)
           toast.success('Text copied. After posting on LinkedIn, select Mark as posted.', { duration: 8000 })
-        } else toast.success(`Approved for ${tz.weekday(p.scheduled_at!)} ${tz.dual(p.scheduled_at!)}. A reminder will appear then.`, { duration: 8000 })
+        } else if (auto) toast.success(`Scheduled. The app posts it on LinkedIn at ${when}.`, { duration: 8000 })
+        else toast.success(`Approved for ${when}. A reminder will appear then.`, { duration: 8000 })
       },
       onError: (e) => toast.error(e.message),
     })
@@ -151,6 +153,10 @@ export function PlannedCard({
         </div>
       </div>
 
+      {p.status === 'approved' && p.publish_error && (
+        <p className="mt-3 rounded-xl bg-bad/10 px-3 py-2 text-xs text-bad-fg">Not posted automatically: {p.publish_error}</p>
+      )}
+
       <div className="mt-3 flex gap-4">
         {p.has_image && (
           <img src={getPlannedImageUrl(p.id, p.approved_at ?? p.id.toString())} alt={p.image_alt ?? ''} className="size-24 shrink-0 rounded-md object-cover ring-1 ring-foreground/10" />
@@ -185,6 +191,7 @@ export function PlannedCard({
         p={p}
         accountName={accountName}
         busy={approve.isPending}
+        canAuto={postNow}
         onEdit={() => {
           setReviewing(false)
           onEdit()

@@ -500,6 +500,12 @@ export interface PlannedPost {
   cta: string | null
   keywords: string[]
   approved_at: string | null
+  /** Scheduled posting: the app posts it by itself at scheduled_at (text, image, link, poll on a connected page) */
+  auto_publish: boolean
+  /** Until then posting it is the app's job; after it, someone has to act */
+  auto_publish_until: string | null
+  /** Why a scheduled post didn't go out */
+  publish_error: string | null
   published_at: string | null
   linkedin_urn: string | null
   post_id: number | null

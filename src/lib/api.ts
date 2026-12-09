@@ -591,8 +591,9 @@ export async function deletePlannedPost(id: number): Promise<void> {
   await axiosAuth.delete(API_ENDPOINTS.PLANNER.PLANNED(id))
 }
 
-export async function plannedPostAction({ id, action, now }: { id: number; action: 'approve' | 'unapprove'; now?: boolean }): Promise<PlannedPost> {
-  const res = await axiosAuth.post(API_ENDPOINTS.PLANNER.POST_ACTION(id, action), now === undefined ? undefined : { now })
+/** Approve (now = it goes out now; auto = the app posts it at its planned time) or withdraw approval */
+export async function plannedPostAction({ id, action, now, auto }: { id: number; action: 'approve' | 'unapprove'; now?: boolean; auto?: boolean }): Promise<PlannedPost> {
+  const res = await axiosAuth.post(API_ENDPOINTS.PLANNER.POST_ACTION(id, action), action === 'approve' ? { now: !!now, auto: !!auto } : undefined)
   return res.data
 }
 

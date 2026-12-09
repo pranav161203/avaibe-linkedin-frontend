@@ -32,8 +32,8 @@ Ask the product owner first:
 
 - **Company pages only.** No founder or personal profile screens, labels or branches (`Account.kind` is `'company'`).
 - **Two roles:** Owner (`superadmin`) and Admin.
-- **Posting: company pages, Post now only** (text, image, link, poll; since 2026-12-08). Carousels and videos:
-  post by hand → Mark as posted. No scheduled auto-posting.
+- **Posting: company pages only** (text, image, link, poll): Post now (since 2026-12-08), or by itself at the
+  planned time when approved that way (since 2026-12-09). Carousels and videos: post by hand → Mark as posted.
 - **No sample-data, demo sign-in or local mode.**
 
 ## No dead code, no leftovers

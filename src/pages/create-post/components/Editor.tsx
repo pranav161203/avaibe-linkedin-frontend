@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { CalendarClock, ChevronRight, Eye, PenSquare, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -61,6 +62,10 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [confirmPost, setConfirmPost] = useState(false)
   const publish = usePublishPlanned(accountId)
   const postNow = useCanPostNow(accountId) && POST_NOW_FORMATS.includes(format)
+  // Scheduled posting: on by default when the app can post it and the time is ahead
+  const [autoOn, setAutoOn] = useState(true)
+  const ahead = !!scheduled && new Date(zonedInputToIso(scheduled, zone)).getTime() > Date.now()
+  const auto = postNow && ahead && autoOn
   const savePost = useSavePlannedPost(accountId)
   const [preview, setPreview] = useState(false)
   const over = caption.length > MAX_CHARS
@@ -100,6 +105,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
         removeImage: removeImage && !!initial?.has_image,
         media,
         approve: mode === 'schedule',
+        auto: mode === 'schedule' && auto,
       })
       if (mode === 'post') {
         try {
@@ -110,7 +116,8 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
           return navigate('/publishing')
         }
         toast.success(`Posted on ${accountName}. Its numbers appear in Data after the next sync.`, { duration: 8000 })
-      } else if (mode === 'schedule') toast.success('Approved. A reminder appears at the planned time to post it on LinkedIn.')
+      } else if (mode === 'schedule')
+        toast.success(auto ? 'Scheduled. The app posts it on LinkedIn at the planned time.' : 'Approved. A reminder appears at the planned time to post it on LinkedIn.')
       else toast.success(initial?.status === 'approved' ? 'Saved as a draft. It needs approval again.' : 'Draft saved')
       navigate(origin.to)
     } catch (e) {
@@ -261,6 +268,12 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
                   ? `= ${isoToZonedInput(zonedInputToIso(scheduled, zone), tz.company).replace('T', ' ')} ${zoneCity(tz.company)}`
                   : 'Leave empty to save as an unplanned draft.'}
               </p>
+              {postNow && ahead && (
+                <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm">
+                  <Checkbox checked={autoOn} onChange={(e) => setAutoOn(e.target.checked)} />
+                  Post automatically at this time when approved
+                </label>
+              )}
             </div>
 
             <PostingTimeHint accountId={accountId} scheduled={scheduled} zone={zone} onPick={setScheduled} />
@@ -286,7 +299,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
               {saving === 'draft' ? 'Saving…' : 'Save as draft'}
             </Button>
             <Button size="lg" variant={postNow ? 'outline' : 'default'} onClick={() => save('schedule')} disabled={!!saving}>
-              <CalendarClock /> {saving === 'schedule' ? 'Saving…' : 'Approve'}
+              <CalendarClock /> {saving === 'schedule' ? 'Saving…' : auto ? 'Schedule' : 'Approve'}
             </Button>
             {postNow && (
               <Button size="lg" onClick={() => setConfirmPost(true)} disabled={!!saving}>

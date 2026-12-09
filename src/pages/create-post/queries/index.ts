@@ -56,16 +56,18 @@ export interface SavePostArgs {
   removeImage?: boolean
   media?: File | null
   approve?: boolean
+  /** With approve: the app posts it by itself at its planned time */
+  auto?: boolean
 }
 
 export const useSavePlannedPost = (accountId: number) => {
   return useMutation({
-    mutationFn: async ({ id, body, image, removeImage, media, approve }: SavePostArgs) => {
+    mutationFn: async ({ id, body, image, removeImage, media, approve, auto }: SavePostArgs) => {
       let saved = id ? await updatePlannedPost({ id, body }) : await createPlannedPost(body)
       if (body.format === 'image' && removeImage) saved = await removePlannedImage(saved.id)
       if (body.format === 'image' && image) saved = await uploadPlannedImage({ id: saved.id, file: image })
       if ((body.format === 'carousel' || body.format === 'video') && media) saved = await uploadPlannedMedia({ id: saved.id, file: media })
-      if (approve) saved = await plannedPostAction({ id: saved.id, action: 'approve' })
+      if (approve) saved = await plannedPostAction({ id: saved.id, action: 'approve', auto })
       return saved
     },
     onSettled: () => invalidatePlanned(accountId),

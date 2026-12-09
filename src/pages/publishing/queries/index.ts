@@ -20,7 +20,7 @@ export const useGetPlannedPosts = (accountId: number | undefined) => {
 
 export const useApprovePlannedPost = (accountId: number, id: number) => {
   return useMutation({
-    mutationFn: (now: boolean) => plannedPostAction({ id, action: 'approve', now }),
+    mutationFn: ({ now, auto }: { now: boolean; auto: boolean }) => plannedPostAction({ id, action: 'approve', now, auto }),
     onSettled: () => invalidatePlanned(accountId),
   })
 }

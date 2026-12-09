@@ -15,10 +15,16 @@ export const DURATION_LABELS: Record<NonNullable<PlannedDetails['duration']>, st
 /** Formats the app posts itself (Post now); carousels and videos are posted by hand, then marked as posted */
 export const POST_NOW_FORMATS: PlannedFormat[] = ['text', 'image', 'article', 'poll']
 
-/** Approved and its planned time has come (or it has none): someone should post it on LinkedIn now. */
+/** Approved and its planned time has come (or it has none): someone should post it on LinkedIn now. A scheduled post
+ * is the app's job until shortly after its time; if it is still here then, the team has to act. */
 export function dueNow(p: PlannedPost): boolean {
-  return p.status === 'approved' && (!p.scheduled_at || new Date(p.scheduled_at).getTime() <= Date.now())
+  if (p.status !== 'approved') return false
+  if (p.auto_publish && p.auto_publish_until && new Date(p.auto_publish_until).getTime() > Date.now()) return false
+  return !p.scheduled_at || new Date(p.scheduled_at).getTime() <= Date.now()
 }
+
+/** The app will post it by itself at its planned time */
+export const autoPosting = (p: PlannedPost) => p.status === 'approved' && p.auto_publish && !dueNow(p)
 
 /** Waiting for the team: a draft to approve, or an approved post that is due. */
 export function needsAction(p: PlannedPost): boolean {
