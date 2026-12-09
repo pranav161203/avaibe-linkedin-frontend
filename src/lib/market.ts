@@ -40,7 +40,19 @@ export const deciders = () => `${industries() ? `${industries().toLowerCase()} `
 /** Whether a LinkedIn location value ("Dubai, United Arab Emirates") is in the target market */
 export const inTargetMarket = (location: string) => {
   const v = location.toLowerCase()
-  return current.location_keywords.some((k) => v.includes(k))
+  return current.location_keywords.some((k) => hasPlace(v, k))
+}
+
+/** Whether a lower-case location value names a place as whole words ("oman" is in "muscat, oman", not "romania") */
+export const hasPlace = (value: string, place: string) => {
+  const at = value.indexOf(place)
+  if (at < 0) return false
+  const word = /[\p{L}\p{N}]/u
+  // Every occurrence, until one stands as whole words
+  for (let i = at; i >= 0; i = value.indexOf(place, i + 1)) {
+    if (!word.test(value[i - 1] ?? ' ') && !word.test(value[i + place.length] ?? ' ')) return true
+  }
+  return false
 }
 
 /** Whether a LinkedIn industry ("Primary and Secondary Education") is a target industry; false when every industry is */

@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/context/auth'
 import type { AppSettings, BrandSettings, MarketSettings, SegmentSettings } from '@/lib/api'
-import { COUNTRIES, REGIONS } from '@/lib/countries'
-import { COUNTRY_OPTIONS, INDUSTRIES } from '@/lib/markets'
+import { REGIONS } from '@/lib/countries'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { COUNTRY_OPTIONS, INDUSTRIES, MAX_TARGET_COUNTRIES } from '@/lib/markets'
 import { SEGMENT_FIELDS } from '../constants'
 import { useGetMyCompany, useSaveSettings } from '@/pages/settings/queries'
 import { SaveBar, SettingRow, SettingRows } from './SettingsForm'
@@ -22,9 +23,6 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 /** "abu dhabi" -> "Abu Dhabi" */
 const title = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase())
 const clean = (list: string[]) => list.map((s) => s.trim()).filter(Boolean)
-/** A region's countries as country codes ("GCC" → AE, SA, QA, KW, BH, OM) */
-const ISO = new Map(COUNTRIES.map((c) => [c.name, c.iso]))
-const regionCodes = (countries: string[]) => countries.map((n) => ISO.get(n)!).filter(Boolean)
 
 /** What Claude and the analytics know about the brand and who it reaches: the brand kit, the market's targets and the
  * keywords that sort followers into groups. One save for all three. */
@@ -130,23 +128,31 @@ export function BrandAudienceTab({ settings }: { settings: AppSettings }) {
                 searchLabel="Search country"
                 disabled={!isOwner}
               />
-              {isOwner &&
-                REGIONS.map((g) => {
-                  const codes = regionCodes(g.countries)
-                  if (codes.every((c) => targets.target_countries.includes(c))) return null
-                  return (
-                    <Button
-                      key={g.name}
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="rounded-full"
-                      onClick={() => t('target_countries')([...new Set([...targets.target_countries, ...codes])])}
-                    >
-                      <Plus /> Add {g.name} ({codes.length} countries)
-                    </Button>
-                  )
-                })}
+              {isOwner && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger render={<Button type="button" size="sm" variant="outline" className="rounded-full" />}>
+                    <Plus /> Add a region
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-72">
+                    {REGIONS.map((g) => {
+                      const missing = g.codes.filter((c) => !targets.target_countries.includes(c))
+                      const room = MAX_TARGET_COUNTRIES - targets.target_countries.length
+                      return (
+                        <DropdownMenuItem
+                          key={g.name}
+                          disabled={!missing.length || missing.length > room}
+                          onClick={() => t('target_countries')([...targets.target_countries, ...missing])}
+                        >
+                          <span className="flex-1">{g.name}</span>
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {!missing.length ? 'Added' : missing.length > room ? `${MAX_TARGET_COUNTRIES}-country limit` : `${g.codes.length} countries`}
+                          </span>
+                        </DropdownMenuItem>
+                      )
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </div>
           </SettingRow>
           <SettingRow label="Industries" htmlFor="reach_industries" note="Empty means all industries.">

@@ -24,7 +24,9 @@ type Row = { value: string; n: number; isCount: boolean }
 type Order = 'size' | 'growth'
 
 /** A place LinkedIn lists as a country on its own ("India") is that country */
-const COUNTRY_NAMES = new Map(COUNTRIES.map((c) => [c.name.toLowerCase(), c.name]))
+const COUNTRY_NAMES = new Map(COUNTRIES.flatMap((c) => [c.name, ...(c.aka ?? [])].map((n) => [n.toLowerCase(), c.name])))
+/** A country name LinkedIn uses (any of its names) → its ISO code, to total countries into regions */
+const COUNTRY_CODES = new Map(COUNTRIES.flatMap((c) => [c.name, ...(c.aka ?? [])].map((n) => [n.toLowerCase(), c.iso])))
 
 /** One snapshot's rows by dimension. Countries come from LinkedIn's exact per-country counts when the snapshot has them
  * (API sync); otherwise they are rolled up from LinkedIn's top places ("Greater Delhi Area, India" → India). */
@@ -98,12 +100,12 @@ export function Demographics({ snapshot, since, noun }: { snapshot: PageAudience
   const max = Math.max(1, ...top.map((r) => r.n))
 
   // Regions that hold a target country, totalled from the countries listed ("GCC: 3,120 followers")
-  const targets = new Set(market().target_country_names.map((n) => n.toLowerCase()))
+  const targets = new Set(market().target_countries)
   const regions =
     active === 'country' && now.exactCountries
-      ? REGIONS.filter((g) => g.countries.some((c) => targets.has(c.toLowerCase()))).map((g) => {
-          const names = new Set(g.countries.map((c) => c.toLowerCase()))
-          const sum = (list: Row[]) => list.filter((r) => names.has(r.value.toLowerCase())).reduce((s, r) => s + r.n, 0)
+      ? REGIONS.filter((g) => g.codes.some((c) => targets.has(c))).map((g) => {
+          const codes = new Set(g.codes)
+          const sum = (list: Row[]) => list.filter((r) => codes.has(COUNTRY_CODES.get(r.value.toLowerCase()) ?? '')).reduce((s, r) => s + r.n, 0)
           return { name: g.name, n: sum(rows), change: growth ? sum(rows) - sum(then.groups.get('country') ?? []) : null }
         })
       : []
@@ -143,11 +145,13 @@ export function Demographics({ snapshot, since, noun }: { snapshot: PageAudience
         {regions.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-2">
             {regions.map((g) => (
-              <div key={g.name} className="rounded-lg border bg-primary/5 px-3 py-2 text-sm">
+              <div key={g.name} className="flex flex-wrap items-baseline gap-x-2 rounded-lg border bg-primary/5 px-3 py-2 text-sm">
                 <span className="font-semibold">{g.name}</span>
-                <span className="ml-2 tabular-nums">{fmtNumber(g.n)}</span>
-                {share(g) != null && <span className="ml-2 tabular-nums text-muted-foreground">{fmtPct(share(g)!)}</span>}
-                {g.change != null && <Change n={g.change} />}
+                <span className="whitespace-nowrap tabular-nums">
+                  {fmtNumber(g.n)}
+                  {share(g) != null && <span className="ml-2 text-muted-foreground">{fmtPct(share(g)!)}</span>}
+                  {g.change != null && <Change n={g.change} />}
+                </span>
               </div>
             ))}
           </div>
@@ -160,10 +164,10 @@ export function Demographics({ snapshot, since, noun }: { snapshot: PageAudience
             return (
               <li key={r.value} className="text-sm">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className={cn('truncate', target && 'font-semibold')}>
-                    {r.value}
+                  <span className={cn('flex min-w-0 items-baseline', target && 'font-semibold')}>
+                    <span className="truncate">{r.value}</span>
                     {target && (
-                      <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Target</span>
+                      <span className="ml-2 shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Target</span>
                     )}
                   </span>
                   <span className="shrink-0 tabular-nums text-muted-foreground">

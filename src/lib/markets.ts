@@ -16,6 +16,10 @@ export const INDUSTRIES: { value: string; label: string }[] = [
   { value: 'energy', label: 'Energy' },
 ]
 
-export const CURRENCIES = ['AED', 'AUD', 'BDT', 'BHD', 'CAD', 'EGP', 'EUR', 'GBP', 'INR', 'JOD', 'KWD', 'LBP', 'LKR', 'NPR', 'OMR', 'PHP', 'PKR', 'QAR', 'SAR', 'SGD', 'USD']
+/** Every offered country's currency, plus the common ones for international deals (as the server's CURRENCIES) */
+export const CURRENCIES = [...new Set([...COUNTRIES.map((c) => c.currency), 'USD', 'EUR', 'GBP'])].sort()
 
 export const COUNTRY_OPTIONS = COUNTRIES.map((c) => ({ value: c.iso, label: c.name, hint: c.iso }))
+
+/** Most target countries a company can set (as the server's MAX_TARGET_COUNTRIES): room for a whole region */
+export const MAX_TARGET_COUNTRIES = 30

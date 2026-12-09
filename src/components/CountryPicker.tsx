@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Check, ChevronDown, Search } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { COUNTRIES, GULF } from '@/lib/countries'
+import { COUNTRIES } from '@/lib/countries'
 import { cn } from '@/lib/utils'
 
 /** A country (ISO code, e.g. "AE"), picked from a searchable list in the app's style.
@@ -24,7 +24,7 @@ export function CountryPicker({
   const dial = variant === 'dial'
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const current = COUNTRIES.find((c) => c.iso === value) ?? (dial ? COUNTRIES[0] : undefined)
+  const current = COUNTRIES.find((c) => c.iso === value)
   const q = query.trim().toLowerCase().replace(/^\+/, '')
   const matches = useMemo(
     () => (q ? COUNTRIES.filter((c) => c.name.toLowerCase().includes(q) || c.iso.toLowerCase() === q || (dial && c.code.startsWith(q))) : COUNTRIES),
@@ -113,15 +113,8 @@ export function CountryPicker({
         <div className={cn('overflow-y-auto p-1.5', dial ? 'max-h-72' : 'max-h-64')}>
           {matches.length === 0 ? (
             <p className="px-2.5 py-6 text-center text-sm text-muted-foreground">No country matches “{query}”.</p>
-          ) : q ? (
-            <ul>{matches.map(row)}</ul>
           ) : (
-            <>
-              <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Gulf</p>
-              <ul>{COUNTRIES.slice(0, GULF).map(row)}</ul>
-              <p className="mt-1 border-t px-2.5 pt-2.5 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Other countries</p>
-              <ul>{COUNTRIES.slice(GULF).map(row)}</ul>
-            </>
+            <ul>{matches.map(row)}</ul>
           )}
         </div>
       </PopoverContent>

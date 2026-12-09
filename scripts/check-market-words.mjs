@@ -6,7 +6,7 @@ import { join, relative, sep } from 'node:path'
 
 const WORDS = /\b(UAE|Asia\/Dubai|AED)\b/
 const ALLOWED = {
-  'src/lib/markets.ts': 'the currency list the Market tab offers',
+  'src/lib/countries.ts': 'the country list: names, dialling codes and currencies of every country offered',
 }
 
 const files = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : [join(dir, f)]))
