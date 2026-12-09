@@ -31,16 +31,13 @@ export function dayAdvice(day: string, items: CalendarItem[], data: CalendarData
       text: `Public holiday in ${holiday.country} (${holiday.title}${holiday.status === 'expected' ? ', date expected' : ''}). Most decision-makers there are unavailable. Avoid business posts; a short greeting is appropriate.`,
     })
   } else if (offDay) {
-    lines.push({ tone: 'quiet', text: 'Weekend. Business posts typically perform better on working days.' })
+    lines.push({ tone: 'quiet', text: 'Weekend: not one of your work days.' })
   }
   if (ramadan) {
     lines.push({
       tone: 'note',
       text: 'Ramadan: shorter working hours and later evening activity. The usual best time may not apply; consider testing an evening slot.',
     })
-  }
-  if (d.getDay() === 5 && !holiday && market.target_countries.includes('AE')) {
-    lines.push({ tone: 'note', text: 'Friday: a shorter working day in the Emirates, with prayers around midday.' })
   }
   if (elsewhere) {
     lines.push({
@@ -49,7 +46,7 @@ export function dayAdvice(day: string, items: CalendarItem[], data: CalendarData
     })
   }
   if (summer && !holiday) {
-    lines.push({ tone: 'note', text: `Summer in ${summer.country}: activity is typically lower due to travel. Compare results with other summer posts.` })
+    lines.push({ tone: 'note', text: `Summer in ${summer.country}. Compare results with other summer posts.` })
   }
   if (t.ready && adv) {
     for (const key of adv.labels) {

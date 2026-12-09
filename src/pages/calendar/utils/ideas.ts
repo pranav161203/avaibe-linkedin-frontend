@@ -36,7 +36,7 @@ function eventIdea(item: CalendarItem, daysAway: number): Idea | null {
       return /school/i.test(t) && market().target_industries.includes('education')
         ? { topic: 'LMS', format: 'carousel', title: `Using the ${t.toLowerCase()} to get school systems ready`, why: `${t}: school leaders plan ahead in breaks.` }
         : /ramadan/i.test(t)
-          ? { topic: t, format: 'image', title: 'Ramadan Kareem from the team, with a note on reduced hours', why: 'Ramadan: a respectful tone; business posts do better after iftar time.' }
+          ? { topic: t, format: 'image', title: 'Ramadan Kareem from the team, with a note on reduced hours', why: 'Ramadan: keep the tone respectful.' }
           : { topic: t, format: 'text', title: `What ${t.toLowerCase()} means for your business systems`, why: `${t}: relevant to how companies work right now.` }
     case 'business':
       return { topic: t, format: 'text', title: `${t}: how the right software takes the stress out`, why: `Business date${soon}: a timely, practical reminder.` }
@@ -47,18 +47,21 @@ function eventIdea(item: CalendarItem, daysAway: number): Idea | null {
 
 const FORMAT_MAP: Record<string, PlannedFormat> = { image: 'image', carousel: 'carousel', video: 'video', poll: 'poll', newsletter: 'article', text: 'text' }
 
-function bestFormat(posts: CalendarPost[], accountId: number): { format: PlannedFormat; lift: number } | null {
+/** Posts of a format needed before the calendar names it as doing well */
+const FORMAT_MIN_POSTS = 3
+
+function bestFormat(posts: CalendarPost[], accountId: number): { format: PlannedFormat; lift: number; posts: number } | null {
   const by = new Map<string, number[]>()
   for (const p of posts) {
     if (p.account_id !== accountId || p.vs_typical == null) continue
     by.set(p.format, [...(by.get(p.format) ?? []), p.vs_typical])
   }
-  let best: { format: PlannedFormat; lift: number } | null = null
+  let best: { format: PlannedFormat; lift: number; posts: number } | null = null
   for (const [f, v] of by) {
-    if (v.length < 2 || !FORMAT_MAP[f]) continue
+    if (v.length < FORMAT_MIN_POSTS || !FORMAT_MAP[f]) continue
     const s = [...v].sort((a, b) => a - b)
     const med = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2
-    if (med > 1.1 && (!best || med > best.lift)) best = { format: FORMAT_MAP[f], lift: med }
+    if (med > 1.1 && (!best || med > best.lift)) best = { format: FORMAT_MAP[f], lift: med, posts: v.length }
   }
   return best
 }
@@ -80,7 +83,7 @@ export function dayIdeas(day: string, items: CalendarItem[], posts: CalendarPost
   const best = bestFormat(posts, accountId)
   if (best) {
     theme.format = best.format
-    theme.why = `${theme.why}. ${PLANNED_FORMAT_LABELS[best.format]} posts have done ${best.lift.toFixed(1)}× your typical post lately.`
+    theme.why = `${theme.why}. ${best.posts} ${PLANNED_FORMAT_LABELS[best.format].toLowerCase()} posts had a median of ${best.lift.toFixed(1)}× your typical post.`
   }
   ideas.push(theme)
   return ideas
