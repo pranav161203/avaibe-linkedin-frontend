@@ -2,7 +2,7 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { ApiError } from './api-error'
 import API_ENDPOINTS from './api-config'
 
-export const BASE_URL = '/api'
+export const BASE_URL = '/api/v1'
 
 export const axiosAuth = axios.create({
   baseURL: BASE_URL,
