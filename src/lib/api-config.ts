@@ -18,7 +18,7 @@ const API_ENDPOINTS = {
     GET_RESET_CHECK: '/auth/password-reset/check',
     POST_RESET: '/auth/password-reset',
     /** A full-page redirect, not an XHR call */
-    MICROSOFT_URL: '/api/auth/microsoft',
+    MICROSOFT_URL: '/api/v1/auth/microsoft',
   },
   TEAM: {
     GET_TEAM: '/team',
