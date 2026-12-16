@@ -1023,3 +1023,43 @@ export type PostChatBody = {
   web_search?: boolean
 }
 export type PostChatRun = Omit<PostAssistRun, 'result'> & { result: ChatTurn }
+
+// ---- News page (GET /news/topics, GET /news)
+export type NewsScope = 'world' | 'market'
+export interface NewsTopic {
+  key: string
+  label: string
+  /** Read from worldwide feeds only: no market version */
+  worldwide_only: boolean
+}
+export interface NewsTopics {
+  topics: NewsTopic[]
+  /** The company's target market ("United Arab Emirates"); null when it has no target countries */
+  market_label: string | null
+}
+export interface NewsArticle {
+  title: string
+  url: string
+  /** The publisher's name */
+  source: string
+  published_at: string | null
+  summary: string
+  image: string | null
+  /** Which of our sources found it */
+  provider: string
+}
+export interface NewsSourceState {
+  key: string
+  name: string
+  count: number
+  ok: boolean
+  /** Why it brought nothing this time (limit reached, not available) */
+  note: string | null
+  updated_at: string | null
+}
+export interface NewsList {
+  topic: string
+  scope: NewsScope
+  articles: NewsArticle[]
+  sources: NewsSourceState[]
+}

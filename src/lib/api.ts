@@ -58,6 +58,9 @@ import type {
   PostChatBody,
   PostChatRun,
   SettingsSection,
+  NewsList,
+  NewsScope,
+  NewsTopics,
 } from '@/types/api'
 
 export * from '@/types/api'
@@ -631,3 +634,14 @@ export function getPlannedMediaUrl(id: number): string {
   return `${BASE_URL}${API_ENDPOINTS.PLANNER.MEDIA(id)}`
 }
 
+
+// ---- News page
+export async function getNewsTopics(): Promise<NewsTopics> {
+  const res = await axiosAuth.get(API_ENDPOINTS.NEWS.GET_TOPICS)
+  return res.data
+}
+
+export async function getNews(topic: string, scope: NewsScope): Promise<NewsList> {
+  const res = await axiosAuth.get(API_ENDPOINTS.NEWS.GET_NEWS, { params: { topic, scope } })
+  return res.data
+}

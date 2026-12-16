@@ -30,6 +30,7 @@ export function AppRoutes() {
             <Route path="publishing" element={<P.PublishingPage />} />
             <Route path="create" element={<P.CreatePostPage />} />
             <Route path="create/:id" element={<P.CreatePostPage />} />
+            <Route path="news" element={<P.NewsPage />} />
 
             <Route path="brand/suggestions" element={<Navigate to="/suggestions?area=brand" replace />} />
             <Route path="brand/competitors" element={<P.CompetitorsPage />} />
