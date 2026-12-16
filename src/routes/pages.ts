@@ -12,6 +12,7 @@ export const SuggestionsPage = lazy(() => import('@/pages/suggestions/Suggestion
 export const CalendarPage = lazy(() => import('@/pages/calendar/CalendarPage').then((m) => ({ default: m.CalendarPage })))
 export const PublishingPage = lazy(() => import('@/pages/publishing/PublishingPage').then((m) => ({ default: m.PublishingPage })))
 export const CreatePostPage = lazy(() => import('@/pages/create-post/CreatePostPage').then((m) => ({ default: m.CreatePostPage })))
+export const NewsPage = lazy(() => import('@/pages/news/NewsPage').then((m) => ({ default: m.NewsPage })))
 
 export const KnowledgePage = lazy(() => import('@/pages/brand/KnowledgePage').then((m) => ({ default: m.KnowledgePage })))
 export const CompetitorsPage = lazy(() => import('@/pages/brand/CompetitorsPage').then((m) => ({ default: m.CompetitorsPage })))

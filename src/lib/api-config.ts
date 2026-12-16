@@ -115,6 +115,12 @@ const API_ENDPOINTS = {
     CSV_TEMPLATE: '/import/template',
     POST_LINKEDIN_EXPORT: '/import/linkedin-export',
   },
+  NEWS: {
+    /** The topics, the company's market label and which sources are on */
+    GET_TOPICS: '/news/topics',
+    /** Articles for one topic (?topic=&scope=world|market) */
+    GET_NEWS: '/news',
+  },
 } as const
 
 export default API_ENDPOINTS
