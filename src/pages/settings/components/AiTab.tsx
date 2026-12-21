@@ -46,9 +46,7 @@ export function AiTab() {
           )}
           <div className="min-w-0">
             <dt className="text-xs text-muted-foreground">Model</dt>
-            <dd className="mt-1 truncate font-mono text-xs" title={data.model}>
-              {data.model || '—'}
-            </dd>
+            <dd className="mt-1 font-mono text-xs break-words">{data.model || '—'}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Research</dt>
