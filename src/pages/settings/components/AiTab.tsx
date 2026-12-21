@@ -19,7 +19,7 @@ export function AiTab() {
         title="AI service"
         description="Generates ideas, trends, post reviews and chat answers. The API key is stored on the server and is never displayed."
       >
-        <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid gap-4 text-sm sm:grid-cols-3 lg:grid-cols-5">
           <div>
             <dt className="text-xs text-muted-foreground">Service</dt>
             <dd className="mt-1">{data.provider_label}</dd>
@@ -29,7 +29,7 @@ export function AiTab() {
             <dd className="mt-1">
               {data.configured ? (
                 <span className="inline-flex items-center gap-1.5 text-good-fg">
-                  <CheckCircle2 className="size-4" /> Connected {data.key_hint && <span className="text-muted-foreground">({data.key_hint})</span>}
+                  <CheckCircle2 className="size-4" /> Connected
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-serious-fg">
@@ -38,6 +38,12 @@ export function AiTab() {
               )}
             </dd>
           </div>
+          {data.key_hint && (
+            <div>
+              <dt className="text-xs text-muted-foreground">API key</dt>
+              <dd className="mt-1 font-mono text-xs">{data.key_hint}</dd>
+            </div>
+          )}
           <div className="min-w-0">
             <dt className="text-xs text-muted-foreground">Model</dt>
             <dd className="mt-1 truncate font-mono text-xs" title={data.model}>
