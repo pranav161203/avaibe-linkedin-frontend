@@ -32,7 +32,7 @@ export function Block({
 
 export function TextBox({ text }: { text: string }) {
   return (
-    <div className="relative rounded-lg bg-muted/40 px-4 py-3 pr-11 text-sm leading-relaxed whitespace-pre-wrap ring-1 ring-border">
+    <div className="relative rounded-lg bg-muted/40 px-4 py-3 pr-11 text-sm leading-relaxed break-words whitespace-pre-wrap ring-1 ring-border">
       {text}
       <button
         type="button"

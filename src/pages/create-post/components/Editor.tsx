@@ -151,7 +151,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
         </p>
       )}
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         <section className="flex flex-col overflow-hidden rounded-[1.8rem] bg-card">
           <header className="flex items-center gap-3 border-b px-6 py-4">
             <IconTile icon={PenSquare} />

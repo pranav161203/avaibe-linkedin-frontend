@@ -68,7 +68,8 @@ export async function copy(text: string) {
 
 export function assistantText(t: ChatTurn): string {
   const parts = [t.message]
-  if (t.questions.length) parts.push(t.questions.map((q) => `- ${q.question} (options: ${q.options.join(' / ')})`).join('\n'))
+  const q = t.questions[0] // the chat shows one question at a time
+  if (q) parts.push(`${q.question} (options: ${q.options.join(' / ')})`)
   if (t.draft_text) parts.push(`Proposed post:\n${t.draft_text}`)
   return parts.join('\n\n')
 }

@@ -63,7 +63,7 @@ export function AiPanel({
           <AnalyseMode accountId={accountId} draft={draft} visual={visual} onUseText={onUseText} onUsePoll={onUsePoll} getAttachment={getAttachment} />
         </div>
         <div className={cn(mode !== 'chat' && 'hidden')}>
-          <ChatMode accountId={accountId} draft={draft} onUseText={onUseText} getAttachment={() => getAttachment()} initialText={ask} />
+          <ChatMode key={accountId} accountId={accountId} draft={draft} onUseText={onUseText} getAttachment={() => getAttachment()} initialText={ask} />
         </div>
       </div>
     </section>
