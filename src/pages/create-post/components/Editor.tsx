@@ -40,9 +40,13 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
         ? { to: '/', label: 'Dashboard' }
         : from === 'suggestions'
           ? { to: '/suggestions', label: 'Suggestions' }
-          : { to: '/publishing', label: 'Publishing' }
+          : from === 'news'
+            ? { to: '/news', label: 'News' }
+            : { to: '/publishing', label: 'Publishing' }
   const [format, setFormat] = useState<PlannedFormat>(initial?.format ?? (formatParam && PLANNED_FORMATS.includes(formatParam) ? formatParam : 'text'))
-  const [details, setDetails] = useState<PlannedDetails>(initial?.details ?? {})
+  // A link post started from an article (News) arrives with the article's address
+  const linkParam = params.get('link')
+  const [details, setDetails] = useState<PlannedDetails>(initial?.details ?? (linkParam && /^https?:\/\//.test(linkParam) ? { link: linkParam } : {}))
   const setDetail = <K extends keyof PlannedDetails>(k: K, v: PlannedDetails[K]) => setDetails((d) => ({ ...d, [k]: v }))
   const [media, setMedia] = useState<File | null>(null)
 
