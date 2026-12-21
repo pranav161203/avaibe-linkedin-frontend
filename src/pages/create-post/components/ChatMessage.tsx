@@ -1,35 +1,13 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Copy, Globe, Newspaper, Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ChevronDown, ChevronUp, Globe, Newspaper } from 'lucide-react'
 import type { ChatTurn } from '@/lib/api'
-import { cn } from '@/lib/utils'
 import type { ChatSession } from '../hooks/useChatSession'
 import type { ChatEntry } from '../types'
-import { copy } from '../utils'
+import { AiMark } from './AiThinking'
+import { TextCard } from './TextCard'
 
 /** Ways to refine a draft, offered under the newest one; each sends its message straight away */
 const REFINE = ['Shorter', 'Stronger opening', 'More conversational', 'More formal']
-
-function Mark({ busy }: { busy?: boolean }) {
-  return <Sparkles className={cn('mt-0.5 size-4 shrink-0 text-primary', busy && 'animate-pulse')} />
-}
-
-/** While the AI answers: three dots and what it's doing */
-export function ChatPending({ label }: { label: string }) {
-  return (
-    <div className="flex gap-3" role="status">
-      <Mark busy />
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <span className="flex gap-1">
-          {[0, 150, 300].map((d) => (
-            <span key={d} className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60" style={{ animationDelay: `${d}ms` }} />
-          ))}
-        </span>
-        {label}
-      </div>
-    </div>
-  )
-}
 
 /** Where the research came from, as one quiet line of links */
 function Sources({ turn }: { turn: ChatTurn }) {
@@ -55,7 +33,8 @@ function Sources({ turn }: { turn: ChatTurn }) {
 /** A post the AI wrote. Earlier versions fold into one line so the newest one stands out. */
 function DraftCard({ text, latest, onUse }: { text: string; latest: boolean; onUse: (text: string) => void }) {
   const [open, setOpen] = useState(false)
-  if (!latest && !open)
+  if (latest) return <TextCard label="Draft" text={text} onUse={onUse} />
+  if (!open)
     return (
       <button
         type="button"
@@ -68,24 +47,17 @@ function DraftCard({ text, latest, onUse }: { text: string; latest: boolean; onU
       </button>
     )
   return (
-    <div className="overflow-hidden rounded-xl bg-muted/40 ring-1 ring-border">
-      <div className="flex items-center gap-1 border-b border-border/60 py-1.5 pr-1.5 pl-4">
-        {latest ? (
-          <span className="text-xs font-medium text-muted-foreground">Draft</span>
-        ) : (
-          <button type="button" onClick={() => setOpen(false)} className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
-            Earlier draft <ChevronUp className="size-3.5" />
-          </button>
-        )}
-        <button type="button" onClick={() => copy(text)} aria-label="Copy" className="ml-auto rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
-          <Copy className="size-3.5" />
+    <TextCard
+      label="Earlier draft"
+      text={text}
+      onUse={onUse}
+      primary={false}
+      header={
+        <button type="button" onClick={() => setOpen(false)} className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
+          Earlier draft <ChevronUp className="size-3.5" />
         </button>
-        <Button size="sm" variant={latest ? 'default' : 'ghost'} onClick={() => onUse(text)}>
-          Replace post
-        </Button>
-      </div>
-      <div className="px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap">{text}</div>
-    </div>
+      }
+    />
   )
 }
 
@@ -122,7 +94,7 @@ export function ChatMessage({ entry, latest, session, onUseText }: { entry: Chat
   const replies = !latest || session.pending ? null : question ? question.options : turn.draft_text ? REFINE : null
   return (
     <div className="flex gap-3">
-      <Mark />
+      <AiMark />
       <div className="min-w-0 flex-1 space-y-3">
         <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{turn.message}</p>
         <Sources turn={turn} />

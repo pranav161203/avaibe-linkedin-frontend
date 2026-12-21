@@ -60,7 +60,7 @@ export function AiPanel({
         )}
         {visual && mode === 'chat' && <VisualChip visual={visual} include={include} setInclude={setInclude} />}
         <div className={cn(mode !== 'analyse' && 'hidden')}>
-          <AnalyseMode accountId={accountId} draft={draft} visual={visual} onUseText={onUseText} onUsePoll={onUsePoll} getAttachment={getAttachment} />
+          <AnalyseMode key={accountId} accountId={accountId} draft={draft} visual={visual} onUseText={onUseText} onUsePoll={onUsePoll} getAttachment={getAttachment} />
         </div>
         <div className={cn(mode !== 'chat' && 'hidden')}>
           <ChatMode key={accountId} accountId={accountId} draft={draft} onUseText={onUseText} getAttachment={() => getAttachment()} initialText={ask} />

@@ -4,7 +4,8 @@ import { scrollWithin } from '@/lib/scroll'
 import { useChatSession } from '../hooks/useChatSession'
 import type { Draft } from '../types'
 import { ChatComposer } from './ChatComposer'
-import { ChatMessage, ChatPending } from './ChatMessage'
+import { AiThinking } from './AiThinking'
+import { ChatMessage } from './ChatMessage'
 import { ChatQuickActions } from './ChatQuickActions'
 
 /**
@@ -55,7 +56,7 @@ export function ChatMode({
         {entries.map((e) => (
           <ChatMessage key={e.id} entry={e} latest={e.id === lastId} session={session} onUseText={onUseText} />
         ))}
-        {pending && <ChatPending label={pendingLabel} />}
+        {pending && <AiThinking label={pendingLabel} />}
         <div ref={bottom} />
       </div>
       <ChatComposer session={session} placeholder={entries.length ? 'Ask for a change…' : hasText ? 'Or describe what you want…' : 'What’s the post about?'} />
