@@ -42,7 +42,7 @@ export function AiPanel({
     <section className="rounded-[1.8rem] bg-card">
       <header className="flex flex-wrap items-start gap-3 px-6 pt-5">
         <Sparkles className="mt-0.5 size-7 shrink-0 text-primary" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-56 flex-1">
           <h2 className="text-xl font-bold tracking-tight">AI suggestions</h2>
           <p className="text-sm text-muted-foreground">Review and improve the post with recommendations based on your data.</p>
         </div>
