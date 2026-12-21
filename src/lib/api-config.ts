@@ -77,7 +77,7 @@ const API_ENDPOINTS = {
     GET_SETTINGS: '/settings',
     PUT_SECTION: (section: string) => `/settings/${section}`,
     POST_RESET: (section: string) => `/settings/${section}/reset`,
-    GET_CLAUDE: '/settings/claude',
+    GET_AI: '/settings/ai',
   },
   SUGGESTIONS: {
     DECISIONS: '/suggestions/decisions',

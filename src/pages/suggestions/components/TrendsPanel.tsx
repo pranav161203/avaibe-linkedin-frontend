@@ -2,20 +2,21 @@
  * Suggestions → Brand: what's trending, from three places.
  *  1. Coming up: the app's own calendar (holidays, events, periods in your market) for the next 45 days. No key needed.
  *  2. Rising in your posts: topics whose posts beat that topic's usual impressions (7-day figures). No key needed.
- *  3. From the web: Claude with web search (news, industry, LinkedIn, culture, design, format and voice trends),
- *     each idea with its sources, use-by date, audience and risks. Needs the Claude key.
+ *  3. From the web (or, when the AI service can't search the web, from the News page's sources): news, industry,
+ *     LinkedIn, culture, design, format and voice trends, each idea with its sources, use-by date, audience and risks.
+ *     Needs the AI service.
  */
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { Bot, CalendarDays, ChevronDown, ChevronRight, Copy, ExternalLink, Globe, TrendingUp, TriangleAlert } from 'lucide-react'
+import { Bot, CalendarDays, ChevronDown, ChevronRight, Copy, ExternalLink, Globe, Newspaper, TrendingUp, TriangleAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { companyToday } from '@/lib/dates'
 import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
-import { CLAUDE_TIP, fmtNumber } from '@/lib/format'
+import { AI_TIP, fmtNumber } from '@/lib/format'
 import type { DecisionStatus, PlannedFormat, Post, TrendIdea, TrendType } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useGetCalendarItems } from '@/pages/calendar/queries'
@@ -165,7 +166,7 @@ function risingTopics(posts: Post[]) {
   return out.sort((a, b) => b.recent / b.usual - a.recent / a.usual)
 }
 
-/** 3. Claude with web search */
+/** 3. The AI with web search, or with the News sources */
 function FromTheWeb({ accountId }: { accountId: number }) {
   const auth = useAuth()
   const tz = useTz()
@@ -182,16 +183,21 @@ function FromTheWeb({ accountId }: { accountId: number }) {
   const busy = find.isPending || !!state?.running
   const limit = !!state && state.runs_today >= state.daily_limit
   const ageDays = run ? differenceInCalendarDays(new Date(), new Date(run.created_at)) : null
+  const news = state?.web_search === false
 
   return (
-    <Section icon={Globe} title="From the web" sub="Current trends identified by Claude, with sources">
+    <Section
+      icon={news ? Newspaper : Globe}
+      title={news ? 'From the news' : 'From the web'}
+      sub={news ? 'Current trends from your news sources, with links' : 'Current trends identified by AI, with sources'}
+    >
       {!state ? null : !state.configured ? (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-primary/30 bg-brand-soft/40 px-3 py-2 text-xs text-muted-foreground">
           <Bot className="size-4 text-brand-fg" />
           <span>
-            Available once Claude is connected with web search enabled ({' '}
-            <Link to="/settings?tab=claude" className="underline">
-              Settings → Claude
+            Available once the AI service is set up ({' '}
+            <Link to="/settings?tab=ai" className="underline">
+              Settings → AI
             </Link>
             ).
           </span>
@@ -209,13 +215,14 @@ function FromTheWeb({ accountId }: { accountId: number }) {
                 })
               }
             >
-              <Globe /> {busy ? 'Searching…' : run ? 'Find new trends' : 'Find trends'}
+              {news ? <Newspaper /> : <Globe />} {busy ? 'Searching…' : run ? 'Find new trends' : 'Find trends'}
             </Button>
           )}
           {run ? (
             <span>
               Last searched {tz.dual(run.created_at)}
-              {run.created_by && <> by {run.created_by}</>} · {run.result?.searches ?? 0} searches · about ${run.cost_usd.toFixed(2)}
+              {run.created_by && <> by {run.created_by}</>}
+              {run.result?.searches ? <> · {run.result.searches} searches</> : null} · about ${run.cost_usd.toFixed(2)}
               {ageDays != null && ageDays >= 4 && <b className="ml-1 font-medium text-foreground">· {ageDays} days old. Refresh recommended.</b>}
             </span>
           ) : (
@@ -284,8 +291,8 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
                 {idea.format}
               </Badge>
               {idea.confidence_pct != null && (
-                <Badge variant="outline" className="cursor-help tabular-nums" title={CLAUDE_TIP}>
-                  Claude’s estimate: {idea.confidence_pct}%
+                <Badge variant="outline" className="cursor-help tabular-nums" title={AI_TIP}>
+                  AI’s estimate: {idea.confidence_pct}%
                 </Badge>
               )}
             </span>

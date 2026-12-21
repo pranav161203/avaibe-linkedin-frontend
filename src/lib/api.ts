@@ -10,7 +10,7 @@ import type {
   CalendarItem,
   Checkpoint,
   CheckpointQ,
-  ClaudeStatus,
+  AiStatus,
   Decision,
   DecisionStatus,
   SuggestionRecord,
@@ -489,8 +489,8 @@ export async function resetSettings({ section }: { section: SettingsSection }): 
   return res.data
 }
 
-export async function getClaudeStatus(): Promise<ClaudeStatus> {
-  const res = await axiosAuth.get(API_ENDPOINTS.SETTINGS.GET_CLAUDE)
+export async function getAiStatus(): Promise<AiStatus> {
+  const res = await axiosAuth.get(API_ENDPOINTS.SETTINGS.GET_AI)
   return res.data
 }
 
@@ -563,7 +563,7 @@ export async function comparePosts(body: { account_id: number; post_ids: number[
   return res.data
 }
 
-export async function getPostChatStatus(accountId: number): Promise<{ configured: boolean; messages_today: number; daily_limit: number; session_limit: number }> {
+export async function getPostChatStatus(accountId: number): Promise<{ configured: boolean; web_search: boolean; messages_today: number; daily_limit: number; session_limit: number }> {
   const res = await axiosAuth.get(API_ENDPOINTS.AI.POST_CHAT, { params: { account_id: accountId } })
   return res.data
 }

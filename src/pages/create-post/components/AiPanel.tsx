@@ -54,7 +54,7 @@ export function AiPanel({
           <div className="flex gap-3 rounded-xl border border-warn/50 bg-warn/10 px-4 py-3 text-sm">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" />
             <span>
-              Claude is not connected, so AI suggestions are unavailable. All other features on this page remain available.
+              The AI service is not set up, so AI suggestions are unavailable. All other features on this page remain available.
             </span>
           </div>
         )}

@@ -1,7 +1,7 @@
 import { Bot, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { CompareExplanation } from '@/lib/api'
-import { CLAUDE_TIP } from '@/lib/format'
+import { AI_TIP } from '@/lib/format'
 
 export function AiWhy({ result, busy, configured, canRun, onRun }: { result?: CompareExplanation; busy: boolean; configured: boolean; canRun: boolean; onRun: () => void }) {
   return (
@@ -11,11 +11,11 @@ export function AiWhy({ result, busy, configured, canRun, onRun }: { result?: Co
       </h3>
       {!result ? (
         <>
-          <p className="text-xs text-muted-foreground">Claude analyses the full posts, including hooks, wording and timing, and explains the difference. Uses one AI run.</p>
+          <p className="text-xs text-muted-foreground">The AI analyses the full posts, including hooks, wording and timing, and explains the difference. Uses one AI run.</p>
           <Button size="sm" className="mt-3" onClick={onRun} disabled={!configured || !canRun || busy}>
             <Sparkles /> {busy ? 'Analysing…' : 'Ask AI why'}
           </Button>
-          {!configured && <p className="mt-2 text-[11px] text-muted-foreground">Available once Claude is configured.</p>}
+          {!configured && <p className="mt-2 text-[11px] text-muted-foreground">Available once the AI service is set up.</p>}
         </>
       ) : (
         <div className="space-y-3 text-sm">
@@ -24,7 +24,7 @@ export function AiWhy({ result, busy, configured, canRun, onRun }: { result?: Co
             {result.reasons.map((r) => (
               <li key={r.reason} className="flex gap-2">
                 {r.confidence_pct != null && (
-                  <span title={CLAUDE_TIP} className="mt-0.5 shrink-0 cursor-help rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums">
+                  <span title={AI_TIP} className="mt-0.5 shrink-0 cursor-help rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums">
                     {r.confidence_pct}%
                   </span>
                 )}
@@ -43,7 +43,7 @@ export function AiWhy({ result, busy, configured, canRun, onRun }: { result?: Co
             </div>
           )}
           {result.caveats.length > 0 && <p className="text-[11px] text-muted-foreground">{result.caveats.join(' ')}</p>}
-          <p className="text-[11px] text-muted-foreground">Percentages are Claude’s own estimates, not measurements.</p>
+          <p className="text-[11px] text-muted-foreground">Percentages are the AI’s own estimates, not measurements.</p>
         </div>
       )}
     </section>

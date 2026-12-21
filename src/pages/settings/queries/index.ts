@@ -8,7 +8,7 @@ import {
   deleteCompany,
   editPage,
   getAccounts,
-  getClaudeStatus,
+  getAiStatus,
   getLinkedIn,
   getLinkedInUsage,
   disconnectLinkedIn,
@@ -74,10 +74,10 @@ export const useGetSettings = () => {
   })
 }
 
-export const useGetClaudeStatus = () => {
+export const useGetAiStatus = () => {
   return useQuery({
-    queryKey: ['settings', 'claude'],
-    queryFn: getClaudeStatus,
+    queryKey: ['settings', 'ai'],
+    queryFn: getAiStatus,
   })
 }
 

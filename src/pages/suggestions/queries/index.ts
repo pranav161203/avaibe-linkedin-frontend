@@ -32,7 +32,7 @@ export const useFindTrends = (accountId: number) => {
     mutationFn: () => findTrends(accountId),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['trends', accountId] })
-      queryClient.invalidateQueries({ queryKey: ['settings', 'claude'] })
+      queryClient.invalidateQueries({ queryKey: ['settings', 'ai'] })
     },
   })
 }
@@ -85,7 +85,7 @@ export const useGenerateIdeas = (accountId: number) => {
     mutationFn: (focus: string | null) => generateIdeas({ account_id: accountId, focus }),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['ideas', accountId] })
-      queryClient.invalidateQueries({ queryKey: ['settings', 'claude'] })
+      queryClient.invalidateQueries({ queryKey: ['settings', 'ai'] })
     },
   })
 }

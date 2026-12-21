@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from 'sonner'
-import { Globe, MessagesSquare, RotateCcw, SendHorizontal, Sparkles, Type } from 'lucide-react'
+import { Globe, MessagesSquare, Newspaper, RotateCcw, SendHorizontal, Sparkles, Type } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/context/auth'
@@ -75,6 +75,7 @@ export function ChatMode({
   }, [accountId])
 
   const configured = status.data?.configured
+  const news = status.data?.web_search === false
   const leftToday = status.data ? status.data.daily_limit - status.data.messages_today : null
   const full = entries.length >= limit
   const canSend = configured && auth.can('admin') && !send.isPending && !full && leftToday !== 0
@@ -110,10 +111,10 @@ export function ChatMode({
               'inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ring-1 transition-colors',
               web ? 'bg-primary/10 text-primary ring-primary/30' : 'text-muted-foreground ring-border hover:bg-accent',
             )}
-            title="Include current news, events and public competitor pages (additional cost per message)"
+            title={news ? 'Include matching articles from your news sources' : 'Include current news, events and public competitor pages (additional cost per message)'}
           >
             <Checkbox checked={web} onChange={(ev) => setWeb(ev.target.checked)} />
-            <Globe className="size-3.5" /> Web search
+            {news ? <Newspaper className="size-3.5" /> : <Globe className="size-3.5" />} {news ? 'News' : 'Web search'}
           </label>
         </div>
         {leftToday != null && configured && <p className="mt-2 text-xs text-muted-foreground">{leftToday} messages left today</p>}
@@ -144,7 +145,15 @@ export function ChatMode({
                 {!!e.turn.sources?.length && (
                   <div className="rounded-xl bg-muted/30 px-3 py-2 text-xs">
                     <div className="mb-1 flex items-center gap-1.5 font-medium text-muted-foreground">
-                      <Globe className="size-3.5" /> Searched the web ({e.turn.searches ?? 0} {e.turn.searches === 1 ? 'search' : 'searches'}). Sources:
+                      {e.turn.searches ? (
+                        <>
+                          <Globe className="size-3.5" /> Searched the web ({e.turn.searches} {e.turn.searches === 1 ? 'search' : 'searches'}). Sources:
+                        </>
+                      ) : (
+                        <>
+                          <Newspaper className="size-3.5" /> From your news sources:
+                        </>
+                      )}
                     </div>
                     <ul className="space-y-0.5">
                       {e.turn.sources.map((s) => (

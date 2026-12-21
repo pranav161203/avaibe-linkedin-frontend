@@ -254,7 +254,7 @@ export interface AppSettings {
   market: MarketProfile
 }
 
-export interface ClaudeUsage {
+export interface AiUsage {
   month_start_local: string
   runs: number
   failed_runs: number
@@ -264,14 +264,18 @@ export interface ClaudeUsage {
   daily_limit_per_account: number
 }
 
-export interface ClaudeStatus {
+export interface AiStatus {
+  provider: 'anthropic' | 'openrouter'
+  provider_label: string
+  /** false: Trends and chat research read the News page's sources instead of searching the web */
+  web_search: boolean
   configured: boolean
   model: string
   daily_limit_per_account: number
   /** Owners only (null for everyone else) */
   key_hint: string | null
   /** Platform-wide usage and cost: owners only */
-  usage: ClaudeUsage | null
+  usage: AiUsage | null
 }
 
 export type IdeaType = 'post' | 'campaign' | 'outreach' | 'brand' | 'seo_aeo' | 'leads' | 'sales'
@@ -325,7 +329,7 @@ export interface Idea {
   boost: string
   risk: string
   confidence: Level
-  /** Claude's own estimate, 0-100 (older runs don't have it) */
+  /** The AI's own estimate, 0-100 (older runs don't have it) */
   confidence_pct?: number | null
   confidence_reason: string
   effort: Level
@@ -419,7 +423,7 @@ export interface Decision {
   updated_at: string
 }
 
-/** Brand trends from the web (Claude + web search), one run = a few ideas with their sources */
+/** Brand trends from the web or the News sources, one run = a few ideas with their sources */
 export type TrendType = 'industry' | 'policy' | 'news' | 'linkedin' | 'culture' | 'design' | 'format' | 'calendar' | 'voice'
 export interface TrendIdea {
   title: string
@@ -445,6 +449,8 @@ export interface TrendsRun extends Omit<IdeasRun, 'result'> {
 }
 export interface TrendsState {
   configured: boolean
+  /** false: trends come from the News page's sources, not a web search */
+  web_search: boolean
   latest: TrendsRun | null
   runs_today: number
   daily_limit: number

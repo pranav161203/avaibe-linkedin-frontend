@@ -1,6 +1,6 @@
 import type { SegmentSettings } from '@/lib/api'
 
-export const TABS = ['general', 'team', 'brand', 'performance', 'linkedin', 'claude'] as const
+export const TABS = ['general', 'team', 'brand', 'performance', 'linkedin', 'ai'] as const
 
 /** 0 = Monday ... 6 = Sunday, as the server stores work days */
 export const WEEKDAYS = [

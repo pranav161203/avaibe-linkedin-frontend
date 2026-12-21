@@ -117,7 +117,7 @@ export function ConfirmDelete({ title, busy, onCancel, onConfirm }: { title: str
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Delete “{title}”?</DialogTitle>
-          <DialogDescription>Claude will stop using this source immediately. This cannot be undone.</DialogDescription>
+          <DialogDescription>The AI will stop using this source immediately. This cannot be undone.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="ghost" onClick={onCancel}>

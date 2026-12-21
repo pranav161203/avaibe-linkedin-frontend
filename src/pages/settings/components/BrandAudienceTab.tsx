@@ -24,7 +24,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const title = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase())
 const clean = (list: string[]) => list.map((s) => s.trim()).filter(Boolean)
 
-/** What Claude and the analytics know about the brand and who it reaches: the brand kit, the market's targets and the
+/** What the AI and the analytics know about the brand and who it reaches: the brand kit, the market's targets and the
  * keywords that sort followers into groups. One save for all three. */
 export function BrandAudienceTab({ settings }: { settings: AppSettings }) {
   const { isOwner } = useAuth()
@@ -82,7 +82,7 @@ export function BrandAudienceTab({ settings }: { settings: AppSettings }) {
       <Section
         icon={Palette}
         title="About your brand"
-        description="What Claude knows about your company. Leave out passwords, personal data and confidential deals."
+        description="What the AI knows about your company. Leave out passwords, personal data and confidential deals."
       >
         <SettingRows>
           <SettingRow label="Company summary" htmlFor="brand_summary" note="What the company does, in a few sentences.">
@@ -104,7 +104,7 @@ export function BrandAudienceTab({ settings }: { settings: AppSettings }) {
           <SettingRow label="Proof points" note="Projects, clients and results. Say which need permission before naming.">
             <TagInput {...list('proof_points')} placeholder="Add a proof point" />
           </SettingRow>
-          <SettingRow label="Avoid" note="Claims or topics Claude must never suggest.">
+          <SettingRow label="Avoid" note="Claims or topics the AI must never suggest.">
             <TagInput {...list('avoid')} placeholder="Add something to avoid" />
           </SettingRow>
           <SettingRow label="Languages" htmlFor="brand_languages" note="Up to 5.">

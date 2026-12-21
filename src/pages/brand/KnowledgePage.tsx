@@ -1,6 +1,6 @@
 /**
- * Brand → Knowledge base: what Claude should know about the company (services, projects, case studies, policies).
- * Shared by the whole workspace. Each source is split into short passages ("chunks"); a Claude feature
+ * Brand → Knowledge base: what the AI should know about the company (services, projects, case studies, policies).
+ * Shared by the whole workspace. Each source is split into short passages ("chunks"); an AI feature
  * (Analyse, Chat, Ideas, Trends) is given only the few passages that match its task.
  */
 import { useState } from 'react'
@@ -36,7 +36,7 @@ export function KnowledgePage() {
       <PageHeader
         eyebrow="Brand"
         title="Knowledge base"
-        description="Company services, projects, case studies and policies for Claude to reference. Sources are split into passages, and only relevant passages are used for each task."
+        description="Company services, projects, case studies and policies for the AI to reference. Sources are split into passages, and only relevant passages are used for each task."
       />
 
       <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[1.4rem] bg-card px-5 py-3 text-sm">
@@ -65,7 +65,7 @@ export function KnowledgePage() {
             </div>
           ) : sources.length === 0 ? (
             <EmptyState icon={BookOpen}>
-              No sources added. Add a company profile, services, case studies or FAQs to ground Claude’s output.
+              No sources added. Add a company profile, services, case studies or FAQs to ground the AI’s output.
             </EmptyState>
           ) : (
             <ul className="divide-y">
@@ -135,7 +135,7 @@ export function KnowledgePage() {
   )
 }
 
-/** Type a question and see which passages Claude would be given */
+/** Type a question and see which passages the AI would be given */
 function TryQuestion({ accountId, accountName }: { accountId?: number; accountName?: string }) {
   const [text, setText] = useState('')
   const [q, setQ] = useState('')
@@ -143,7 +143,7 @@ function TryQuestion({ accountId, accountName }: { accountId?: number; accountNa
   return (
     <section className="rounded-[1.8rem] bg-card p-5">
       <h2 className="text-base font-semibold">Test retrieval</h2>
-      <p className="mt-0.5 mb-3 text-xs text-muted-foreground">Preview the passages Claude would receive for {accountName ?? 'this account'}. Matching is keyword-based.</p>
+      <p className="mt-0.5 mb-3 text-xs text-muted-foreground">Preview the passages the AI would receive for {accountName ?? 'this account'}. Matching is keyword-based.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault()

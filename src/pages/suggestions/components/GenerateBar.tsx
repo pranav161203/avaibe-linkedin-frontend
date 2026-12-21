@@ -19,7 +19,7 @@ export function GenerateBar({ accountId, state }: { accountId: number; state: Id
 
   const meta = latest && (
     <span>
-      Claude ideas from {tz.dual(latest.created_at)}
+      AI ideas from {tz.dual(latest.created_at)}
       {latest.created_by && <> · by {latest.created_by}</>}
     </span>
   )
@@ -29,9 +29,9 @@ export function GenerateBar({ accountId, state }: { accountId: number; state: Id
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-dashed border-primary/30 bg-brand-soft/40 px-3 py-2 text-xs text-muted-foreground">
         <Bot className="size-4 text-brand-fg" />
         <span>
-          Claude is not connected. Idea generation is unavailable (
-          <Link to="/settings?tab=claude" className="underline">
-            Settings → Claude
+          The AI service is not set up. Idea generation is unavailable (
+          <Link to="/settings?tab=ai" className="underline">
+            Settings → AI
           </Link>
           ).
         </span>
