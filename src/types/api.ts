@@ -503,7 +503,6 @@ export interface PlannedPost {
   status: PlannedStatus
   topic: string | null
   industry: string | null
-  cta: string | null
   keywords: string[]
   approved_at: string | null
   /** Scheduled posting: the app posts it by itself at scheduled_at (text, image, link, poll on a connected page) */
@@ -527,7 +526,6 @@ export interface PlannedPostInput {
   goal: PostGoal
   topic: string | null
   industry: string | null
-  cta: string | null
   keywords: string[]
 }
 
@@ -615,7 +613,6 @@ export interface PostSummary {
   topic_suggested: boolean
   industry: string | null
   keywords: string[]
-  cta: string | null
   hashtags: string[]
   caption: string | null
   notes: string | null
@@ -682,7 +679,6 @@ export interface PostInput {
   topic: string | null
   industry: string | null
   keywords: string[]
-  cta: string | null
   hashtags: string[]
   caption: string | null
   notes: string | null
@@ -723,7 +719,7 @@ export interface DueSnapshot {
 
 export interface Suggestion {
   id: string
-  category: 'data' | 'timing' | 'format' | 'topic' | 'cta' | 'consistency' | 'trend' | 'page' | 'lead'
+  category: 'data' | 'timing' | 'format' | 'topic' | 'consistency' | 'trend' | 'page' | 'lead'
   priority: 'high' | 'medium' | 'low'
   title: string
   when: string
@@ -864,7 +860,7 @@ export interface PostAssistResult {
   text: {
     improved_text: string
     what_changed: string[]
-    quick_fixes: { kind: 'hashtags' | 'shorter' | 'cta'; title: string; text: string }[]
+    quick_fixes: { kind: 'hashtags' | 'shorter'; title: string; text: string }[]
   } | null
   visual: { notes: string[]; prompt: VisualPrompt | null; slide_prompts: CarouselPrompts | null } | null
   timing: { verdict: string; suggestions: string[]; suggested_time: string | null } | null
@@ -1010,7 +1006,6 @@ export type PostAssistBody = {
   caption: string
   topic: string | null
   industry: string | null
-  cta: string | null
   goal?: PostGoal | null
   focus: AnalysePart[]
   scheduled_at: string | null
@@ -1023,7 +1018,6 @@ export type PostChatBody = {
   caption: string
   topic: string | null
   industry: string | null
-  cta: string | null
   goal?: PostGoal | null
   messages: { role: 'user' | 'assistant'; content: string }[]
   web_search?: boolean

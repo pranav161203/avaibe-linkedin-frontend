@@ -5,7 +5,6 @@ export type Draft = {
   caption: string
   topic: string
   industry: string
-  cta: string
   goal: PostGoal | null
   scheduledAt?: string | null
   details?: PlannedDetails

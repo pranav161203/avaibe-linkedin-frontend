@@ -58,7 +58,6 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [goalMissing, setGoalMissing] = useState(false)
   const [topic, setTopic] = useState(initial?.topic ?? params.get('topic')?.slice(0, 200) ?? '')
   const [industry, setIndustry] = useState(initial?.industry ?? '')
-  const [cta, setCta] = useState(initial?.cta ?? '')
   const [imageAlt, setImageAlt] = useState(initial?.image_alt ?? '')
   const [file, setFile] = useState<File | null>(null)
   const [removeImage, setRemoveImage] = useState(false)
@@ -97,7 +96,6 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
       goal,
       topic: topic.trim() || null,
       industry: industry.trim() || null,
-      cta: cta.trim() || null,
       keywords: [],
     }
     setSaving(mode)
@@ -282,7 +280,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
 
             <PostingTimeHint accountId={accountId} scheduled={scheduled} zone={zone} onPick={setScheduled} />
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label className="mb-2 block font-semibold">Topic</Label>
                 <Input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={`e.g. ${topicNames()[0] ?? 'Product launch'}`} className="h-10 rounded-xl" />
@@ -290,10 +288,6 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
               <div>
                 <Label className="mb-2 block font-semibold">Industry</Label>
                 <Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder={`e.g. ${market().target_industry_labels[0] ?? 'Retail'}`} className="h-10 rounded-xl" />
-              </div>
-              <div>
-                <Label className="mb-2 block font-semibold">CTA</Label>
-                <Input value={cta} onChange={(e) => setCta(e.target.value)} placeholder="e.g. Comment GUIDE" className="h-10 rounded-xl" />
               </div>
             </div>
           </div>
@@ -317,7 +311,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
           accountId={accountId}
           visual={visualFor(format, { file, media, removeImage, initial })}
           ask={params.get('ask') ?? undefined}
-          draft={{ format, caption, topic, industry, cta, goal, scheduledAt: scheduled ? zonedInputToIso(scheduled, zone) : null, details }}
+          draft={{ format, caption, topic, industry, goal, scheduledAt: scheduled ? zonedInputToIso(scheduled, zone) : null, details }}
           onUsePoll={(question, options) => {
             const before = details
             setDetails((d) => ({ ...d, question, options }))

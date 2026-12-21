@@ -54,7 +54,6 @@ export function AnalyseMode({
           caption: draft.caption,
           topic: draft.topic.trim() || null,
           industry: draft.industry.trim() || null,
-          cta: draft.cta.trim() || null,
           goal: draft.goal,
           focus: chosen,
           scheduled_at: draft.scheduledAt ?? null,

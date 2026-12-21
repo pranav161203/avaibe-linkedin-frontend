@@ -92,7 +92,6 @@ export function ComparePostsPage() {
     { label: 'Hook (first line)', get: (p) => firstLine(p) || '—' },
     { label: 'Length', get: (p) => (p.caption ? `${p.caption.length.toLocaleString()} characters` : '—') },
     { label: 'Hashtags', get: (p) => (p.hashtags.length ? p.hashtags.map((h) => (h.startsWith('#') ? h : `#${h}`)).join(' ') : 'None') },
-    { label: 'Call to action', get: (p) => p.cta ?? '—' },
   ]
 
   const cols = `minmax(150px,190px) repeat(${Math.max(posts.length, 1)}, minmax(200px,1fr))`

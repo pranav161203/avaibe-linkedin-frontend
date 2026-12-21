@@ -25,7 +25,7 @@ export function MarkPostedDialog({ p, accountId, onClose }: { p: PlannedPost; ac
           <DialogTitle>Mark as posted</DialogTitle>
           <DialogDescription>
             Paste the LinkedIn link of the published {PLANNED_FORMAT_LABELS[p.format].toLowerCase()} post. It will be tracked with its
-            format, topic and CTA.
+            format and topic.
           </DialogDescription>
         </DialogHeader>
         <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.linkedin.com/feed/update/urn:li:activity:…" autoFocus />

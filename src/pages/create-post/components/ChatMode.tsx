@@ -43,7 +43,6 @@ export function ChatMode({
           caption: draft.caption,
           topic: draft.topic.trim() || null,
           industry: draft.industry.trim() || null,
-          cta: draft.cta.trim() || null,
           goal: draft.goal,
           messages: history.map((e) => (e.role === 'user' ? { role: 'user', content: e.content } : { role: 'assistant', content: assistantText(e.turn) })),
           web_search: web,
@@ -99,7 +98,7 @@ export function ChatMode({
         <MessagesSquare className="mx-auto mb-3 size-6 text-primary/60" />
         <p className="text-sm font-medium">Draft this post with AI</p>
         <p className="mx-auto mt-1 mb-4 max-w-sm text-xs text-muted-foreground">
-          The assistant asks about the goal, audience and call to action, then drafts and revises the post. Each message counts as one AI
+          The assistant asks about the goal and audience, then drafts and revises the post. Each message counts as one AI
           request.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">

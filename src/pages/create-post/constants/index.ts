@@ -1,4 +1,4 @@
-import { AlignLeft, BarChart3, FileText, Handshake, Hash, Image as ImageIcon, Layers, Megaphone, MessagesSquare, MousePointerClick, PlayCircle, Sparkles, Type } from 'lucide-react'
+import { AlignLeft, BarChart3, FileText, Handshake, Hash, Image as ImageIcon, Layers, Megaphone, MessagesSquare, PlayCircle, Sparkles, Type } from 'lucide-react'
 import type { PlannedFormat, PostGoal } from '@/lib/api'
 
 export const MAX_CHARS = 3000
@@ -21,7 +21,6 @@ export const FORMAT_ICON: Record<PlannedFormat, typeof Type> = {
 export const FIX_ICON = {
   hashtags: Hash,
   shorter: AlignLeft,
-  cta: MousePointerClick,
 } as const
 
 export const VISUAL_LABEL: Partial<Record<PlannedFormat, string>> = { image: 'Image', video: 'Video', carousel: 'Carousel slides' }
