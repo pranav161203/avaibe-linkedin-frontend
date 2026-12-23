@@ -64,7 +64,10 @@ export function dayAdvice(day: string, items: CalendarItem[], data: CalendarData
   }
   if (isPast) return lines.filter((l) => l.tone !== 'good')
   if (!t.ready) {
-    lines.push({ tone: 'note', text: `${t.reason} Posts imported from a LinkedIn export only have a date.` })
+    lines.push({
+      tone: 'note',
+      text: `No posting times to learn from yet: LinkedIn's export has dates only, while posts synced from LinkedIn keep their time (${t.posts_used} of 20 needed). Until then, any time between ${fmt12(market.posting_hours.start, 0)} and ${fmt12(market.posting_hours.end, 0)} ${zone} is suitable; content has more impact than timing.`,
+    })
   } else if (adv && !holiday && !offDay) {
     if (proven(data, adv)) {
       lines.push({ tone: 'good', text: `Recommended time: ${adv.best_slot} ${zone}, ${pct(adv.best_lift)} vs a typical slot. Supported by historical and recent post performance.` })
@@ -80,6 +83,9 @@ export function dayAdvice(day: string, items: CalendarItem[], data: CalendarData
   }
   return lines
 }
+
+/** Before the time model can run: two hours into the company's posting hours, a neutral first slot to try */
+export const startingTime = (market: MarketProfile) => `${String(Math.min(market.posting_hours.start + 2, market.posting_hours.end - 1)).padStart(2, '0')}:00`
 
 export const proven = (data: CalendarData, adv: DateAdvice) => data.timing.ready && data.timing.backtest.verdict === 'helps' && adv.clear
 export const pct = (lift: number) => `${lift >= 1 ? '+' : '−'}${Math.round(Math.abs(lift - 1) * 100)}%`
