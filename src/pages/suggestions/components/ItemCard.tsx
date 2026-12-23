@@ -114,7 +114,7 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
 
       {open && (
         <div className="border-t border-border/60 px-4 pt-3 pb-4 pl-10">
-          {item.rule ? <RuleDetails s={item.rule} /> : <IdeaDetails {...item.idea!} accountId={accountId} />}
+          {item.rule ? <RuleDetails s={item.rule} /> : <IdeaDetails idea={item.idea!.idea} />}
           {similar && (
             <div className="mt-3">
               <SimilarList s={similar} />

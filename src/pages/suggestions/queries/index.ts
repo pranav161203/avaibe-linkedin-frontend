@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { createDraftFromIdea, generateIdeas, getDecisions, findTrends, getIdeas, getTrends, getSimilarPosts, getSuggestionRecords, getSuggestions, saveDecision, saveVerdict, type DecisionStatus } from '@/lib/api'
+import { generateIdeas, getDecisions, findTrends, getIdeas, getTrends, getSimilarPosts, getSuggestionRecords, getSuggestions, saveDecision, saveVerdict, type DecisionStatus } from '@/lib/api'
 import { queryClient } from '@/providers'
 
 export const useGetSuggestions = (accountId: number | undefined) => {
@@ -23,7 +23,7 @@ export const useGetTrends = (accountId: number | undefined) => {
     queryKey: ['trends', accountId],
     queryFn: () => getTrends(accountId!),
     enabled: !!accountId,
-    refetchInterval: (q) => (q.state.data?.running ? 10_000 : false),
+    refetchInterval: (q) => (q.state.data?.running ? 5_000 : false),
   })
 }
 
@@ -42,7 +42,7 @@ export const useGetIdeas = (accountId: number | undefined) => {
     queryKey: ['ideas', accountId],
     queryFn: () => getIdeas(accountId!),
     enabled: !!accountId,
-    refetchInterval: (q) => (q.state.data?.running ? 10_000 : false),
+    refetchInterval: (q) => (q.state.data?.running ? 5_000 : false),
   })
 }
 
@@ -87,12 +87,5 @@ export const useGenerateIdeas = (accountId: number) => {
       queryClient.invalidateQueries({ queryKey: ['ideas', accountId] })
       queryClient.invalidateQueries({ queryKey: ['settings', 'ai'] })
     },
-  })
-}
-
-export const useCreateDraftFromIdea = (accountId: number) => {
-  return useMutation({
-    mutationFn: createDraftFromIdea,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['planned', accountId] }),
   })
 }

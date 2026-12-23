@@ -1,78 +1,105 @@
-import { useState, type FormEvent } from 'react'
+import { useCallback, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Bot, Wand2 } from 'lucide-react'
+import { CircleAlert, Wand2 } from 'lucide-react'
+import { AiMark, AiThinking } from '@/components/AiThinking'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
 import type { IdeasState } from '@/lib/api'
+import { cn } from '@/lib/utils'
 import { useGenerateIdeas } from '@/pages/suggestions/queries'
+import { useRunFinished } from '../hooks/useRunFinished'
+
+/** Runs left below which the count is shown */
+const LOW = 4
 
 export function GenerateBar({ accountId, state }: { accountId: number; state: IdeasState | undefined }) {
   const auth = useAuth()
   const tz = useTz()
   const generate = useGenerateIdeas(accountId)
   const [focus, setFocus] = useState('')
+  const [readMore, setReadMore] = useState(false)
+  const ideasReady = useCallback(() => {
+    const n = state?.latest?.result?.ideas.length ?? 0
+    return `${n} new ${n === 1 ? 'idea' : 'ideas'} added to your suggestions`
+  }, [state])
+  useRunFinished(state, ideasReady)
   if (!state) return null
-  const latest = state.latest
 
-  const meta = latest && (
-    <span>
-      AI ideas from {tz.dual(latest.created_at)}
-      {latest.created_by && <> · by {latest.created_by}</>}
-    </span>
-  )
-
-  if (!state.configured) {
+  if (!state.configured)
     return (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-dashed border-primary/30 bg-brand-soft/40 px-3 py-2 text-xs text-muted-foreground">
-        <Bot className="size-4 text-brand-fg" />
-        <span>
-          The AI service is not set up. Idea generation is unavailable (
-          <Link to="/settings?tab=ai" className="underline">
-            Settings → AI
-          </Link>
-          ).
-        </span>
-        {meta}
-      </div>
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <AiMark /> AI ideas need the AI service (
+        <Link to="/settings?tab=ai" className="underline underline-offset-2">
+          Settings → AI
+        </Link>
+        ).
+      </p>
     )
-  }
 
-  const limitReached = state.runs_today >= state.daily_limit
+  const latest = state.latest
+  const left = Math.max(0, state.daily_limit - state.runs_today)
   const busy = generate.isPending || state.running
+  const situation = latest?.result?.situation
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    generate.mutate(focus.trim() || null, {
-      onSuccess: (run) => toast.success(`${run.result?.ideas.length ?? 0} ideas generated`),
-      onError: (err) => toast.error(err.message),
-    })
+    generate.mutate(focus.trim() || null, { onError: (err) => toast.error(err.message) })
   }
 
   return (
-    <div className="space-y-1.5 rounded-lg px-3 py-2.5 ring-1 ring-primary/20">
-      {auth.can('admin') && (
-        <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
-          <Input
-            value={focus}
-            onChange={(e) => setFocus(e.target.value)}
-            maxLength={300}
-            placeholder="Focus (optional), e.g. a role, region or service"
-            disabled={busy}
-            className="h-8 flex-1"
-          />
-          <Button type="submit" size="sm" disabled={busy || limitReached} className="shrink-0">
-            <Wand2 /> {busy ? 'Generating…' : 'Generate ideas'}
-          </Button>
-        </form>
+    <section className="space-y-3 rounded-xl bg-card p-4">
+      {busy ? (
+        <AiThinking label="Writing ideas from your page's numbers. This takes a few minutes; you can leave this page." />
+      ) : (
+        auth.can('admin') && (
+          <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              value={focus}
+              onChange={(e) => setFocus(e.target.value)}
+              maxLength={300}
+              placeholder="Focus (optional), e.g. a role, region or service"
+              aria-label="Focus"
+              className="h-9 flex-1"
+            />
+            <Button type="submit" disabled={left === 0} className="shrink-0">
+              <Wand2 /> {latest ? 'New ideas' : 'Generate ideas'}
+            </Button>
+          </form>
+        )
       )}
-      <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-        {meta}
-        <span>
-          {state.runs_today} of {state.daily_limit} runs used today
-        </span>
-      </div>
-    </div>
+
+      {state.error && !busy && (
+        <p className="flex items-start gap-1.5 text-sm text-bad-fg">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" /> {state.error}
+        </p>
+      )}
+
+      {situation && (
+        <div className="flex gap-3 border-t border-border/60 pt-3">
+          <AiMark />
+          <p className="min-w-0 text-sm">
+            <span className={cn(!readMore && 'line-clamp-2')}>{situation}</span>
+            <button type="button" onClick={() => setReadMore((v) => !v)} className="text-xs font-medium text-muted-foreground underline-offset-2 hover:underline">
+              {readMore ? 'Less' : 'More'}
+            </button>
+          </p>
+        </div>
+      )}
+
+      {(latest || left <= LOW) && (
+        <p className="text-xs text-muted-foreground">
+          {latest && (
+            <>
+              Ideas from {tz.dual(latest.created_at)}
+              {latest.focus && <> · focus: {latest.focus}</>}
+              {latest.created_by && <> · {latest.created_by}</>}
+            </>
+          )}
+          {left <= LOW && <>{latest && ' · '}{left === 0 ? 'No runs left today' : `${left} ${left === 1 ? 'run' : 'runs'} left today`}</>}
+        </p>
+      )}
+    </section>
   )
 }

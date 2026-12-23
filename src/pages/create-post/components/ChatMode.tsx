@@ -4,7 +4,7 @@ import { scrollWithin } from '@/lib/scroll'
 import { useChatSession } from '../hooks/useChatSession'
 import type { Draft } from '../types'
 import { ChatComposer } from './ChatComposer'
-import { AiThinking } from './AiThinking'
+import { AiThinking } from '@/components/AiThinking'
 import { ChatMessage } from './ChatMessage'
 import { ChatQuickActions } from './ChatQuickActions'
 

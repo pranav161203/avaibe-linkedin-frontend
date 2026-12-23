@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp, Globe, Newspaper } from 'lucide-react'
 import type { ChatTurn } from '@/lib/api'
 import type { ChatSession } from '../hooks/useChatSession'
 import type { ChatEntry } from '../types'
-import { AiMark } from './AiThinking'
+import { AiMark } from '@/components/AiThinking'
 import { TextCard } from './TextCard'
 
 /** Ways to refine a draft, offered under the newest one; each sends its message straight away */

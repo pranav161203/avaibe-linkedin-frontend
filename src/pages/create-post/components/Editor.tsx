@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DateTimePicker } from '@/components/DatePicker'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { CalendarClock, ChevronRight, Eye, PenSquare, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -29,6 +29,8 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const tz = useTz()
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  // A post started elsewhere (an AI idea on Suggestions) can arrive with its text and goal; nothing is saved until Save
+  const start = (useLocation().state ?? {}) as { caption?: string; goal?: PostGoal }
   const [zone] = useState(tz.zone)
   const formatParam = params.get('format') as PlannedFormat | null
   // Where the editor was opened from: the back link and "save" return there
@@ -50,11 +52,11 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const setDetail = <K extends keyof PlannedDetails>(k: K, v: PlannedDetails[K]) => setDetails((d) => ({ ...d, [k]: v }))
   const [media, setMedia] = useState<File | null>(null)
 
-  const [caption, setCaption] = useState(initial?.caption ?? '')
+  const [caption, setCaption] = useState(initial?.caption ?? start.caption ?? '')
   const newAt = params.get('new_at')
   const startAt = initial?.scheduled_at ?? (newAt && !Number.isNaN(Date.parse(newAt)) ? newAt : null)
   const [scheduled, setScheduled] = useState(startAt ? isoToZonedInput(startAt, zone) : '')
-  const [goal, setGoal] = useState<PostGoal | null>(initial?.goal ?? null)
+  const [goal, setGoal] = useState<PostGoal | null>(initial?.goal ?? start.goal ?? null)
   const [goalMissing, setGoalMissing] = useState(false)
   const [topic, setTopic] = useState(initial?.topic ?? params.get('topic')?.slice(0, 200) ?? '')
   const [industry, setIndustry] = useState(initial?.industry ?? '')

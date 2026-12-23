@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import { useParts } from '../hooks/useParts'
 import type { Draft, Visual } from '../types'
 import { useAnalysePost, useGetPostAssistStatus } from '@/pages/create-post/queries'
-import { AiThinking } from './AiThinking'
+import { AiThinking } from '@/components/AiThinking'
 import { AnalyseResult } from './AnalyseResult'
 
 /** The remaining count is mentioned only once this few analyses are left */
@@ -115,7 +115,7 @@ export function AnalyseMode({
       </div>
 
       {run.isPending ? (
-        <AiThinking label="Reviewing your post" />
+        <AiThinking label="Reviewing your post. This can take a minute or two." />
       ) : (
         analysed && (
           <>

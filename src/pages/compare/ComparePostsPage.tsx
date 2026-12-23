@@ -125,6 +125,7 @@ export function ComparePostsPage() {
                   <AiWhy
                     result={why.data?.result}
                     busy={why.isPending}
+                    error={why.error?.message}
                     configured={!!status.data?.configured}
                     canRun={auth.can('admin') && !!insightCp}
                     onRun={() => accountId && insightCp && why.mutate({ account_id: accountId, post_ids: posts.map((p) => p.id), checkpoint: insightCp })}

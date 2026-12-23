@@ -454,7 +454,10 @@ export interface TrendsState {
   latest: TrendsRun | null
   runs_today: number
   daily_limit: number
+  /** a run is being written in the background; ask again until it's false */
   running: boolean
+  /** why the last run failed, while nothing newer has finished */
+  error: string | null
 }
 
 export interface IdeasState {
@@ -463,6 +466,7 @@ export interface IdeasState {
   runs_today: number
   daily_limit: number
   running: boolean
+  error: string | null
 }
 
 /** draft -> approved (ready to post at its planned time) -> published (marked as posted) */

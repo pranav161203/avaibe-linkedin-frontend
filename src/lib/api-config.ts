@@ -89,10 +89,10 @@ const API_ENDPOINTS = {
   AI: {
     IDEAS: '/ai/ideas',
     TRENDS: '/ai/trends',
-    POST_IDEA_TO_DRAFT: (runId: number, index: number) => `/ai/ideas/${runId}/${index}/draft`,
     POST_ASSIST: '/ai/post-assist',
     POST_CHAT: '/ai/post-chat',
     COMPARE_POSTS: '/ai/compare-posts',
+    RUN: (runId: number) => `/ai/runs/${runId}`,
   },
   KNOWLEDGE: {
     LIST: '/knowledge',

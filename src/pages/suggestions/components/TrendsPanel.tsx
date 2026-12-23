@@ -6,11 +6,12 @@
  *     LinkedIn, culture, design, format and voice trends, each idea with its sources, use-by date, audience and risks.
  *     Needs the AI service.
  */
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { Bot, CalendarDays, ChevronDown, ChevronRight, Copy, ExternalLink, Globe, Newspaper, TrendingUp, TriangleAlert } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronRight, CircleAlert, Copy, ExternalLink, Globe, Newspaper, TrendingUp, TriangleAlert } from 'lucide-react'
+import { AiMark, AiThinking } from '@/components/AiThinking'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { companyToday } from '@/lib/dates'
@@ -24,6 +25,7 @@ import { useGetPosts } from '@/pages/data/queries'
 
 import { useFindTrends, useGetDecisions, useGetTrends } from '../queries'
 import { DecisionButtons } from './DecisionButtons'
+import { useRunFinished } from '../hooks/useRunFinished'
 import { median } from '@/lib/stats'
 
 const TYPE_LABEL: Record<TrendType, string> = {
@@ -41,6 +43,14 @@ const TYPE_LABEL: Record<TrendType, string> = {
 const AUDIENCE: Record<string, string> = { schools: 'Schools', smes: 'SMEs', tech: 'Tech leaders', partners: 'Partners' }
 const KIND_LABEL: Record<string, string> = { holiday: 'Holiday', other_holiday: 'Holiday elsewhere', event: 'Event', period: 'Period', awareness: 'Awareness day' }
 const FORMATS: PlannedFormat[] = ['text', 'image', 'carousel', 'video', 'article', 'poll']
+
+/** 'image_post' -> 'Image post' */
+const formatLabel = (f: string) => {
+  const t = f.replace(/_/g, ' ').trim()
+  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()
+}
+/** Older runs sometimes hold a label ('conflict_tragedy') where an audience belongs */
+const isSentence = (t: string | null) => !!t && t.trim().includes(' ')
 
 function Section({ icon: Icon, title, sub, children }: { icon: typeof Globe; title: string; sub: string; children: React.ReactNode }) {
   return (
@@ -99,7 +109,7 @@ function ComingUp() {
                 <span className={cn('shrink-0 text-xs font-medium tabular-nums', days <= 7 ? 'text-primary' : 'text-muted-foreground')}>
                   {days <= 0 ? 'Now' : days === 1 ? 'Tomorrow' : `in ${days} days`}
                 </span>
-                <Link to={`/create?from=calendar&topic=${encodeURIComponent(i.title)}`} className={buttonVariants({ size: 'xs', variant: 'outline' })}>
+                <Link to={`/create?from=suggestions&topic=${encodeURIComponent(i.title)}`} className={buttonVariants({ size: 'xs', variant: 'outline' })}>
                   Plan post
                 </Link>
               </li>
@@ -132,7 +142,7 @@ function Rising({ accountId }: { accountId: number }) {
                 </div>
               </div>
               <span className="shrink-0 text-sm font-semibold text-good-fg tabular-nums">+{Math.round((r.recent / r.usual - 1) * 100)}%</span>
-              <Link to={`/create?topic=${encodeURIComponent(r.topic)}`} className={buttonVariants({ size: 'xs', variant: 'outline' })}>
+              <Link to={`/create?from=suggestions&topic=${encodeURIComponent(r.topic)}`} className={buttonVariants({ size: 'xs', variant: 'outline' })}>
                 Start post
               </Link>
             </li>
@@ -184,6 +194,12 @@ function FromTheWeb({ accountId }: { accountId: number }) {
   const limit = !!state && state.runs_today >= state.daily_limit
   const ageDays = run ? differenceInCalendarDays(new Date(), new Date(run.created_at)) : null
   const news = state?.web_search === false
+  const skipped = (run?.result?.skipped ?? []).filter(isSentence)
+  const trendsReady = useCallback(() => {
+    const n = state?.latest?.result?.ideas.length ?? 0
+    return `${n} trend ${n === 1 ? 'idea' : 'ideas'} found`
+  }, [state])
+  useRunFinished(state, trendsReady)
 
   return (
     <Section
@@ -192,43 +208,46 @@ function FromTheWeb({ accountId }: { accountId: number }) {
       sub={news ? 'Current trends from your news sources, with links' : 'Current trends identified by AI, with sources'}
     >
       {!state ? null : !state.configured ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-primary/30 bg-brand-soft/40 px-3 py-2 text-xs text-muted-foreground">
-          <Bot className="size-4 text-brand-fg" />
-          <span>
-            Available once the AI service is set up ({' '}
-            <Link to="/settings?tab=ai" className="underline">
-              Settings → AI
-            </Link>
-            ).
-          </span>
-        </div>
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <AiMark /> Trend ideas need the AI service (
+          <Link to="/settings?tab=ai" className="underline underline-offset-2">
+            Settings → AI
+          </Link>
+          ).
+        </p>
       ) : (
-        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
-          {auth.can('admin') && (
-            <Button
-              size="sm"
-              disabled={busy || limit}
-              onClick={() =>
-                find.mutate(undefined, {
-                  onSuccess: (r) => toast.success(`${r.result?.ideas.length ?? 0} trend ideas found`),
-                  onError: (e) => toast.error(e.message),
-                })
-              }
-            >
-              {news ? <Newspaper /> : <Globe />} {busy ? 'Searching…' : run ? 'Find new trends' : 'Find trends'}
-            </Button>
-          )}
-          {run ? (
-            <span>
-              Last searched {tz.dual(run.created_at)}
-              {run.created_by && <> by {run.created_by}</>}
-              {run.result?.searches ? <> · {run.result.searches} searches</> : null} · about ${run.cost_usd.toFixed(2)}
-              {ageDays != null && ageDays >= 4 && <b className="ml-1 font-medium text-foreground">· {ageDays} days old. Refresh recommended.</b>}
-            </span>
+        <div className="mb-4 space-y-2">
+          {busy ? (
+            <AiThinking label={`${news ? 'Reading the news' : 'Searching the web'} and writing trend ideas. This takes a few minutes; you can leave this page.`} />
           ) : (
-            <span>Searches the web for current trends. Each search has a small cost; twice a week is recommended.</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
+              {auth.can('admin') && (
+                <Button
+                  size="sm"
+                  variant={run ? 'outline' : 'default'}
+                  disabled={limit}
+                  onClick={() => find.mutate(undefined, { onError: (e) => toast.error(e.message) })}
+                >
+                  {news ? <Newspaper /> : <Globe />} {run ? 'Find new trends' : 'Find trends'}
+                </Button>
+              )}
+              {run ? (
+                <span>
+                  Last searched {tz.dual(run.created_at)}
+                  {run.created_by && <> · {run.created_by}</>}
+                  {ageDays != null && ageDays >= 4 && <span className="font-medium text-foreground"> · {ageDays} days old</span>}
+                </span>
+              ) : (
+                <span>{news ? 'Turns current stories from your news sources into post ideas.' : 'Finds current trends on the web and turns them into post ideas.'}</span>
+              )}
+              {limit && <span>No searches left today.</span>}
+            </div>
           )}
-          {limit && <span>Daily limit reached ({state.daily_limit} searches).</span>}
+          {state.error && !busy && (
+            <p className="flex items-start gap-1.5 text-sm text-bad-fg">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" /> {state.error}
+            </p>
+          )}
         </div>
       )}
 
@@ -254,9 +273,7 @@ function FromTheWeb({ accountId }: { accountId: number }) {
           )}
         </div>
       )}
-      {run?.result?.skipped && run.result.skipped.length > 0 && (
-        <p className="mt-3 text-[11px] text-muted-foreground">Left out on purpose: {run.result.skipped.join(' · ')}</p>
-      )}
+      {skipped.length > 0 && <p className="mt-3 text-xs text-muted-foreground">Left out on purpose: {skipped.join(' · ')}</p>}
     </Section>
   )
 }
@@ -267,7 +284,11 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
   const late = idea.use_by < today
   const daysLeft = differenceInCalendarDays(parseISO(idea.use_by), parseISO(today))
   const fmt = FORMATS.find((f) => idea.format.toLowerCase().includes(f))
-  const qs = new URLSearchParams({ topic: idea.title.slice(0, 200), ...(fmt ? { format: fmt } : {}) })
+  const risks = idea.risks.filter(isSentence) // drops 'none' and labels
+  // Create post opens with the topic, format and goal set, and Chat with AI holding a ready request to write the post
+  const audiences = idea.audiences.map((a) => AUDIENCE[a] ?? a).join(', ')
+  const ask = `Write a post on this trend${audiences ? ` for ${audiences}` : ''}.\n\nTrend: ${idea.trend}\n\nAngle: ${idea.angle}`
+  const qs = new URLSearchParams({ from: 'suggestions', topic: idea.title.slice(0, 200), ask, ...(fmt ? { format: fmt } : {}) })
 
   return (
     <li className="rounded-xl p-4 ring-1 ring-border">
@@ -282,31 +303,27 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
               <Badge variant="outline" className={cn('tabular-nums', late ? 'text-muted-foreground line-through' : daysLeft <= 7 && 'border-primary/40 text-brand-fg')}>
                 Use by {format(parseISO(idea.use_by), 'd MMM')}
               </Badge>
-              {idea.audiences.map((a) => (
-                <Badge key={a} variant="secondary">
-                  {AUDIENCE[a] ?? a}
-                </Badge>
-              ))}
-              <Badge variant="outline" className="capitalize">
-                {idea.format}
-              </Badge>
+              <Badge variant="outline">{formatLabel(idea.format)}</Badge>
               {idea.confidence_pct != null && (
                 <Badge variant="outline" className="cursor-help tabular-nums" title={AI_TIP}>
                   AI’s estimate: {idea.confidence_pct}%
                 </Badge>
               )}
             </span>
+            {idea.audiences.length > 0 && (
+              <span className="mt-1.5 block text-xs text-muted-foreground">For {idea.audiences.map((a) => AUDIENCE[a] ?? a).join(' · ')}</span>
+            )}
           </span>
         </button>
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          <Link to={`/create?${qs}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
+        <div className="flex max-w-full shrink-0 flex-wrap items-center gap-1.5">
+          <Link to={`/create?${qs}`} state={{ goal: 'brand' }} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
             Start post
           </Link>
           <DecisionButtons accountId={accountId} k={k} title={idea.title} area="brand" status={status} />
         </div>
       </div>
 
-      {idea.avoid_for && (
+      {isSentence(idea.avoid_for) && (
         <p className="mt-2 flex items-start gap-1.5 pl-6 text-xs text-bad-fg">
           <TriangleAlert className="mt-px size-3.5 shrink-0" /> Not for: {idea.avoid_for}
         </p>
@@ -336,9 +353,9 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
             </div>
             <p className="text-xs text-muted-foreground">{idea.image_prompt}</p>
           </div>
-          {idea.risks.length > 0 && (
+          {risks.length > 0 && (
             <ul className="list-disc space-y-0.5 pl-5 text-xs text-muted-foreground">
-              {idea.risks.map((r) => (
+              {risks.map((r) => (
                 <li key={r}>{r}</li>
               ))}
             </ul>
