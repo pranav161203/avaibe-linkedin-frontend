@@ -50,8 +50,9 @@ const formatLabel = (f: string) => {
   return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()
 }
 /** Older runs sometimes hold a label ('conflict_tragedy') where an audience belongs */
-// a short sentence, not a label ('none') or a chunk of the AI's raw JSON
-const isSentence = (t: string | null) => !!t && t.trim().includes(' ') && t.length <= 300 && !/[{}]|"\w+":/.test(t)
+// a short sentence, not a label ('none', 'region_mismatch: https://...'), a bare link or a chunk of the AI's raw JSON
+const isSentence = (t: string | null) =>
+  !!t && t.trim().includes(' ') && t.length <= 300 && !/[{}]|"\w+":|:\/\//.test(t) && !/^[a-z]+_[a-z_]+\b/.test(t.trim())
 
 function Section({ icon: Icon, title, sub, children }: { icon: typeof Globe; title: string; sub: string; children: React.ReactNode }) {
   return (
