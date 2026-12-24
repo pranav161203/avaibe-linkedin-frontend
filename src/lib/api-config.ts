@@ -33,6 +33,8 @@ const API_ENDPOINTS = {
     MINE: '/company',
     /** The owner deletes the company and keeps their own account */
     DELETE: '/company/delete',
+    /** The new company's first steps and which are done (Dashboard checklist) */
+    SETUP: '/company/setup',
   },
   ACCOUNTS: {
     GET_ACCOUNTS: '/accounts',

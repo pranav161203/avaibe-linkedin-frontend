@@ -209,6 +209,19 @@ export async function getMyCompany(): Promise<Company> {
   return res.data
 }
 
+export type SetupStepKey = 'brand' | 'audience' | 'linkedin' | 'knowledge' | 'team'
+export interface CompanySetup {
+  steps: { key: SetupStepKey; done: boolean }[]
+  done: number
+  total: number
+}
+
+/** The company's first steps, each checked against what it has really done */
+export async function getCompanySetup(): Promise<CompanySetup> {
+  const res = await axiosAuth.get(API_ENDPOINTS.COMPANY.SETUP)
+  return res.data
+}
+
 /** Add your company (when you have none): you become its owner */
 export async function createMyCompany(body: CompanyInput): Promise<Company> {
   const res = await axiosAuth.post(API_ENDPOINTS.COMPANY.MINE, body)

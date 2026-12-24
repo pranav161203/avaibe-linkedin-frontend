@@ -12,6 +12,7 @@ import {
   getLinkedIn,
   getLinkedInUsage,
   disconnectLinkedIn,
+  getCompanySetup,
   getMyCompany,
   getSettings,
   getTeam,
@@ -159,6 +160,14 @@ export const useGetMyCompany = () => {
   return useQuery({
     queryKey: ['company'],
     queryFn: getMyCompany,
+  })
+}
+
+export const useGetCompanySetup = (enabled = true) => {
+  return useQuery({
+    queryKey: ['company', 'setup'],
+    queryFn: getCompanySetup,
+    enabled,
   })
 }
 
