@@ -191,9 +191,11 @@ export interface BrandSettings {
   differentiators: string[]
   proof_points: string[]
   voice: string
+  always: string[]
   avoid: string[]
   competitors: string[]
   languages: string[]
+  example_posts: string[]
 }
 
 /** What the company saved for its market: empty values mean "automatic" (from the country presets) */
