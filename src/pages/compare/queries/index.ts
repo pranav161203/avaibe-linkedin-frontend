@@ -1,5 +1,5 @@
 import { useMutation, useQueries, useQuery } from '@tanstack/react-query'
-import { comparePosts, getPost, getPostAssistStatus, type Checkpoint } from '@/lib/api'
+import { comparePosts, getPost, getPostAssistStatus, type CheckpointQ } from '@/lib/api'
 import { queryClient } from '@/providers'
 
 export const useGetPostsByIds = (ids: number[]) => {
@@ -17,7 +17,7 @@ export const useGetCompareStatus = (accountId: number | undefined) => {
 
 export const useComparePosts = () => {
   return useMutation({
-    mutationFn: (body: { account_id: number; post_ids: number[]; checkpoint: Checkpoint }) => comparePosts(body),
+    mutationFn: (body: { account_id: number; post_ids: number[]; checkpoint: CheckpointQ }) => comparePosts(body),
     onSuccess: (_data, body) => queryClient.invalidateQueries({ queryKey: ['post-assist', body.account_id] }),
   })
 }

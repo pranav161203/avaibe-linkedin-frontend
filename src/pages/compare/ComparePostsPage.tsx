@@ -60,6 +60,18 @@ export function ComparePostsPage() {
   const status = useGetCompareStatus(accountId)
   const why = useComparePosts()
 
+  // posts with no common age are compared on their latest figures (the AI is told the ages differ)
+  const aiWhy = (
+    <AiWhy
+      result={why.data?.result}
+      busy={why.isPending}
+      error={why.error?.message}
+      configured={!!status.data?.configured}
+      canRun={auth.can('admin')}
+      onRun={() => accountId && why.mutate({ account_id: accountId, post_ids: posts.map((p) => p.id), checkpoint: insightCp ?? 'latest' })}
+    />
+  )
+
   const remove = (id: number) =>
     setParams((p) => {
       p.set('ids', ids.filter((x) => x !== id).join(','))
@@ -121,21 +133,14 @@ export function ComparePostsPage() {
                 same={insights.same}
                 next={insights.next}
                 caution={insights.caution}
-                ai={
-                  <AiWhy
-                    result={why.data?.result}
-                    busy={why.isPending}
-                    error={why.error?.message}
-                    configured={!!status.data?.configured}
-                    canRun={auth.can('admin') && !!insightCp}
-                    onRun={() => accountId && insightCp && why.mutate({ account_id: accountId, post_ids: posts.map((p) => p.id), checkpoint: insightCp })}
-                  />
-                }
+                ai={aiWhy}
               />
             </div>
-          ) : (
+          ) : insightCp && posts.length >= 2 ? (
             <Skeleton className="mb-8 h-48 rounded-[1.8rem]" />
-          )}
+          ) : posts.length >= 2 ? (
+            <div className="mb-8">{aiWhy}</div>
+          ) : null}
 
           <h2 className="mb-1 text-base font-semibold">Metrics</h2>
           <p className="mb-3 flex items-start gap-1.5 text-xs text-muted-foreground">
