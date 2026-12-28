@@ -61,10 +61,11 @@ function readSeen(): string[] {
 
 function useNotes(): Note[] {
   const { account } = useAccount()
+  const { hasCompany } = useAuth()
   const { data: planned = [] } = useGetPlannedPosts(account?.id)
   const today = companyToday()
   const until = ymd(addDays(parseISO(today), AHEAD_DAYS))
-  const { data: cal } = useGetCalendarItems(today, until)
+  const { data: cal } = useGetCalendarItems(today, until, hasCompany) // someone without a company yet has no calendar
 
   return useMemo(() => {
     const notes: Note[] = []
