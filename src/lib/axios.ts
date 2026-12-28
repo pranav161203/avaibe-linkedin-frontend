@@ -11,10 +11,25 @@ export const axiosAuth = axios.create({
   xsrfHeaderName: 'X-CSRFToken',
 })
 
-axiosAuth.interceptors.request.use((config) => {
+/** The server refuses writes without the csrftoken cookie, which it hands out on GET /auth/me. A browser that has
+ * never been here (an emailed link opened on a phone) can write before that first answer arrives: fetch it first.
+ * Calls that arrive together share one request. */
+let gettingCsrf: Promise<unknown> | null = null
+const hasCsrfCookie = () => document.cookie.split('; ').some((c) => c.startsWith('csrftoken='))
+function ensureCsrfCookie(): Promise<unknown> {
+  gettingCsrf ??= axios
+    .get(`${BASE_URL}${API_ENDPOINTS.AUTH.GET_ME}`, { withCredentials: true })
+    .catch(() => null)
+    .finally(() => setTimeout(() => (gettingCsrf = null), 0))
+  return gettingCsrf
+}
+
+axiosAuth.interceptors.request.use(async (config) => {
   if (config.params) {
     config.params = Object.fromEntries(Object.entries(config.params).filter(([, v]) => v !== undefined && v !== null && v !== ''))
   }
+  const write = !['get', 'head', 'options'].includes((config.method ?? 'get').toLowerCase())
+  if (write && !hasCsrfCookie()) await ensureCsrfCookie()
   return config
 })
 
