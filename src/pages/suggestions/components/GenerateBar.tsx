@@ -7,13 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
+import { aiLeft, leftText } from '@/lib/ai-left'
 import type { IdeasState } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useGenerateIdeas } from '@/pages/suggestions/queries'
 import { useRunFinished } from '../hooks/useRunFinished'
-
-/** Runs left below which the count is shown */
-const LOW = 4
 
 export function GenerateBar({ accountId, state }: { accountId: number; state: IdeasState | undefined }) {
   const auth = useAuth()
@@ -40,7 +38,8 @@ export function GenerateBar({ accountId, state }: { accountId: number; state: Id
     )
 
   const latest = state.latest
-  const left = Math.max(0, state.daily_limit - state.runs_today)
+  const quota = aiLeft(state.daily_limit, state.runs_today, state.service_left)
+  const left = quota.left
   const busy = generate.isPending || state.running
   const situation = latest?.result?.situation
   const submit = (e: FormEvent) => {
@@ -88,7 +87,7 @@ export function GenerateBar({ accountId, state }: { accountId: number; state: Id
         </div>
       )}
 
-      {(latest || left <= LOW) && (
+      {(latest || auth.can('admin')) && (
         <p className="text-xs text-muted-foreground">
           {latest && (
             <>
@@ -97,7 +96,12 @@ export function GenerateBar({ accountId, state }: { accountId: number; state: Id
               {latest.created_by && <> · {latest.created_by}</>}
             </>
           )}
-          {left <= LOW && <>{latest && ' · '}{left === 0 ? 'No runs left today' : `${left} ${left === 1 ? 'run' : 'runs'} left today`}</>}
+          {auth.can('admin') && (
+            <>
+              {latest && ' · '}
+              {leftText(quota, 'run', 'runs')}
+            </>
+          )}
         </p>
       )}
     </section>

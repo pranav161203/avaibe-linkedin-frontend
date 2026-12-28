@@ -11,6 +11,7 @@ export function AiWhy({
   error,
   configured,
   canRun,
+  leftNote,
   onRun,
 }: {
   result?: CompareExplanation
@@ -18,6 +19,8 @@ export function AiWhy({
   error?: string | null
   configured: boolean
   canRun: boolean
+  /** What's left today, shown under the button */
+  leftNote?: string | null
   onRun: () => void
 }) {
   const estimates = !!result?.reasons.some((r) => r.confidence_pct != null)
@@ -45,6 +48,7 @@ export function AiWhy({
               <Sparkles /> Ask AI why
             </Button>
           )}
+          {leftNote && <p className="mt-2 text-xs text-muted-foreground">{leftNote}</p>}
         </>
       ) : (
         <div className="space-y-4 text-sm">
@@ -96,6 +100,7 @@ export function AiWhy({
               Ask again
             </Button>
           )}
+          {leftNote && <p className="text-xs text-muted-foreground">{leftNote}</p>}
         </div>
       )}
 

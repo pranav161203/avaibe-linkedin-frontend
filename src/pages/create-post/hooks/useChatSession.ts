@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAuth } from '@/context/auth'
+import { aiLeft, leftText } from '@/lib/ai-left'
 import { useGetPostChatStatus, useSendPostChat } from '../queries'
 import type { ChatEntry, Draft } from '../types'
 import { assistantText } from '../utils'
@@ -8,7 +9,7 @@ import { assistantText } from '../utils'
 /** Longest message the team can type (the server accepts more, but a chat message this long is a mistake) */
 export const MAX_MESSAGE_CHARS = 2000
 
-/** Limits are mentioned only once this few messages are left */
+/** The messages left in this chat are mentioned only once this few are left */
 const LOW = 4
 
 /**
@@ -29,7 +30,8 @@ export function useChatSession(accountId: number, draft: Draft, getAttachment: (
 
   const s = status.data
   const limit = s?.session_limit ?? 0
-  const leftToday = s ? s.daily_limit - s.messages_today : null
+  const quota = s ? aiLeft(s.daily_limit, s.messages_today, s.service_left) : null
+  const leftToday = quota?.left ?? null
   const leftInChat = limit - entries.length
   const full = !!s && leftInChat <= 0
   const ready = !!s?.configured && auth.can('admin') && leftToday !== 0
@@ -68,16 +70,14 @@ export function useChatSession(accountId: number, draft: Draft, getAttachment: (
     )
   }
 
-  /** A short note when a limit is close; nothing otherwise */
+  /** What's left today, and the messages left in this chat once few are */
   const notice = !ready
     ? null
     : full
       ? `This chat has reached ${limit} messages. Start a new chat to keep going.`
-      : leftToday != null && leftToday <= LOW
-        ? `${leftToday} AI ${leftToday === 1 ? 'message' : 'messages'} left today`
-        : leftInChat <= LOW
-          ? `${leftInChat} ${leftInChat === 1 ? 'message' : 'messages'} left in this chat`
-          : null
+      : [quota && leftText(quota, 'AI message', 'AI messages'), leftInChat <= LOW && `${leftInChat} ${leftInChat === 1 ? 'message' : 'messages'} left in this chat`]
+          .filter(Boolean)
+          .join(' · ') || null
 
   return {
     entries,
@@ -87,7 +87,7 @@ export function useChatSession(accountId: number, draft: Draft, getAttachment: (
     setResearch,
     pending: send.isPending,
     /** Why the chat can't be used (no permission, or today's limit used up). A missing AI service is shown by the panel. */
-    blocked: !s?.configured ? null : !auth.can('admin') ? 'Only admins can use the AI chat.' : leftToday === 0 ? 'Today’s AI messages are used up. Try again tomorrow.' : null,
+    blocked: !s?.configured ? null : !auth.can('admin') ? 'Only admins can use the AI chat.' : quota && quota.left === 0 ? leftText(quota, 'AI message', 'AI messages') : null,
     notice,
     /** The AI service can't search the web: research reads the News page's sources */
     news: s?.web_search === false,

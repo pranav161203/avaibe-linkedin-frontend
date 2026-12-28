@@ -18,6 +18,9 @@ export const useGetCompareStatus = (accountId: number | undefined) => {
 export const useComparePosts = () => {
   return useMutation({
     mutationFn: (body: { account_id: number; post_ids: number[]; checkpoint: CheckpointQ }) => comparePosts(body),
-    onSuccess: (_data, body) => queryClient.invalidateQueries({ queryKey: ['post-assist', body.account_id] }),
+    onSettled: (_data, _error, body) => {
+      queryClient.invalidateQueries({ queryKey: ['post-assist', body.account_id] })
+      queryClient.invalidateQueries({ queryKey: ['settings', 'ai'] })
+    },
   })
 }

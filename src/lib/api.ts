@@ -502,8 +502,8 @@ export async function resetSettings({ section }: { section: SettingsSection }): 
   return res.data
 }
 
-export async function getAiStatus(): Promise<AiStatus> {
-  const res = await axiosAuth.get(API_ENDPOINTS.SETTINGS.GET_AI)
+export async function getAiStatus(accountId?: number): Promise<AiStatus> {
+  const res = await axiosAuth.get(API_ENDPOINTS.SETTINGS.GET_AI, { params: accountId ? { account_id: accountId } : {} })
   return res.data
 }
 
@@ -556,7 +556,7 @@ export async function generateIdeas(body: { account_id: number; focus: string | 
   return res.data
 }
 
-export async function getPostAssistStatus(accountId: number): Promise<{ configured: boolean; runs_today: number; daily_limit: number }> {
+export async function getPostAssistStatus(accountId: number): Promise<{ configured: boolean; runs_today: number; daily_limit: number; service_left: number | null }> {
   const res = await axiosAuth.get(API_ENDPOINTS.AI.POST_ASSIST, { params: { account_id: accountId } })
   return res.data
 }
@@ -571,7 +571,14 @@ export async function comparePosts(body: { account_id: number; post_ids: number[
   return finished(res.data)
 }
 
-export async function getPostChatStatus(accountId: number): Promise<{ configured: boolean; web_search: boolean; messages_today: number; daily_limit: number; session_limit: number }> {
+export async function getPostChatStatus(accountId: number): Promise<{
+  configured: boolean
+  web_search: boolean
+  messages_today: number
+  daily_limit: number
+  session_limit: number
+  service_left: number | null
+}> {
   const res = await axiosAuth.get(API_ENDPOINTS.AI.POST_CHAT, { params: { account_id: accountId } })
   return res.data
 }

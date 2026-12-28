@@ -14,6 +14,7 @@ import { CalendarDays, ChevronDown, ChevronRight, CircleAlert, Copy, ExternalLin
 import { AiMark, AiThinking } from '@/components/AiThinking'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { aiLeft, leftText } from '@/lib/ai-left'
 import { companyToday } from '@/lib/dates'
 import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
@@ -193,7 +194,8 @@ function FromTheWeb({ accountId }: { accountId: number }) {
   const open = ideas.map((idea, i) => ({ idea, i })).filter((x) => !decided.has(keyOf(x.i)))
   const closed = ideas.map((idea, i) => ({ idea, i })).filter((x) => decided.has(keyOf(x.i)))
   const busy = find.isPending || !!state?.running
-  const limit = !!state && state.runs_today >= state.daily_limit
+  const quota = state ? aiLeft(state.daily_limit, state.runs_today, state.service_left) : null
+  const limit = quota?.left === 0
   const ageDays = run ? differenceInCalendarDays(new Date(), new Date(run.created_at)) : null
   const news = state?.web_search === false
   const skipped = (run?.result?.skipped ?? []).filter(isSentence)
@@ -242,7 +244,7 @@ function FromTheWeb({ accountId }: { accountId: number }) {
               ) : (
                 <span>{news ? 'Turns current stories from your news sources into post ideas.' : 'Finds current trends on the web and turns them into post ideas.'}</span>
               )}
-              {limit && <span>No searches left today.</span>}
+              {quota && auth.can('admin') && <span>{leftText(quota, 'search', 'searches')}</span>}
             </div>
           )}
           {state.error && !busy && (

@@ -4,15 +4,13 @@ import { RefreshCw, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/auth'
 import type { AnalysePart, PlannedFormat, PostAssistResult } from '@/lib/api'
+import { aiLeft, leftText } from '@/lib/ai-left'
 import { cn } from '@/lib/utils'
 import { useParts } from '../hooks/useParts'
 import type { Draft, Visual } from '../types'
 import { useAnalysePost, useGetPostAssistStatus } from '@/pages/create-post/queries'
 import { AiThinking } from '@/components/AiThinking'
 import { AnalyseResult } from './AnalyseResult'
-
-/** The remaining count is mentioned only once this few analyses are left */
-const LOW = 4
 
 /**
  * Analyse: one AI review of the draft's parts (text, visual, posting time, poll). The parent keys this by page,
@@ -43,7 +41,8 @@ export function AnalyseMode({
   const run = useAnalysePost(accountId)
 
   const s = status.data
-  const left = s ? s.daily_limit - s.runs_today : null
+  const quota = s ? aiLeft(s.daily_limit, s.runs_today, s.service_left) : null
+  const left = quota?.left ?? null
   const hasText = !!draft.caption.trim()
   const ready = !!s?.configured && auth.can('admin') && left !== 0
   const canRun = ready && hasText && chosen.length > 0 && !run.isPending
@@ -52,12 +51,12 @@ export function AnalyseMode({
     ? null
     : !auth.can('admin')
       ? 'Only admins can use AI analysis.'
-      : left === 0
-        ? 'Today’s analyses are used up. Try again tomorrow.'
+      : quota && quota.left === 0
+        ? leftText(quota, 'analysis', 'analyses')
         : !hasText
-          ? 'Write the post text first.'
-          : left != null && left <= LOW
-            ? `${left} ${left === 1 ? 'analysis' : 'analyses'} left today`
+          ? ['Write the post text first', quota && leftText(quota, 'analysis', 'analyses')].filter(Boolean).join(' · ')
+          : quota
+            ? leftText(quota, 'analysis', 'analyses')
             : null
 
   const analyse = () =>

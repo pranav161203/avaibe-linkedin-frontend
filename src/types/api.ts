@@ -263,7 +263,18 @@ export interface AiUsage {
   input_tokens: number
   output_tokens: number
   estimated_cost_usd: number
-  daily_limit_per_account: number
+  /** This month by AIRun kind (post_chat, post_assist = Analyse and Compare, ideas, trends...), most runs first */
+  by_feature: { kind: string; runs: number; failed: number; input_tokens: number; output_tokens: number; cost_usd: number }[]
+  /** Runs per day for the last 30 days (company time), oldest first */
+  days: { date: string; runs: number; failed: number }[]
+  last_run: { kind: string; at: string; ok: boolean; error: string; page: string } | null
+}
+
+export interface AiToday {
+  /** The AI service's allowance for the whole app; limit and left are null when it has no daily limit */
+  service: { limit: number | null; used: number; left: number | null; resets_at: string }
+  /** Each feature's runs for the chosen page in the last 24 hours, against its limit */
+  page: { kind: string; used: number; limit: number }[] | null
 }
 
 export interface AiStatus {
@@ -276,7 +287,8 @@ export interface AiStatus {
   daily_limit_per_account: number
   /** Owners only (null for everyone else) */
   key_hint: string | null
-  /** Platform-wide usage and cost: owners only */
+  today: AiToday
+  /** This company's usage and cost: owners only */
   usage: AiUsage | null
 }
 
@@ -456,6 +468,8 @@ export interface TrendsState {
   latest: TrendsRun | null
   runs_today: number
   daily_limit: number
+  /** What the AI service still allows the whole app today (null: no daily limit) */
+  service_left: number | null
   /** a run is being written in the background; ask again until it's false */
   running: boolean
   /** why the last run failed, while nothing newer has finished */
@@ -467,6 +481,7 @@ export interface IdeasState {
   latest: IdeasRun | null
   runs_today: number
   daily_limit: number
+  service_left: number | null
   running: boolean
   error: string | null
 }

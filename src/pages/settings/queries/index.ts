@@ -75,10 +75,10 @@ export const useGetSettings = () => {
   })
 }
 
-export const useGetAiStatus = () => {
+export const useGetAiStatus = (accountId?: number) => {
   return useQuery({
-    queryKey: ['settings', 'ai'],
-    queryFn: getAiStatus,
+    queryKey: ['settings', 'ai', accountId ?? null],
+    queryFn: () => getAiStatus(accountId),
   })
 }
 
