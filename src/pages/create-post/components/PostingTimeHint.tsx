@@ -3,7 +3,7 @@ import { Clock } from 'lucide-react'
 import { companyToday, ymd } from '@/lib/dates'
 import { isoToZonedInput, zoneCity, zonedInputToIso } from '@/context/timezone'
 import { useMarket } from '@/hooks/market'
-import { dayAdvice, isWorkDay, proven, slotStart } from '@/lib/timing-advice'
+import { dayAdvice, isWorkDay, proven, slotStart, startingTime } from '@/lib/timing-advice'
 import { cn } from '@/lib/utils'
 import { useGetCalendar } from '@/pages/calendar/queries'
 
@@ -38,15 +38,20 @@ export function PostingTimeHint({
   const chosenTime = companyInput?.slice(11, 16)
 
   const pick = (start: string) => onPick(isoToZonedInput(zonedInputToIso(`${day}T${start}`, company), zone))
-  const slots = !isPast && adv && !offDay
-    ? [
-        { slot: adv.best_slot, label: isProven ? 'best time' : 'slightly ahead, not proven' },
-        ...(adv.test_slot && adv.test_slot !== adv.best_slot ? [{ slot: adv.test_slot, label: 'worth testing' }] : []),
-      ].filter((s) => slotStart(s.slot))
-    : []
-  const inSlot = (slot: string) => {
-    const start = slotStart(slot)
-    if (!chosenTime || !start) return false
+  // Each choice: when it starts, the 2-hour slot it names, and why it's offered
+  const slots: { start: string; slot: string; label: string }[] =
+    isPast || offDay
+      ? []
+      : adv
+        ? [
+            { slot: adv.best_slot, label: isProven ? 'best time' : 'slightly ahead, not proven' },
+            ...(adv.test_slot && adv.test_slot !== adv.best_slot ? [{ slot: adv.test_slot, label: 'worth testing' }] : []),
+          ].flatMap((s) => (slotStart(s.slot) ? [{ ...s, start: slotStart(s.slot)! }] : []))
+        : !data.timing.ready
+          ? [{ start: startingTime(market), slot: `from ${startingTime(market)}`, label: 'starting point, untested' }]
+          : []
+  const inSlot = (start: string) => {
+    if (!chosenTime) return false
     const [h] = start.split(':').map(Number)
     const ch = Number(chosenTime.slice(0, 2))
     return ch >= h && ch < h + 2
@@ -72,18 +77,18 @@ export function PostingTimeHint({
       {slots.length > 0 && (
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           {slots.map((s) =>
-            inSlot(s.slot) ? (
+            inSlot(s.start) ? (
               <span key={s.slot} className="rounded-full bg-good/15 px-2.5 py-1 font-medium text-good-fg">
-                ✓ In the {s.label === 'worth testing' ? 'test' : 'suggested'} slot ({s.slot})
+                {s.label.startsWith('starting') ? '✓ At the starting time' : `✓ In the ${s.label === 'worth testing' ? 'test' : 'suggested'} slot (${s.slot})`}
               </span>
             ) : (
               <button
                 key={s.slot}
                 type="button"
-                onClick={() => pick(slotStart(s.slot)!)}
+                onClick={() => pick(s.start)}
                 className="rounded-full px-2.5 py-1 font-medium ring-1 ring-border transition-colors hover:bg-card hover:text-foreground"
               >
-                Use {slotStart(s.slot)} {zoneCity(company)} <span className="font-normal text-muted-foreground">· {s.label}</span>
+                Use {s.start} {zoneCity(company)} <span className="font-normal text-muted-foreground">· {s.label}</span>
               </button>
             ),
           )}

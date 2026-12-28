@@ -5,7 +5,6 @@ export type Draft = {
   caption: string
   topic: string
   industry: string
-  cta: string
   goal: PostGoal | null
   scheduledAt?: string | null
   details?: PlannedDetails
@@ -18,4 +17,5 @@ export type Visual = {
   load: () => Promise<File>
 } | null
 
-export type ChatEntry = { role: 'user'; content: string } | { role: 'assistant'; turn: ChatTurn }
+/** One message of a chat session; id keeps each one stable in the list */
+export type ChatEntry = { id: number; role: 'user'; content: string } | { id: number; role: 'assistant'; turn: ChatTurn }

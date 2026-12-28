@@ -28,8 +28,6 @@ export const impAt = (p: Post, cp: Checkpoint) => p.snapshots.find((s) => s.chec
 export const periodLabel = (from: string, to: string) =>
   from === to ? format(parseISO(from), 'EEE d MMM yyyy') : `${format(parseISO(from), 'd MMM')} – ${format(parseISO(to), 'd MMM yyyy')}`
 
-const CTA_WORDS = /\b(comment|dm|message us|book|visit|link in|sign up|register|download|reach out|contact|follow us|learn more|demo)\b/i
-
 export const FACTORS: { key: string; label: string; get: (p: Post, items: Map<string, CalendarItem[]>) => string | null }[] = [
   { key: 'slot', label: 'Time slot', get: (p) => (p.time_known ? p.slot_local : null) },
   { key: 'weekday', label: 'Day of the week', get: (p) => p.day_local ?? null },
@@ -59,7 +57,6 @@ export const FACTORS: { key: string; label: string; get: (p: Post, items: Map<st
       return n === 0 ? 'none' : n <= 3 ? '1–3' : n <= 5 ? '4–5' : '6 or more'
     },
   },
-  { key: 'cta', label: 'Call to action', get: (p) => (p.cta || CTA_WORDS.test(p.caption ?? '') ? 'clear call to action' : 'no call to action') },
   {
     key: 'event',
     label: 'Holiday or event that day',
@@ -197,7 +194,7 @@ export function analysePosts(posts: Post[], history: Post[], cp: Checkpoint, ite
       format: fmt ? fmtValue : undefined,
     })
   if (topic && win.p.topic) next.push({ text: `Publish a follow-up on “${win.p.topic}” from a new angle.`, topic: win.p.topic, format: fmtValue })
-  for (const f of good.filter((x) => ['hook', 'hashtags', 'length', 'cta'].includes(x.key)).slice(0, 2))
+  for (const f of good.filter((x) => ['hook', 'hashtags', 'length'].includes(x.key)).slice(0, 2))
     next.push({ text: `Keep the ${f.label.toLowerCase()} like ${ref(win.p)}'s: ${f.text.split(' vs ')[0]}.` })
   if (!next.length)
     next.push({ text: 'No difference is supported by historical data yet. Change one variable at a time, such as time or format, to make future comparisons clearer.' })

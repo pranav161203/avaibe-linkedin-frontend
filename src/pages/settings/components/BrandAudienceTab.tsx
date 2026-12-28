@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Palette, Plus, RotateCcw, Target, UsersRound } from 'lucide-react'
+import { Palette, Plus, RotateCcw, Target, UsersRound, X } from 'lucide-react'
 import { Section } from '@/components/common'
 import { SearchSelect } from '@/components/SearchSelect'
 import { TagInput } from '@/components/TagInput'
@@ -16,7 +16,8 @@ import { useGetMyCompany, useSaveSettings } from '@/pages/settings/queries'
 import { SaveBar, SettingRow, SettingRows } from './SettingsForm'
 
 type Targets = Pick<MarketSettings, 'target_countries' | 'target_industries' | 'target_cities'>
-type BrandList = 'differentiators' | 'proof_points' | 'avoid' | 'target_segments'
+type BrandList = 'differentiators' | 'proof_points' | 'always' | 'avoid' | 'target_segments'
+const MAX_EXAMPLES = 5
 
 const SELECT = 'min-h-9 rounded-2xl bg-transparent px-3.5 py-1'
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -24,7 +25,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const title = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase())
 const clean = (list: string[]) => list.map((s) => s.trim()).filter(Boolean)
 
-/** What Claude and the analytics know about the brand and who it reaches: the brand kit, the market's targets and the
+/** What the AI and the analytics know about the brand and who it reaches: the brand kit, the market's targets and the
  * keywords that sort followers into groups. One save for all three. */
 export function BrandAudienceTab({ settings }: { settings: AppSettings }) {
   const { isOwner } = useAuth()
@@ -82,7 +83,7 @@ export function BrandAudienceTab({ settings }: { settings: AppSettings }) {
       <Section
         icon={Palette}
         title="About your brand"
-        description="What Claude knows about your company. Leave out passwords, personal data and confidential deals."
+        description="What the AI knows about your company. Leave out passwords, personal data and confidential deals."
       >
         <SettingRows>
           <SettingRow label="Company summary" htmlFor="brand_summary" note="What the company does, in a few sentences.">
@@ -90,6 +91,9 @@ export function BrandAudienceTab({ settings }: { settings: AppSettings }) {
           </SettingRow>
           <SettingRow label="Brand voice" htmlFor="brand_voice" note="How posts should sound.">
             <Textarea id="brand_voice" rows={2} maxLength={1000} value={brand.voice} onChange={(e) => b('voice')(e.target.value)} />
+          </SettingRow>
+          <SettingRow label="Always" note="Rules every post follows, e.g. “End with a question”.">
+            <TagInput {...list('always')} max={20} placeholder="Add a rule" />
           </SettingRow>
           <SettingRow
             label="Services"
@@ -104,11 +108,17 @@ export function BrandAudienceTab({ settings }: { settings: AppSettings }) {
           <SettingRow label="Proof points" note="Projects, clients and results. Say which need permission before naming.">
             <TagInput {...list('proof_points')} placeholder="Add a proof point" />
           </SettingRow>
-          <SettingRow label="Avoid" note="Claims or topics Claude must never suggest.">
+          <SettingRow label="Avoid" note="Claims or topics the AI must never suggest.">
             <TagInput {...list('avoid')} placeholder="Add something to avoid" />
           </SettingRow>
           <SettingRow label="Languages" htmlFor="brand_languages" note="Up to 5.">
             <TagInput id="brand_languages" value={brand.languages} onChange={b('languages')} max={5} placeholder="Add a language" disabled={!isOwner} />
+          </SettingRow>
+          <SettingRow
+            label="Example posts"
+            note={brand.example_posts.length ? 'The AI copies their style, not their facts.' : 'Until you add some, the AI follows your most-engaged posts.'}
+          >
+            <ExamplePosts value={brand.example_posts} onChange={b('example_posts')} disabled={!isOwner} />
           </SettingRow>
         </SettingRows>
       </Section>
@@ -211,6 +221,46 @@ export function BrandAudienceTab({ settings }: { settings: AppSettings }) {
       </Section>
 
       {isOwner && <SaveBar dirty={changed.brand || changed.market || changed.segments} saving={saving} onSave={submit} onDiscard={discard} />}
+    </div>
+  )
+}
+
+/** Up to five whole posts the team thinks are just right: the AI matches their tone, length and structure. */
+function ExamplePosts({ value, onChange, disabled }: { value: string[]; onChange: (v: string[]) => void; disabled: boolean }) {
+  const set = (i: number, text: string) => onChange(value.map((v, j) => (j === i ? text : v)))
+  return (
+    <div className="space-y-2">
+      {value.map((text, i) => (
+        <div key={i} className="relative">
+          <Textarea
+            aria-label={`Example post ${i + 1}`}
+            rows={4}
+            maxLength={3000}
+            value={text}
+            disabled={disabled}
+            onChange={(e) => set(i, e.target.value)}
+            placeholder="Paste a post"
+            className="pr-10"
+          />
+          {!disabled && (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-label={`Remove example post ${i + 1}`}
+              className="absolute top-1.5 right-1.5"
+              onClick={() => onChange(value.filter((_, j) => j !== i))}
+            >
+              <X />
+            </Button>
+          )}
+        </div>
+      ))}
+      {!disabled && value.length < MAX_EXAMPLES && (
+        <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => onChange([...value, ''])}>
+          <Plus /> Add an example post
+        </Button>
+      )}
     </div>
   )
 }

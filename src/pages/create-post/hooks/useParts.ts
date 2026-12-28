@@ -11,7 +11,7 @@ export function useParts(draft: Draft, visual: Visual) {
       value: 'text',
       label: 'Post text',
       icon: Type,
-      detail: draft.caption.trim() ? `${draft.caption.length.toLocaleString()} characters: hook, clarity, call to action, hashtags` : 'No text yet',
+      detail: draft.caption.trim() ? `${draft.caption.length.toLocaleString()} characters: hook, clarity, hashtags` : 'No text yet',
     },
   ]
   const visualLabel = VISUAL_LABEL[draft.format]

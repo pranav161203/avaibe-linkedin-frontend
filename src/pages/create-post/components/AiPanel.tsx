@@ -42,7 +42,7 @@ export function AiPanel({
     <section className="rounded-[1.8rem] bg-card">
       <header className="flex flex-wrap items-start gap-3 px-6 pt-5">
         <Sparkles className="mt-0.5 size-7 shrink-0 text-primary" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-56 flex-1">
           <h2 className="text-xl font-bold tracking-tight">AI suggestions</h2>
           <p className="text-sm text-muted-foreground">Review and improve the post with recommendations based on your data.</p>
         </div>
@@ -54,16 +54,16 @@ export function AiPanel({
           <div className="flex gap-3 rounded-xl border border-warn/50 bg-warn/10 px-4 py-3 text-sm">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" />
             <span>
-              Claude is not connected, so AI suggestions are unavailable. All other features on this page remain available.
+              The AI service is not set up, so AI suggestions are unavailable. All other features on this page remain available.
             </span>
           </div>
         )}
         {visual && mode === 'chat' && <VisualChip visual={visual} include={include} setInclude={setInclude} />}
         <div className={cn(mode !== 'analyse' && 'hidden')}>
-          <AnalyseMode accountId={accountId} draft={draft} visual={visual} onUseText={onUseText} onUsePoll={onUsePoll} getAttachment={getAttachment} />
+          <AnalyseMode key={accountId} accountId={accountId} draft={draft} visual={visual} onUseText={onUseText} onUsePoll={onUsePoll} getAttachment={getAttachment} />
         </div>
         <div className={cn(mode !== 'chat' && 'hidden')}>
-          <ChatMode accountId={accountId} draft={draft} onUseText={onUseText} getAttachment={() => getAttachment()} initialText={ask} />
+          <ChatMode key={accountId} accountId={accountId} draft={draft} onUseText={onUseText} getAttachment={() => getAttachment()} initialText={ask} />
         </div>
       </div>
     </section>

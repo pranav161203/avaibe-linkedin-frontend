@@ -3,6 +3,7 @@ import { ExternalLink, Info, X } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState, PageHeader, PostRef } from '@/components/common'
 import { useAuth } from '@/context/auth'
+import { aiLeft, leftText } from '@/lib/ai-left'
 import { useTz } from '@/context/timezone'
 import { CHECKPOINTS, POST_GOALS, type Checkpoint, type Post, type Snapshot } from '@/lib/api'
 import { FORMAT_LABELS, fmtNumber, fmtPct } from '@/lib/format'
@@ -59,6 +60,20 @@ export function ComparePostsPage() {
 
   const status = useGetCompareStatus(accountId)
   const why = useComparePosts()
+  const quota = status.data ? aiLeft(status.data.daily_limit, status.data.runs_today, status.data.service_left) : null
+
+  // posts with no common age are compared on their latest figures (the AI is told the ages differ)
+  const aiWhy = (
+    <AiWhy
+      result={why.data?.result}
+      busy={why.isPending}
+      error={why.error?.message}
+      configured={!!status.data?.configured}
+      canRun={auth.can('admin') && quota?.left !== 0}
+      leftNote={auth.can('admin') && quota ? leftText(quota, 'AI request', 'AI requests') : null}
+      onRun={() => accountId && why.mutate({ account_id: accountId, post_ids: posts.map((p) => p.id), checkpoint: insightCp ?? 'latest' })}
+    />
+  )
 
   const remove = (id: number) =>
     setParams((p) => {
@@ -92,7 +107,6 @@ export function ComparePostsPage() {
     { label: 'Hook (first line)', get: (p) => firstLine(p) || '—' },
     { label: 'Length', get: (p) => (p.caption ? `${p.caption.length.toLocaleString()} characters` : '—') },
     { label: 'Hashtags', get: (p) => (p.hashtags.length ? p.hashtags.map((h) => (h.startsWith('#') ? h : `#${h}`)).join(' ') : 'None') },
-    { label: 'Call to action', get: (p) => p.cta ?? '—' },
   ]
 
   const cols = `minmax(150px,190px) repeat(${Math.max(posts.length, 1)}, minmax(200px,1fr))`
@@ -122,20 +136,14 @@ export function ComparePostsPage() {
                 same={insights.same}
                 next={insights.next}
                 caution={insights.caution}
-                ai={
-                  <AiWhy
-                    result={why.data?.result}
-                    busy={why.isPending}
-                    configured={!!status.data?.configured}
-                    canRun={auth.can('admin') && !!insightCp}
-                    onRun={() => accountId && insightCp && why.mutate({ account_id: accountId, post_ids: posts.map((p) => p.id), checkpoint: insightCp })}
-                  />
-                }
+                ai={aiWhy}
               />
             </div>
-          ) : (
+          ) : insightCp && posts.length >= 2 ? (
             <Skeleton className="mb-8 h-48 rounded-[1.8rem]" />
-          )}
+          ) : posts.length >= 2 ? (
+            <div className="mb-8">{aiWhy}</div>
+          ) : null}
 
           <h2 className="mb-1 text-base font-semibold">Metrics</h2>
           <p className="mb-3 flex items-start gap-1.5 text-xs text-muted-foreground">

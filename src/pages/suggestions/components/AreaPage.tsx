@@ -88,7 +88,7 @@ export function AreaPage({ areas, eyebrow = 'Suggestions', title, description, f
           {gaps.length > 0 && (
             <div className="rounded-lg border border-border/70 p-4">
               <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                <Lightbulb className="size-4" /> Claude also noted these gaps
+                <Lightbulb className="size-4" /> The AI also noted these gaps
               </div>
               <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                 {gaps.map((g, i) => (

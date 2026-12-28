@@ -10,7 +10,7 @@ import type {
   CalendarItem,
   Checkpoint,
   CheckpointQ,
-  ClaudeStatus,
+  AiStatus,
   Decision,
   DecisionStatus,
   SuggestionRecord,
@@ -58,6 +58,9 @@ import type {
   PostChatBody,
   PostChatRun,
   SettingsSection,
+  NewsList,
+  NewsScope,
+  NewsTopics,
 } from '@/types/api'
 
 export * from '@/types/api'
@@ -203,6 +206,19 @@ export async function setDefaultAccount(accountId: number): Promise<Company> {
 /** Your own company's details */
 export async function getMyCompany(): Promise<Company> {
   const res = await axiosAuth.get(API_ENDPOINTS.COMPANY.MINE)
+  return res.data
+}
+
+export type SetupStepKey = 'brand' | 'audience' | 'linkedin' | 'knowledge' | 'team'
+export interface CompanySetup {
+  steps: { key: SetupStepKey; done: boolean }[]
+  done: number
+  total: number
+}
+
+/** The company's first steps, each checked against what it has really done */
+export async function getCompanySetup(): Promise<CompanySetup> {
+  const res = await axiosAuth.get(API_ENDPOINTS.COMPANY.SETUP)
   return res.data
 }
 
@@ -486,8 +502,8 @@ export async function resetSettings({ section }: { section: SettingsSection }): 
   return res.data
 }
 
-export async function getClaudeStatus(): Promise<ClaudeStatus> {
-  const res = await axiosAuth.get(API_ENDPOINTS.SETTINGS.GET_CLAUDE)
+export async function getAiStatus(accountId?: number): Promise<AiStatus> {
+  const res = await axiosAuth.get(API_ENDPOINTS.SETTINGS.GET_AI, { params: accountId ? { account_id: accountId } : {} })
   return res.data
 }
 
@@ -540,34 +556,49 @@ export async function generateIdeas(body: { account_id: number; focus: string | 
   return res.data
 }
 
-export async function createDraftFromIdea({ runId, index }: { runId: number; index: number }): Promise<{ planned_id: number }> {
-  const res = await axiosAuth.post(API_ENDPOINTS.AI.POST_IDEA_TO_DRAFT(runId, index))
-  return res.data
-}
-
-export async function getPostAssistStatus(accountId: number): Promise<{ configured: boolean; runs_today: number; daily_limit: number }> {
+export async function getPostAssistStatus(accountId: number): Promise<{ configured: boolean; runs_today: number; daily_limit: number; service_left: number | null }> {
   const res = await axiosAuth.get(API_ENDPOINTS.AI.POST_ASSIST, { params: { account_id: accountId } })
   return res.data
 }
 
 export async function analysePost({ body, attachment }: { body: PostAssistBody; attachment?: File | null }): Promise<PostAssistRun> {
   const res = await axiosAuth.post(API_ENDPOINTS.AI.POST_ASSIST, attachment ? withAttachment(body, attachment) : body)
-  return res.data
+  return finished(res.data)
 }
 
-export async function comparePosts(body: { account_id: number; post_ids: number[]; checkpoint: Checkpoint }): Promise<ComparePostsRun> {
+export async function comparePosts(body: { account_id: number; post_ids: number[]; checkpoint: CheckpointQ }): Promise<ComparePostsRun> {
   const res = await axiosAuth.post(API_ENDPOINTS.AI.COMPARE_POSTS, body)
-  return res.data
+  return finished(res.data)
 }
 
-export async function getPostChatStatus(accountId: number): Promise<{ configured: boolean; messages_today: number; daily_limit: number; session_limit: number }> {
+export async function getPostChatStatus(accountId: number): Promise<{
+  configured: boolean
+  web_search: boolean
+  messages_today: number
+  daily_limit: number
+  session_limit: number
+  service_left: number | null
+}> {
   const res = await axiosAuth.get(API_ENDPOINTS.AI.POST_CHAT, { params: { account_id: accountId } })
   return res.data
 }
 
 export async function sendPostChat({ body, attachment }: { body: PostChatBody; attachment?: File | null }): Promise<PostChatRun> {
   const res = await axiosAuth.post(API_ENDPOINTS.AI.POST_CHAT, attachment ? withAttachment(body, attachment) : body)
-  return res.data
+  return finished(res.data)
+}
+
+/** Analyse, Chat and Compare answer at once with the run still "running" (a free model can take minutes, longer
+ * than the server lets one request last). Ask again every few seconds until it's done; a failed run throws its reason. */
+async function finished<T extends { id: number; status: string; error: string | null }>(run: T): Promise<T> {
+  const giveUp = Date.now() + 8 * 60_000
+  while (run.status === 'running') {
+    if (Date.now() > giveUp) throw new Error('The AI is taking too long to answer. Try again.')
+    await new Promise((r) => setTimeout(r, 2500))
+    run = (await axiosAuth.get<T>(API_ENDPOINTS.AI.RUN(run.id))).data
+  }
+  if (run.status === 'error') throw new Error(run.error || 'The AI could not answer. Try again.')
+  return run
 }
 
 // ---------------------------- Publishing -------------------------------------------------- //
@@ -631,3 +662,14 @@ export function getPlannedMediaUrl(id: number): string {
   return `${BASE_URL}${API_ENDPOINTS.PLANNER.MEDIA(id)}`
 }
 
+
+// ---- News page
+export async function getNewsTopics(): Promise<NewsTopics> {
+  const res = await axiosAuth.get(API_ENDPOINTS.NEWS.GET_TOPICS)
+  return res.data
+}
+
+export async function getNews(topic: string, scope: NewsScope): Promise<NewsList> {
+  const res = await axiosAuth.get(API_ENDPOINTS.NEWS.GET_NEWS, { params: { topic, scope } })
+  return res.data
+}

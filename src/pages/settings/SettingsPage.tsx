@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/common'
 import { useAuth } from '@/context/auth'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { BrandAudienceTab } from './components/BrandAudienceTab'
-import { ClaudeTab } from './components/ClaudeTab'
+import { AiTab } from './components/AiTab'
 import { GeneralTab } from './components/GeneralTab'
 import { LinkedInTab } from './components/LinkedInTab'
 import { PerformanceTab } from './components/PerformanceTab'
@@ -21,7 +21,7 @@ const NAV: { value: (typeof TABS)[number]; label: string; icon: LucideIcon }[] =
   { value: 'brand', label: 'Brand & audience', icon: Palette },
   { value: 'performance', label: 'Performance rules', icon: Gauge },
   { value: 'linkedin', label: 'LinkedIn', icon: Activity },
-  { value: 'claude', label: 'Claude', icon: Sparkles },
+  { value: 'ai', label: 'AI', icon: Sparkles },
 ]
 
 /** Tabs that were merged into another, so old links still land in the right place */
@@ -37,7 +37,7 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-page">
-      <PageHeader eyebrow="Workspace" title="Settings" description="Your company, team, brand and audience, performance rules, LinkedIn and Claude." />
+      <PageHeader eyebrow="Workspace" title="Settings" description="Your company, team, brand and audience, performance rules, LinkedIn and AI." />
       {!isOwner && (
         <div className="mb-4 flex items-center gap-2 rounded-lg border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground">
           <Lock className="size-4 shrink-0" />
@@ -98,8 +98,8 @@ export function SettingsPage() {
                 <PerformanceTab key={JSON.stringify(data.current.performance)} current={data.current.performance} defaults={data.defaults.performance} />
               )}
             </TabsContent>
-            <TabsContent value="claude" className="md:mt-0">
-              <ClaudeTab />
+            <TabsContent value="ai" className="md:mt-0">
+              <AiTab />
             </TabsContent>
           </fieldset>
         </div>

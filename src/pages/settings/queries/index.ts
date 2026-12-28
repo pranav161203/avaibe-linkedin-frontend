@@ -8,10 +8,11 @@ import {
   deleteCompany,
   editPage,
   getAccounts,
-  getClaudeStatus,
+  getAiStatus,
   getLinkedIn,
   getLinkedInUsage,
   disconnectLinkedIn,
+  getCompanySetup,
   getMyCompany,
   getSettings,
   getTeam,
@@ -74,10 +75,10 @@ export const useGetSettings = () => {
   })
 }
 
-export const useGetClaudeStatus = () => {
+export const useGetAiStatus = (accountId?: number) => {
   return useQuery({
-    queryKey: ['settings', 'claude'],
-    queryFn: getClaudeStatus,
+    queryKey: ['settings', 'ai', accountId ?? null],
+    queryFn: () => getAiStatus(accountId),
   })
 }
 
@@ -159,6 +160,14 @@ export const useGetMyCompany = () => {
   return useQuery({
     queryKey: ['company'],
     queryFn: getMyCompany,
+  })
+}
+
+export const useGetCompanySetup = (enabled = true) => {
+  return useQuery({
+    queryKey: ['company', 'setup'],
+    queryFn: getCompanySetup,
+    enabled,
   })
 }
 

@@ -38,14 +38,20 @@ export const useGetPostChatStatus = (accountId: number) => {
 export const useAnalysePost = (accountId: number) => {
   return useMutation({
     mutationFn: async ({ body, getAttachment }: WithAttachment<PostAssistBody>) => analysePost({ body, attachment: await getAttachment() }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['post-assist', accountId] }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['post-assist', accountId] })
+      queryClient.invalidateQueries({ queryKey: ['settings', 'ai'] })
+    },
   })
 }
 
 export const useSendPostChat = (accountId: number) => {
   return useMutation({
     mutationFn: async ({ body, getAttachment }: WithAttachment<PostChatBody>) => sendPostChat({ body, attachment: await getAttachment() }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['post-chat', accountId] }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['post-chat', accountId] })
+      queryClient.invalidateQueries({ queryKey: ['settings', 'ai'] })
+    },
   })
 }
 

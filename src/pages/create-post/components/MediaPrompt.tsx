@@ -1,7 +1,6 @@
 import { toast } from 'sonner'
 import { Clapperboard, Copy, ExternalLink, ImageIcon, Layers } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { IconTile } from '@/components/common'
 import type { CarouselPrompts, VisualPrompt } from '@/lib/api'
 
 const DREAMINA = 'https://dreamina.capcut.com/'
@@ -25,11 +24,11 @@ function ToolLink({ name }: { name: string }) {
 
 export function VisualPromptView({ kind, prompt }: { kind: 'image' | 'video'; prompt: VisualPrompt }) {
   return (
-    <div className="rounded-xl p-4 ring-1 ring-border">
-      <div className="mb-3 flex items-start gap-3">
-        <IconTile icon={kind === 'video' ? Clapperboard : ImageIcon} />
+    <div className="space-y-3">
+      <div className="flex items-start gap-2">
+        {kind === 'video' ? <Clapperboard className="mt-0.5 size-4 shrink-0 text-muted-foreground" /> : <ImageIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-semibold">{kind === 'video' ? 'Video prompt' : 'Image prompt'}</div>
+          <div className="text-sm font-medium">{kind === 'video' ? 'Video prompt' : 'Image prompt'}</div>
           <div className="text-xs text-muted-foreground">
             Use in <ToolLink name={kind === 'video' ? 'Seedance' : 'Seedream'} /> or a similar tool, then upload the {kind}.
           </div>
@@ -46,11 +45,11 @@ export function VisualPromptView({ kind, prompt }: { kind: 'image' | 'video'; pr
 
 export function SlidePromptsView({ prompts }: { prompts: CarouselPrompts }) {
   return (
-    <div className="rounded-xl p-4 ring-1 ring-border">
-      <div className="mb-3 flex items-start gap-3">
-        <IconTile icon={Layers} />
+    <div className="space-y-3">
+      <div className="flex items-start gap-2">
+        <Layers className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-semibold">Slide prompts</div>
+          <div className="text-sm font-medium">Slide prompts</div>
           <div className="text-xs text-muted-foreground">
             Create each slide in <ToolLink name="Seedream" /> or a similar tool, combine them into one PDF and upload it.
           </div>
@@ -68,7 +67,7 @@ export function SlidePromptsView({ prompts }: { prompts: CarouselPrompts }) {
         </p>
         <ol className="space-y-2">
           {prompts.slides.map((s, i) => (
-            <li key={i} className="rounded-xl bg-muted/30 p-3 ring-1 ring-border">
+            <li key={i} className="rounded-xl bg-muted/40 p-3">
               <div className="mb-2 text-sm">
                 <span className="mr-2 text-xs font-semibold text-muted-foreground">{i + 1}</span>
                 <span className="font-semibold">{s.headline}</span>
@@ -86,7 +85,7 @@ export function SlidePromptsView({ prompts }: { prompts: CarouselPrompts }) {
 
 function PromptBox({ text, small }: { text: string; small?: boolean }) {
   return (
-    <div className={`relative rounded-lg bg-card px-3 py-2.5 pr-10 leading-relaxed whitespace-pre-wrap ring-1 ring-border ${small ? 'text-xs' : 'text-sm'}`}>
+    <div className={`relative rounded-lg bg-muted/40 px-3 py-2.5 pr-10 leading-relaxed break-words whitespace-pre-wrap ring-1 ring-border ${small ? 'text-xs' : 'text-sm'}`}>
       {text}
       <button type="button" onClick={() => copyText(text)} aria-label="Copy prompt" className="absolute top-2 right-2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
         <Copy className="size-4" />

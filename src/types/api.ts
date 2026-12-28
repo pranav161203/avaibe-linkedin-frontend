@@ -191,9 +191,11 @@ export interface BrandSettings {
   differentiators: string[]
   proof_points: string[]
   voice: string
+  always: string[]
   avoid: string[]
   competitors: string[]
   languages: string[]
+  example_posts: string[]
 }
 
 /** What the company saved for its market: empty values mean "automatic" (from the country presets) */
@@ -254,24 +256,40 @@ export interface AppSettings {
   market: MarketProfile
 }
 
-export interface ClaudeUsage {
+export interface AiUsage {
   month_start_local: string
   runs: number
   failed_runs: number
   input_tokens: number
   output_tokens: number
   estimated_cost_usd: number
-  daily_limit_per_account: number
+  /** This month by AIRun kind (post_chat, post_assist = Analyse and Compare, ideas, trends...), most runs first */
+  by_feature: { kind: string; runs: number; failed: number; input_tokens: number; output_tokens: number; cost_usd: number }[]
+  /** Runs per day for the last 30 days (company time), oldest first */
+  days: { date: string; runs: number; failed: number }[]
+  last_run: { kind: string; at: string; ok: boolean; error: string; page: string } | null
 }
 
-export interface ClaudeStatus {
+export interface AiToday {
+  /** The AI service's allowance for the whole app; limit and left are null when it has no daily limit */
+  service: { limit: number | null; used: number; left: number | null; resets_at: string }
+  /** Each feature's runs for the chosen page in the last 24 hours, against its limit */
+  page: { kind: string; used: number; limit: number }[] | null
+}
+
+export interface AiStatus {
+  provider: 'anthropic' | 'openrouter'
+  provider_label: string
+  /** false: Trends and chat research read the News page's sources instead of searching the web */
+  web_search: boolean
   configured: boolean
   model: string
   daily_limit_per_account: number
   /** Owners only (null for everyone else) */
   key_hint: string | null
-  /** Platform-wide usage and cost: owners only */
-  usage: ClaudeUsage | null
+  today: AiToday
+  /** This company's usage and cost: owners only */
+  usage: AiUsage | null
 }
 
 export type IdeaType = 'post' | 'campaign' | 'outreach' | 'brand' | 'seo_aeo' | 'leads' | 'sales'
@@ -325,7 +343,7 @@ export interface Idea {
   boost: string
   risk: string
   confidence: Level
-  /** Claude's own estimate, 0-100 (older runs don't have it) */
+  /** The AI's own estimate, 0-100 (older runs don't have it) */
   confidence_pct?: number | null
   confidence_reason: string
   effort: Level
@@ -419,7 +437,7 @@ export interface Decision {
   updated_at: string
 }
 
-/** Brand trends from the web (Claude + web search), one run = a few ideas with their sources */
+/** Brand trends from the web or the News sources, one run = a few ideas with their sources */
 export type TrendType = 'industry' | 'policy' | 'news' | 'linkedin' | 'culture' | 'design' | 'format' | 'calendar' | 'voice'
 export interface TrendIdea {
   title: string
@@ -445,10 +463,17 @@ export interface TrendsRun extends Omit<IdeasRun, 'result'> {
 }
 export interface TrendsState {
   configured: boolean
+  /** false: trends come from the News page's sources, not a web search */
+  web_search: boolean
   latest: TrendsRun | null
   runs_today: number
   daily_limit: number
+  /** What the AI service still allows the whole app today (null: no daily limit) */
+  service_left: number | null
+  /** a run is being written in the background; ask again until it's false */
   running: boolean
+  /** why the last run failed, while nothing newer has finished */
+  error: string | null
 }
 
 export interface IdeasState {
@@ -456,7 +481,9 @@ export interface IdeasState {
   latest: IdeasRun | null
   runs_today: number
   daily_limit: number
+  service_left: number | null
   running: boolean
+  error: string | null
 }
 
 /** draft -> approved (ready to post at its planned time) -> published (marked as posted) */
@@ -497,7 +524,6 @@ export interface PlannedPost {
   status: PlannedStatus
   topic: string | null
   industry: string | null
-  cta: string | null
   keywords: string[]
   approved_at: string | null
   /** Scheduled posting: the app posts it by itself at scheduled_at (text, image, link, poll on a connected page) */
@@ -521,7 +547,6 @@ export interface PlannedPostInput {
   goal: PostGoal
   topic: string | null
   industry: string | null
-  cta: string | null
   keywords: string[]
 }
 
@@ -609,7 +634,6 @@ export interface PostSummary {
   topic_suggested: boolean
   industry: string | null
   keywords: string[]
-  cta: string | null
   hashtags: string[]
   caption: string | null
   notes: string | null
@@ -676,7 +700,6 @@ export interface PostInput {
   topic: string | null
   industry: string | null
   keywords: string[]
-  cta: string | null
   hashtags: string[]
   caption: string | null
   notes: string | null
@@ -717,7 +740,7 @@ export interface DueSnapshot {
 
 export interface Suggestion {
   id: string
-  category: 'data' | 'timing' | 'format' | 'topic' | 'cta' | 'consistency' | 'trend' | 'page' | 'lead'
+  category: 'data' | 'timing' | 'format' | 'topic' | 'consistency' | 'trend' | 'page' | 'lead'
   priority: 'high' | 'medium' | 'low'
   title: string
   when: string
@@ -858,7 +881,7 @@ export interface PostAssistResult {
   text: {
     improved_text: string
     what_changed: string[]
-    quick_fixes: { kind: 'hashtags' | 'shorter' | 'cta'; title: string; text: string }[]
+    quick_fixes: { kind: 'hashtags' | 'shorter'; title: string; text: string }[]
   } | null
   visual: { notes: string[]; prompt: VisualPrompt | null; slide_prompts: CarouselPrompts | null } | null
   timing: { verdict: string; suggestions: string[]; suggested_time: string | null } | null
@@ -1004,7 +1027,6 @@ export type PostAssistBody = {
   caption: string
   topic: string | null
   industry: string | null
-  cta: string | null
   goal?: PostGoal | null
   focus: AnalysePart[]
   scheduled_at: string | null
@@ -1017,9 +1039,48 @@ export type PostChatBody = {
   caption: string
   topic: string | null
   industry: string | null
-  cta: string | null
   goal?: PostGoal | null
   messages: { role: 'user' | 'assistant'; content: string }[]
   web_search?: boolean
 }
 export type PostChatRun = Omit<PostAssistRun, 'result'> & { result: ChatTurn }
+
+// ---- News page (GET /news/topics, GET /news)
+export type NewsScope = 'world' | 'market'
+export interface NewsTopic {
+  key: string
+  label: string
+  /** Read from worldwide feeds only: no market version */
+  worldwide_only: boolean
+}
+export interface NewsTopics {
+  topics: NewsTopic[]
+  /** The company's target market ("United Arab Emirates"); null when it has no target countries */
+  market_label: string | null
+}
+export interface NewsArticle {
+  title: string
+  url: string
+  /** The publisher's name */
+  source: string
+  published_at: string | null
+  summary: string
+  image: string | null
+  /** Which of our sources found it */
+  provider: string
+}
+export interface NewsSourceState {
+  key: string
+  name: string
+  count: number
+  ok: boolean
+  /** Why it brought nothing this time (limit reached, not available) */
+  note: string | null
+  updated_at: string | null
+}
+export interface NewsList {
+  topic: string
+  scope: NewsScope
+  articles: NewsArticle[]
+  sources: NewsSourceState[]
+}

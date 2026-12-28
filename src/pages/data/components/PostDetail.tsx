@@ -156,7 +156,6 @@ export function PostDetail({ post }: { post: Post }) {
 
         <Section icon={FileText} title="Post details">
           <dl className="space-y-3 text-sm">
-            <Detail label="CTA">{post.cta}</Detail>
             <Detail label="Industry">{post.industry}</Detail>
             <Detail label="Author">{post.author}</Detail>
             <Detail label="Hashtags">

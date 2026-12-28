@@ -32,7 +32,6 @@ export function PostForm({ accountId, initial, onSubmit, submitting, submitLabel
     topic: initial?.topic ?? '',
     industry: initial?.industry ?? '',
     keywords: initial?.keywords.join('; ') ?? '',
-    cta: initial?.cta ?? '',
     hashtags: initial?.hashtags.join(' ') ?? '',
     caption: initial?.caption ?? '',
     notes: initial?.notes ?? '',
@@ -54,7 +53,6 @@ export function PostForm({ accountId, initial, onSubmit, submitting, submitLabel
       topic: orNull(f.topic),
       industry: orNull(f.industry),
       keywords: splitList(f.keywords),
-      cta: orNull(f.cta),
       hashtags: splitList(f.hashtags, true),
       caption: orNull(f.caption),
       notes: orNull(f.notes),
@@ -94,15 +92,12 @@ export function PostForm({ accountId, initial, onSubmit, submitting, submitLabel
       </Field>
       <Field
         label="Topic"
-        hint={initial?.topic_suggested ? 'Topic and CTA were suggested from the caption. Review and save to confirm.' : undefined}
+        hint={initial?.topic_suggested ? 'The topic was suggested from the caption. Review and save to confirm.' : undefined}
       >
         <Input value={f.topic} onChange={set('topic')} placeholder="e.g. One of your topics" />
       </Field>
       <Field label="Industry">
         <Input value={f.industry} onChange={set('industry')} placeholder="e.g. Education, Trading, Construction" />
-      </Field>
-      <Field label="Call to action">
-        <Input value={f.cta} onChange={set('cta')} placeholder="e.g. Comment 'ERP' for the checklist" />
       </Field>
       <Field label="Author">
         <Input value={f.author} onChange={set('author')} placeholder="e.g. Your company" />

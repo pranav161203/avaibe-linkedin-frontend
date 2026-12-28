@@ -24,7 +24,7 @@ function eventIdea(item: CalendarItem, daysAway: number): Idea | null {
   switch (item.kind) {
     case 'holiday':
       if (/commemoration|martyr/i.test(t))
-        return { topic: t, format: 'image', title: `${t}: a respectful message of remembrance`, why: `Solemn day in ${item.country}${soon}. Quiet and respectful; no promotion, no call to action.` }
+        return { topic: t, format: 'image', title: `${t}: a respectful message of remembrance`, why: `Solemn day in ${item.country}${soon}. Quiet and respectful; no promotion.` }
       return { topic: t, format: 'image', title: `${t} greeting from the team`, why: `Public holiday in ${item.country}${soon}. Keep it warm and short, no sales pitch.` }
     case 'event':
       return daysAway > 0

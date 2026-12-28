@@ -33,6 +33,8 @@ const API_ENDPOINTS = {
     MINE: '/company',
     /** The owner deletes the company and keeps their own account */
     DELETE: '/company/delete',
+    /** The new company's first steps and which are done (Dashboard checklist) */
+    SETUP: '/company/setup',
   },
   ACCOUNTS: {
     GET_ACCOUNTS: '/accounts',
@@ -77,7 +79,7 @@ const API_ENDPOINTS = {
     GET_SETTINGS: '/settings',
     PUT_SECTION: (section: string) => `/settings/${section}`,
     POST_RESET: (section: string) => `/settings/${section}/reset`,
-    GET_CLAUDE: '/settings/claude',
+    GET_AI: '/settings/ai',
   },
   SUGGESTIONS: {
     DECISIONS: '/suggestions/decisions',
@@ -89,10 +91,10 @@ const API_ENDPOINTS = {
   AI: {
     IDEAS: '/ai/ideas',
     TRENDS: '/ai/trends',
-    POST_IDEA_TO_DRAFT: (runId: number, index: number) => `/ai/ideas/${runId}/${index}/draft`,
     POST_ASSIST: '/ai/post-assist',
     POST_CHAT: '/ai/post-chat',
     COMPARE_POSTS: '/ai/compare-posts',
+    RUN: (runId: number) => `/ai/runs/${runId}`,
   },
   KNOWLEDGE: {
     LIST: '/knowledge',
@@ -114,6 +116,12 @@ const API_ENDPOINTS = {
     POST_CSV: '/import/csv',
     CSV_TEMPLATE: '/import/template',
     POST_LINKEDIN_EXPORT: '/import/linkedin-export',
+  },
+  NEWS: {
+    /** The topics, the company's market label and which sources are on */
+    GET_TOPICS: '/news/topics',
+    /** Articles for one topic (?topic=&scope=world|market) */
+    GET_NEWS: '/news',
   },
 } as const
 

@@ -11,6 +11,7 @@ import {
   Kanban,
   LayoutDashboard,
   Lightbulb,
+  Newspaper,
   Plus,
   Send,
   Settings,
@@ -63,6 +64,7 @@ const OVERVIEW: NavItem[] = [
 const CONTENT: NavItem[] = [
   { to: '/suggestions', label: 'Suggestions', icon: Lightbulb, role: 'admin' },
   { to: '/publishing', label: 'Publishing', icon: Send, role: 'admin' },
+  { to: '/news', label: 'News', icon: Newspaper, role: 'admin' },
 ]
 const BRAND: NavItem[] = [
   { to: '/brand/knowledge', label: 'Knowledge base', icon: BookOpen, role: 'admin' },

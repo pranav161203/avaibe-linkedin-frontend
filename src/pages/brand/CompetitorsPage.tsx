@@ -42,7 +42,7 @@ export function CompetitorsPage() {
         <Skeleton className="h-64 rounded-xl" />
       ) : list.length === 0 ? (
         <EmptyState>
-          No competitors added. Competitor names are shared with Claude to inform positioning in suggestions.
+          No competitors added. Competitor names are shared with the AI to inform positioning in suggestions.
         </EmptyState>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

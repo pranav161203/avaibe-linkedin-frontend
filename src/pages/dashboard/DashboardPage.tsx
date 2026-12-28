@@ -18,6 +18,7 @@ import { Attention } from './components/Attention'
 import { AudienceCard } from './components/AudienceCard'
 import { BestPosts } from './components/BestPosts'
 import { Kpi } from './components/Kpi'
+import { SetupChecklist } from './components/SetupChecklist'
 import { companyDay } from './utils'
 import { useGetOverview, useGetPageAudience, useGetPosts } from '@/pages/data/queries'
 
@@ -98,6 +99,8 @@ export function DashboardPage() {
           </div>
         }
       />
+
+      <SetupChecklist />
 
       {isLoading ? (
         <div className="grid gap-3 sm:grid-cols-5">

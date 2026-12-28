@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DateTimePicker } from '@/components/DatePicker'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { CalendarClock, ChevronRight, Eye, PenSquare, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -29,6 +29,8 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const tz = useTz()
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  // A post started elsewhere (an AI idea on Suggestions) can arrive with its text and goal; nothing is saved until Save
+  const start = (useLocation().state ?? {}) as { caption?: string; goal?: PostGoal }
   const [zone] = useState(tz.zone)
   const formatParam = params.get('format') as PlannedFormat | null
   // Where the editor was opened from: the back link and "save" return there
@@ -40,21 +42,24 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
         ? { to: '/', label: 'Dashboard' }
         : from === 'suggestions'
           ? { to: '/suggestions', label: 'Suggestions' }
-          : { to: '/publishing', label: 'Publishing' }
+          : from === 'news'
+            ? { to: '/news', label: 'News' }
+            : { to: '/publishing', label: 'Publishing' }
   const [format, setFormat] = useState<PlannedFormat>(initial?.format ?? (formatParam && PLANNED_FORMATS.includes(formatParam) ? formatParam : 'text'))
-  const [details, setDetails] = useState<PlannedDetails>(initial?.details ?? {})
+  // A link post started from an article (News) arrives with the article's address
+  const linkParam = params.get('link')
+  const [details, setDetails] = useState<PlannedDetails>(initial?.details ?? (linkParam && /^https?:\/\//.test(linkParam) ? { link: linkParam } : {}))
   const setDetail = <K extends keyof PlannedDetails>(k: K, v: PlannedDetails[K]) => setDetails((d) => ({ ...d, [k]: v }))
   const [media, setMedia] = useState<File | null>(null)
 
-  const [caption, setCaption] = useState(initial?.caption ?? '')
+  const [caption, setCaption] = useState(initial?.caption ?? start.caption ?? '')
   const newAt = params.get('new_at')
   const startAt = initial?.scheduled_at ?? (newAt && !Number.isNaN(Date.parse(newAt)) ? newAt : null)
   const [scheduled, setScheduled] = useState(startAt ? isoToZonedInput(startAt, zone) : '')
-  const [goal, setGoal] = useState<PostGoal | null>(initial?.goal ?? null)
+  const [goal, setGoal] = useState<PostGoal | null>(initial?.goal ?? start.goal ?? null)
   const [goalMissing, setGoalMissing] = useState(false)
   const [topic, setTopic] = useState(initial?.topic ?? params.get('topic')?.slice(0, 200) ?? '')
   const [industry, setIndustry] = useState(initial?.industry ?? '')
-  const [cta, setCta] = useState(initial?.cta ?? '')
   const [imageAlt, setImageAlt] = useState(initial?.image_alt ?? '')
   const [file, setFile] = useState<File | null>(null)
   const [removeImage, setRemoveImage] = useState(false)
@@ -93,7 +98,6 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
       goal,
       topic: topic.trim() || null,
       industry: industry.trim() || null,
-      cta: cta.trim() || null,
       keywords: [],
     }
     setSaving(mode)
@@ -149,7 +153,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
         </p>
       )}
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         <section className="flex flex-col overflow-hidden rounded-[1.8rem] bg-card">
           <header className="flex items-center gap-3 border-b px-6 py-4">
             <IconTile icon={PenSquare} />
@@ -278,7 +282,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
 
             <PostingTimeHint accountId={accountId} scheduled={scheduled} zone={zone} onPick={setScheduled} />
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label className="mb-2 block font-semibold">Topic</Label>
                 <Input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={`e.g. ${topicNames()[0] ?? 'Product launch'}`} className="h-10 rounded-xl" />
@@ -286,10 +290,6 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
               <div>
                 <Label className="mb-2 block font-semibold">Industry</Label>
                 <Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder={`e.g. ${market().target_industry_labels[0] ?? 'Retail'}`} className="h-10 rounded-xl" />
-              </div>
-              <div>
-                <Label className="mb-2 block font-semibold">CTA</Label>
-                <Input value={cta} onChange={(e) => setCta(e.target.value)} placeholder="e.g. Comment GUIDE" className="h-10 rounded-xl" />
               </div>
             </div>
           </div>
@@ -313,7 +313,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
           accountId={accountId}
           visual={visualFor(format, { file, media, removeImage, initial })}
           ask={params.get('ask') ?? undefined}
-          draft={{ format, caption, topic, industry, cta, goal, scheduledAt: scheduled ? zonedInputToIso(scheduled, zone) : null, details }}
+          draft={{ format, caption, topic, industry, goal, scheduledAt: scheduled ? zonedInputToIso(scheduled, zone) : null, details }}
           onUsePoll={(question, options) => {
             const before = details
             setDetails((d) => ({ ...d, question, options }))

@@ -1,4 +1,4 @@
-import { CLAUDE_TIP, MEASURED_TIP } from '@/lib/format'
+import { AI_TIP, MEASURED_TIP } from '@/lib/format'
 import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronRight, Sparkles } from 'lucide-react'
@@ -63,7 +63,7 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
                 <>
                   <Badge variant="outline">{IDEA_TYPE[item.idea!.idea.type]}</Badge>
                   <Badge variant="outline" className="border-primary/30 text-brand-fg">
-                    <Sparkles className="size-3" /> Claude
+                    <Sparkles className="size-3" /> AI
                   </Badge>
                   <Badge variant="outline" className="capitalize">Effort: {item.idea!.idea.effort}</Badge>
                 </>
@@ -74,7 +74,7 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
                 </Badge>
               ) : (
                 estimate != null && (
-                  <Badge variant="outline" className="cursor-help tabular-nums" title={CLAUDE_TIP}>
+                  <Badge variant="outline" className="cursor-help tabular-nums" title={AI_TIP}>
                     Estimated: {estimate}%
                   </Badge>
                 )
@@ -114,7 +114,7 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
 
       {open && (
         <div className="border-t border-border/60 px-4 pt-3 pb-4 pl-10">
-          {item.rule ? <RuleDetails s={item.rule} /> : <IdeaDetails {...item.idea!} accountId={accountId} />}
+          {item.rule ? <RuleDetails s={item.rule} /> : <IdeaDetails idea={item.idea!.idea} />}
           {similar && (
             <div className="mt-3">
               <SimilarList s={similar} />

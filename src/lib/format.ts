@@ -66,7 +66,7 @@ export function metricLabel(m: string): string {
   return METRIC_LABELS[m] ?? m
 }
 
-/** Confidence as a percentage. Measured (share of the account's own posts that back it) or Claude's own estimate;
+/** Confidence as a percentage. Measured (share of the account's own posts that back it) or the AI's own estimate;
  * suggestions with neither (best practice, data fixes) show no number rather than an invented one. */
 export const MEASURED_TIP = 'Measured on your own posts: the share of the posts this rests on that back it.'
-export const CLAUDE_TIP = 'Claude’s own estimate, from the evidence it was given. Not a measurement.'
+export const AI_TIP = 'The AI’s own estimate, from the evidence it was given. Not a measurement.'

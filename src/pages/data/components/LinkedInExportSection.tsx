@@ -73,7 +73,7 @@ export function LinkedInExportSection({ accountId, accountName }: { accountId?: 
           Manually entered snapshots are never overwritten.
         </li>
         <li>
-          <b>Review required:</b> unlabelled formats are imported as “Not tagged yet”, and topics and CTAs are suggested from the caption.
+          <b>Review required:</b> unlabelled formats are imported as “Not tagged yet”, and topics are suggested from the caption.
           Open each post and save it to confirm.
         </li>
       </ul>
