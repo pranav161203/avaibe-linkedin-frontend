@@ -16,7 +16,7 @@ import { fmtNumber, fmtPct } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useSaveVerdict, useSuggestionRecords } from '../queries'
 
-const AREA_LABEL: Record<string, string> = { content: 'Content', strategy: 'Strategy', brand: 'Brand', leads: 'Leads & sales', sales: 'Leads & sales', data: 'Data' }
+const AREA_LABEL: Record<string, string> = { content: 'Content', strategy: 'Posting', brand: 'Brand', leads: 'Leads', sales: 'Leads', data: 'Data' }
 
 const VERDICTS: { value: Verdict; label: string; cls: string }[] = [
   { value: 'worked', label: 'Worked', cls: 'bg-good/15 text-good-fg ring-good/40' },
@@ -47,24 +47,25 @@ export function TrackingPanel({ accountId }: { accountId: number }) {
   const seen = implemented.filter((r) => r.how).length
   const judged = implemented.filter((r) => r.verdict)
   const worked = judged.filter((r) => r.verdict === 'worked').length
+  const removed = records.length - implemented.length
   const list = show === 'all' ? records : records.filter((r) => r.status === show)
 
   return (
     <div className="space-y-4">
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <dl className={cn('grid grid-cols-2 gap-3', removed ? 'md:grid-cols-4' : 'md:grid-cols-3')}>
         <Stat label="Pending" value={fmtNumber(pending)} />
         <Stat label="Done" value={fmtNumber(implemented.length)} hint={seen ? `${seen} seen by the app` : undefined} />
-        <Stat label="Not for us" value={fmtNumber(records.length - implemented.length)} />
+        {removed > 0 && <Stat label="Removed" value={fmtNumber(removed)} />}
         <Stat label="Worked" value={judged.length ? `${worked} of ${judged.length}` : '–'} hint={judged.length ? 'Of those judged' : 'None judged yet'} />
       </dl>
 
-      {records.length > 0 && (
+      {removed > 0 && implemented.length > 0 && (
         <Segmented
           label="Show"
           options={[
             { value: 'all', label: 'All' },
             { value: 'implemented', label: 'Done' },
-            { value: 'not_implemented', label: 'Not for us' },
+            { value: 'not_implemented', label: 'Removed' },
           ]}
           value={show}
           onChange={setShow}
@@ -108,7 +109,7 @@ function RecordCard({ r, accountId }: { r: SuggestionRecord; accountId: number }
           <div className="min-w-0">
             <div className="leading-snug font-medium">{r.title}</div>
             <div className="mt-0.5 text-xs text-muted-foreground">
-              {[AREA_LABEL[r.area], `${r.status === 'implemented' ? 'Done' : 'Not for us'} ${format(decided, 'd MMM yyyy')}`, r.decided_by && `by ${r.decided_by}`]
+              {[AREA_LABEL[r.area], `${r.status === 'implemented' ? 'Done' : 'Removed'} ${format(decided, 'd MMM yyyy')}`, r.decided_by && `by ${r.decided_by}`]
                 .filter(Boolean)
                 .join(' · ')}
             </div>
@@ -123,7 +124,7 @@ function RecordCard({ r, accountId }: { r: SuggestionRecord; accountId: number }
               {r.measure_complete ? 'Measured over 30 days' : `Measuring: day ${day} of 30`}
             </Badge>
           ) : (
-            <Badge variant="secondary">Not for us</Badge>
+            <Badge variant="secondary">Removed</Badge>
           )}
         </div>
         {r.before && r.after && <Numbers before={r.before} after={r.after} complete={r.measure_complete} />}

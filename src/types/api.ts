@@ -349,6 +349,9 @@ export interface Idea {
   effort: Level
   measure: { metric: string; period: string; target: string }
   draft_caption: string | null
+  /** Post ideas: the format and topic (older runs don't have them) */
+  format?: PlannedFormat | null
+  topic?: string | null
 }
 
 export interface IdeasRun {
@@ -781,6 +784,14 @@ export interface SuggestionsResult {
   checkpoint?: string
   generated_at?: string
   suggestions: Suggestion[]
+  /** The slot, format and topic that beat the typical post by 10%+: Content's post ideas show the ones they follow */
+  levers?: Levers | null
+}
+
+export interface Levers {
+  slot: { day: string; slot: string; lift: number; posts: number; next_at: string | null } | null
+  format: { format: string; name: string; planned: PlannedFormat | null; lift: number; posts: number } | null
+  topic: { topic: string; lift: number; posts: number } | null
 }
 
 /** Company knowledge base (shared by the workspace): sources split into searchable chunks */

@@ -11,9 +11,9 @@ import { TrendsPanel } from './components/TrendsPanel'
 const FILTERS: { id: string; label: string; areas: AreaId[] }[] = [
   { id: 'all', label: 'All', areas: COMBINED },
   { id: 'content', label: 'Content', areas: ['content'] },
-  { id: 'strategy', label: 'Strategy', areas: ['strategy'] },
+  { id: 'posting', label: 'Posting', areas: ['strategy'] },
   { id: 'brand', label: 'Brand', areas: ['brand'] },
-  { id: 'leads', label: 'Leads & sales', areas: ['leads', 'sales'] },
+  { id: 'leads', label: 'Leads', areas: ['leads', 'sales'] },
 ]
 /** The last chip: the record of implemented and not-implemented suggestions, not a set of areas */
 const TRACKING = 'tracking'
@@ -100,7 +100,7 @@ function CombinedSuggestions() {
       areas={current.areas}
       eyebrow="Content"
       title="Suggestions"
-      description="Next posts, plus recommended actions for strategy, brand and lead conversion."
+      description="Next posts to publish, posting advice, brand ideas and lead follow-ups."
       filter={chips}
       above={current.id === 'brand' && account ? <TrendsPanel accountId={account.id} /> : undefined}
       showArea={current.id === 'all'}

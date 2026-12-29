@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleAlert, Copy, PenLine 
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/auth'
 import type { Idea, Suggestion } from '@/lib/api'
+import type { IdeaStart } from '@/hooks/suggestion-items'
 import { cn } from '@/lib/utils'
 import { useOpenIdea } from '../hooks/useOpenIdea'
 
@@ -17,7 +18,7 @@ export function RuleDetails({ s }: { s: Suggestion }) {
   )
 }
 
-export function IdeaDetails({ idea, k }: { idea: Idea; k: string }) {
+export function IdeaDetails({ idea, k, start }: { idea: Idea; k: string; start: IdeaStart }) {
   const auth = useAuth()
   const openIdea = useOpenIdea()
 
@@ -45,7 +46,7 @@ export function IdeaDetails({ idea, k }: { idea: Idea; k: string }) {
                 <Copy /> Copy
               </Button>
               {auth.can('admin') && (
-                <Button size="xs" onClick={() => openIdea(idea, k)}>
+                <Button size="xs" onClick={() => openIdea(idea, k, start)}>
                   <PenLine /> Open in Create post
                 </Button>
               )}

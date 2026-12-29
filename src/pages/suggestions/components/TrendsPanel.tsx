@@ -25,6 +25,7 @@ import { useGetCalendarItems } from '@/pages/calendar/queries'
 import { useGetPosts } from '@/pages/data/queries'
 
 import { useFindTrends, useGetDecisions, useGetTrends } from '../queries'
+import { Expand, ExpandArrow } from '@/components/Expand'
 import { DecisionButtons } from './DecisionButtons'
 import { useRunFinished } from '../hooks/useRunFinished'
 import { median } from '@/lib/stats'
@@ -266,7 +267,7 @@ function FromTheWeb({ accountId }: { accountId: number }) {
       {closed.length > 0 && (
         <div className="mt-2">
           <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setShowDecided((v) => !v)}>
-            {showDecided ? <ChevronDown /> : <ChevronRight />} Done &amp; not for us ({closed.length})
+            {showDecided ? <ChevronDown /> : <ChevronRight />} Done &amp; removed ({closed.length})
           </Button>
           {showDecided && (
             <ul className="mt-2 space-y-2.5 opacity-75">
@@ -298,7 +299,7 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
     <li className="rounded-xl p-4 ring-1 ring-border">
       <div className="flex flex-wrap items-start gap-3">
         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex min-w-0 flex-1 items-start gap-2 text-left">
-          {open ? <ChevronDown className="mt-0.5 size-4 shrink-0 text-muted-foreground" /> : <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
+          <ExpandArrow open={open} className="mt-0.5" />
           <span className="min-w-0">
             <span className="block leading-snug font-medium">{idea.title}</span>
             <span className={cn('mt-0.5 block text-sm text-muted-foreground', !open && 'line-clamp-2')}>{idea.angle}</span>
@@ -333,7 +334,7 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
         </p>
       )}
 
-      {open && (
+      <Expand open={open}>
         <div className="mt-3 space-y-2.5 border-t border-border/60 pt-3 pl-6 text-sm">
           <p>
             <b className="font-medium">Trend:</b> {idea.trend}
@@ -382,7 +383,7 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
             )}
           </div>
         </div>
-      )}
+      </Expand>
     </li>
   )
 }

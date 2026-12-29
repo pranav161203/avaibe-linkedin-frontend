@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { Briefcase, ChartLine, ClipboardList, Handshake, Magnet, Megaphone, Palette, SearchCheck, type LucideIcon } from 'lucide-react'
-import type { Decision, DecisionStatus, Idea, IdeaType, Suggestion } from '@/lib/api'
+import type { Decision, DecisionStatus, Idea, IdeaType, Levers, PlannedFormat, Suggestion } from '@/lib/api'
 import { checklistSuggestion, inactiveSuggestion, pageChecklist } from '@/lib/page-checklist'
 import { leadSuggestions } from '@/lib/lead-rules'
 import { useGetAccountDoc } from '@/pages/brand/queries'
@@ -21,10 +21,10 @@ export const AREAS: { id: AreaId; label: string; icon: LucideIcon; intro: string
   },
   {
     id: 'strategy',
-    label: 'Strategy',
+    label: 'Posting',
     icon: ChartLine,
-    intro: 'Timing, formats, topics, posting rhythm and series.',
-    empty: 'No strategy suggestions available. Suggestions appear as post data is added or ideas are generated.',
+    intro: 'Posting habits from your own numbers: how often, what to rethink, when reach drops.',
+    empty: 'No posting advice right now.',
   },
   {
     id: 'brand',
@@ -76,7 +76,7 @@ export const AREAS: { id: AreaId; label: string; icon: LucideIcon; intro: string
 
 /** Shown together on the one Suggestions page (a chip each; leads and sales share one) */
 export const COMBINED: AreaId[] = ['content', 'strategy', 'brand', 'leads', 'sales']
-const CHIP: Partial<Record<AreaId, string>> = { content: 'content', strategy: 'strategy', brand: 'brand', leads: 'leads', sales: 'leads' }
+const CHIP: Partial<Record<AreaId, string>> = { content: 'content', strategy: 'posting', brand: 'brand', leads: 'leads', sales: 'leads' }
 
 export function areaPath(area: AreaId): string {
   return CHIP[area] ? `/suggestions?area=${CHIP[area]}` : `/suggestions/${area}`
@@ -102,8 +102,45 @@ export interface Item {
   summary: string
   rank: number
   rule?: Suggestion
-  idea?: { idea: Idea; runId: number; index: number }
+  idea?: { idea: Idea; runId: number; index: number; fits: Fit[]; start: IdeaStart }
   decision?: Decision
+}
+
+/** A proven lever (best slot, format or topic) that a post idea follows */
+export interface Fit {
+  label: string
+  lift: number
+  posts: number
+}
+
+/** What Create post opens with for a post idea */
+export interface IdeaStart {
+  at?: string
+  format?: PlannedFormat
+  topic?: string
+}
+
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+/** The levers a post idea follows, and the slot, format and topic Create post opens with. Every post idea can go out
+ * in the best slot; the format and topic count only when the idea uses them. */
+function ideaFits(idea: Idea, lv: Levers | null | undefined): { fits: Fit[]; start: IdeaStart } {
+  const fits: Fit[] = []
+  const start: IdeaStart = { topic: idea.topic?.trim() || idea.title }
+  if (!idea.draft_caption) return { fits, start }
+  if (idea.format) start.format = idea.format
+  if (lv?.slot?.next_at) {
+    fits.push({ label: `${lv.slot.day.slice(0, 3)} ${lv.slot.slot}`, lift: lv.slot.lift, posts: lv.slot.posts })
+    start.at = lv.slot.next_at
+  }
+  if (lv?.format?.planned && idea.format === lv.format.planned) {
+    fits.push({ label: lv.format.name[0].toUpperCase() + lv.format.name.slice(1), lift: lv.format.lift, posts: lv.format.posts })
+  }
+  if (lv?.topic && idea.topic && same(idea.topic, lv.topic.topic)) {
+    fits.push({ label: lv.topic.topic, lift: lv.topic.lift, posts: lv.topic.posts })
+    start.topic = lv.topic.topic
+  }
+  return { fits, start }
 }
 
 export type ItemState = 'open' | 'later' | 'closed'
@@ -158,7 +195,7 @@ export function useSuggestionItems(accountId: number | undefined) {
       const key = `rule:${s.id}`
       out.push({
         key,
-        area: s.category === 'data' ? 'data' : 'strategy', // measured advice (timing, formats, topics), not a post
+        area: s.category === 'data' ? 'data' : 'strategy', // posting habits, not a post
         title: s.title,
         summary: s.why[0] ?? '',
         rank: LEVEL_RANK[s.priority],
@@ -175,7 +212,7 @@ export function useSuggestionItems(accountId: number | undefined) {
         title: idea.title,
         summary: idea.why.find((w) => !/^assumption:/i.test(w.trim())) ?? idea.what,
         rank: LEVEL_RANK[idea.confidence] + 0.5 + index * 0.01,
-        idea: { idea, runId: run.id, index },
+        idea: { idea, runId: run.id, index, ...ideaFits(idea, sugg.data?.levers) },
         decision: byKey.get(key),
       })
     })
