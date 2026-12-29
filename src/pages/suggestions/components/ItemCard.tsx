@@ -1,10 +1,11 @@
 import { AI_TIP, MEASURED_TIP } from '@/lib/format'
 import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, ChevronRight, Sparkles } from 'lucide-react'
+import { ChevronDown, ChevronRight, PenLine, Sparkles } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
 import { AREAS, type Item } from '@/hooks/suggestion-items'
 import { fmtNumber } from '@/lib/format'
@@ -14,8 +15,9 @@ import { SimilarLine, SimilarList } from './SimilarPosts'
 import { PRIORITY, IDEA_TYPE, STATUS_LABEL } from '../constants'
 import { SimilarCtx } from '../context/similar'
 import { DecisionButtons } from './DecisionButtons'
+import { useOpenIdea } from '../hooks/useOpenIdea'
 
-const AREA_TAG: Partial<Record<Item['area'], string>> = { content: 'Content', brand: 'Brand', leads: 'Leads & sales', sales: 'Leads & sales' }
+const AREA_TAG: Partial<Record<Item['area'], string>> = { content: 'Content', strategy: 'Strategy', brand: 'Brand', leads: 'Leads & sales', sales: 'Leads & sales' }
 
 export function ItemCard({ item, accountId, highlight, muted, showArea }: { item: Item; accountId: number; highlight?: boolean; muted?: boolean; showArea?: boolean }) {
   const [open, setOpen] = useState(false)
@@ -26,6 +28,9 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
   const progress = item.rule?.progress
   const similarAll = useContext(SimilarCtx)
   const similar = similarAll?.results[item.key]
+  const auth = useAuth()
+  const openIdea = useOpenIdea()
+  const draft = item.idea?.idea.draft_caption ? item.idea.idea : null
 
   return (
     <Card className={cn('relative overflow-hidden p-0', muted && 'opacity-75')}>
@@ -94,6 +99,11 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
             <Link to={item.rule.action.to} className={buttonVariants({ size: 'sm', variant: item.area === 'data' ? 'default' : 'outline' })}>
               {item.rule.action.label}
             </Link>
+          )}
+          {draft && auth.can('admin') && (
+            <Button size="sm" onClick={() => openIdea(draft)}>
+              <PenLine /> Create post
+            </Button>
           )}
           <DecisionButtons accountId={accountId} k={item.key} title={item.title} area={item.area} status={status} />
         </div>

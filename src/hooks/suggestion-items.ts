@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Briefcase, ClipboardList, Handshake, Magnet, Megaphone, Palette, SearchCheck, type LucideIcon } from 'lucide-react'
+import { Briefcase, ChartLine, ClipboardList, Handshake, Magnet, Megaphone, Palette, SearchCheck, type LucideIcon } from 'lucide-react'
 import type { Decision, DecisionStatus, Idea, IdeaType, Suggestion } from '@/lib/api'
 import { checklistSuggestion, inactiveSuggestion, pageChecklist } from '@/lib/page-checklist'
 import { leadSuggestions } from '@/lib/lead-rules'
@@ -9,15 +9,22 @@ import { useGetLeads } from '@/pages/leads/queries'
 import { useGetDecisions, useGetIdeas, useGetSimilarPosts, useGetSuggestions } from '@/pages/suggestions/queries'
 import { deciders } from '@/lib/market'
 
-export type AreaId = 'content' | 'brand' | 'leads' | 'sales' | 'outreach' | 'seo' | 'data'
+export type AreaId = 'content' | 'strategy' | 'brand' | 'leads' | 'sales' | 'outreach' | 'seo' | 'data'
 
 export const AREAS: { id: AreaId; label: string; icon: LucideIcon; intro: string; empty: string }[] = [
   {
     id: 'content',
     label: 'Content',
     icon: Megaphone,
-    intro: 'Topics, formats, timing, calls to action and post series.',
-    empty: 'No content suggestions available. Suggestions appear as post data is added or ideas are generated.',
+    intro: 'Next posts, written and ready to open in Create post.',
+    empty: 'No post ideas yet. Generate ideas to get posts ready to open in Create post.',
+  },
+  {
+    id: 'strategy',
+    label: 'Strategy',
+    icon: ChartLine,
+    intro: 'Timing, formats, topics, posting rhythm and series.',
+    empty: 'No strategy suggestions available. Suggestions appear as post data is added or ideas are generated.',
   },
   {
     id: 'brand',
@@ -68,16 +75,17 @@ export const AREAS: { id: AreaId; label: string; icon: LucideIcon; intro: string
 ]
 
 /** Shown together on the one Suggestions page (a chip each; leads and sales share one) */
-export const COMBINED: AreaId[] = ['content', 'brand', 'leads', 'sales']
-const CHIP: Partial<Record<AreaId, string>> = { content: 'content', brand: 'brand', leads: 'leads', sales: 'leads' }
+export const COMBINED: AreaId[] = ['content', 'strategy', 'brand', 'leads', 'sales']
+const CHIP: Partial<Record<AreaId, string>> = { content: 'content', strategy: 'strategy', brand: 'brand', leads: 'leads', sales: 'leads' }
 
 export function areaPath(area: AreaId): string {
   return CHIP[area] ? `/suggestions?area=${CHIP[area]}` : `/suggestions/${area}`
 }
 
+/** Where an AI idea without a ready draft goes; one with a draft is a next post (Content) */
 const IDEA_AREA: Record<IdeaType, AreaId> = {
-  post: 'content',
-  campaign: 'content',
+  post: 'strategy',
+  campaign: 'strategy',
   brand: 'brand',
   sales: 'sales',
   outreach: 'outreach',
@@ -150,7 +158,7 @@ export function useSuggestionItems(accountId: number | undefined) {
       const key = `rule:${s.id}`
       out.push({
         key,
-        area: s.category === 'data' ? 'data' : 'content',
+        area: s.category === 'data' ? 'data' : 'strategy', // measured advice (timing, formats, topics), not a post
         title: s.title,
         summary: s.why[0] ?? '',
         rank: LEVEL_RANK[s.priority],
@@ -163,7 +171,7 @@ export function useSuggestionItems(accountId: number | undefined) {
       const key = `ai:${run.id}:${index}`
       out.push({
         key,
-        area: IDEA_AREA[idea.type] ?? 'content',
+        area: idea.draft_caption ? 'content' : (IDEA_AREA[idea.type] ?? 'strategy'),
         title: idea.title,
         summary: idea.why.find((w) => !/^assumption:/i.test(w.trim())) ?? idea.what,
         rank: LEVEL_RANK[idea.confidence] + 0.5 + index * 0.01,

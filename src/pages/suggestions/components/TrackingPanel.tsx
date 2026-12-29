@@ -16,7 +16,7 @@ import { fmtNumber, fmtPct } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useSaveVerdict, useSuggestionRecords } from '../queries'
 
-const AREA_LABEL: Record<string, string> = { content: 'Content', brand: 'Brand', leads: 'Leads & sales', sales: 'Leads & sales', data: 'Data' }
+const AREA_LABEL: Record<string, string> = { content: 'Content', strategy: 'Strategy', brand: 'Brand', leads: 'Leads & sales', sales: 'Leads & sales', data: 'Data' }
 
 const VERDICTS: { value: Verdict; label: string; cls: string }[] = [
   { value: 'worked', label: 'Worked', cls: 'bg-good/15 text-good-fg ring-good/40' },

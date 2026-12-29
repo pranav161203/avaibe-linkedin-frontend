@@ -44,7 +44,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useAccount } from '@/context/account'
-import { useSuggestionItems } from '@/hooks/suggestion-items'
+import { COMBINED, useSuggestionItems } from '@/hooks/suggestion-items'
 import { needsAction } from '@/lib/publishing'
 import { cn } from '@/lib/utils'
 import { HelpDialog } from '@/components/layout/HelpDialog'
@@ -90,7 +90,7 @@ export function AppSidebar() {
   const { counts } = useSuggestionItems(account?.id)
   const { data: planned = [] } = useGetPlannedPosts(account?.id)
   const publishingWaiting = planned.filter(needsAction).length
-  const suggestionCount = counts.content + counts.brand + counts.leads + counts.sales
+  const suggestionCount = COMBINED.reduce((n, a) => n + counts[a], 0)
   const auth = useAuth()
   const [help, setHelp] = useState(false)
   const brand = useFoldingSection('/brand')
