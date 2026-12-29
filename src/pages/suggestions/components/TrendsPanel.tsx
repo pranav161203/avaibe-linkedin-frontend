@@ -320,7 +320,7 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
           </span>
         </button>
         <div className="flex max-w-full shrink-0 flex-wrap items-center gap-1.5">
-          <Link to={`/create?${qs}`} state={{ goal: 'brand' }} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
+          <Link to={`/create?${qs}`} state={{ goal: 'brand', suggestion_key: k }} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
             Start post
           </Link>
           <DecisionButtons accountId={accountId} k={k} title={idea.title} area="brand" status={status} />

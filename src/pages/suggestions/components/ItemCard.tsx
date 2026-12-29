@@ -31,6 +31,8 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
   const auth = useAuth()
   const openIdea = useOpenIdea()
   const draft = item.idea?.idea.draft_caption ? item.idea.idea : null
+  // The app can't see these done: page set-up happens on LinkedIn, and an idea without a draft isn't a post
+  const manual = item.rule ? item.rule.category === 'page' && item.rule.id !== 'page:active' : !draft
 
   return (
     <Card className={cn('relative overflow-hidden p-0', muted && 'opacity-75')}>
@@ -105,7 +107,7 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
               <PenLine /> Create post
             </Button>
           )}
-          <DecisionButtons accountId={accountId} k={item.key} title={item.title} area={item.area} status={status} />
+          <DecisionButtons accountId={accountId} k={item.key} title={item.title} area={item.area} status={status} manual={manual} />
         </div>
 
         {progress && progress.total > 0 && (
