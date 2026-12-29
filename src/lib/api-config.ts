@@ -85,6 +85,8 @@ const API_ENDPOINTS = {
     DECISIONS: '/suggestions/decisions',
     /** Implemented and not-implemented suggestions, with before / after numbers */
     RECORDS: '/suggestions/records',
+    /** The suggestions on the page now: the app moves the followed or resolved ones to Tracking */
+    CHECK: '/suggestions/check',
     /** The team's verdict on one */
     RECORD: (id: number) => `/suggestions/records/${id}`,
   },

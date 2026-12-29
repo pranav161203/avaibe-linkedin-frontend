@@ -7,8 +7,9 @@ const IDEA_GOAL: Partial<Record<Idea['type'], PostGoal>> = { leads: 'sales', sal
 /** Opens Create post with the idea's draft filled in; nothing is saved until the team saves or posts it there */
 export function useOpenIdea() {
   const navigate = useNavigate()
-  return (idea: Idea) =>
+  // key: the idea's suggestion key; saving the post moves the idea to Tracking
+  return (idea: Idea, key: string) =>
     navigate(`/create?${new URLSearchParams({ from: 'suggestions', topic: idea.title.slice(0, 200) })}`, {
-      state: { caption: idea.draft_caption, goal: IDEA_GOAL[idea.type] ?? 'engagement' },
+      state: { caption: idea.draft_caption, goal: IDEA_GOAL[idea.type] ?? 'engagement', suggestion_key: key },
     })
 }

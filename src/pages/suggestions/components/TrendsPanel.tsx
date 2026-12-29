@@ -266,7 +266,7 @@ function FromTheWeb({ accountId }: { accountId: number }) {
       {closed.length > 0 && (
         <div className="mt-2">
           <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setShowDecided((v) => !v)}>
-            {showDecided ? <ChevronDown /> : <ChevronRight />} Implemented, not implemented &amp; later ({closed.length})
+            {showDecided ? <ChevronDown /> : <ChevronRight />} Done &amp; not for us ({closed.length})
           </Button>
           {showDecided && (
             <ul className="mt-2 space-y-2.5 opacity-75">

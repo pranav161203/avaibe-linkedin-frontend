@@ -526,6 +526,11 @@ export async function saveDecision(body: {
   return res.data
 }
 
+export async function checkSuggestions(body: { account_id: number; items: { key: string; title: string; area: string }[] }): Promise<{ moved: number }> {
+  const res = await axiosAuth.post(API_ENDPOINTS.SUGGESTIONS.CHECK, body)
+  return res.data
+}
+
 export async function getSuggestionRecords(accountId: number): Promise<SuggestionRecord[]> {
   const res = await axiosAuth.get(API_ENDPOINTS.SUGGESTIONS.RECORDS, { params: { account_id: accountId } })
   return res.data

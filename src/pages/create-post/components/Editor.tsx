@@ -30,7 +30,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const navigate = useNavigate()
   const [params] = useSearchParams()
   // A post started elsewhere (an AI idea on Suggestions) can arrive with its text and goal; nothing is saved until Save
-  const start = (useLocation().state ?? {}) as { caption?: string; goal?: PostGoal }
+  const start = (useLocation().state ?? {}) as { caption?: string; goal?: PostGoal; suggestion_key?: string }
   const [zone] = useState(tz.zone)
   const formatParam = params.get('format') as PlannedFormat | null
   // Where the editor was opened from: the back link and "save" return there
@@ -99,6 +99,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
       topic: topic.trim() || null,
       industry: industry.trim() || null,
       keywords: [],
+      ...(!initial && start.suggestion_key ? { suggestion_key: start.suggestion_key } : {}),
     }
     setSaving(mode)
     try {

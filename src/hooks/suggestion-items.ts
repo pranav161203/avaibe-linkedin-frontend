@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Briefcase, ChartLine, ClipboardList, Handshake, Magnet, Megaphone, Palette, SearchCheck, type LucideIcon } from 'lucide-react'
 import type { Decision, DecisionStatus, Idea, IdeaType, Suggestion } from '@/lib/api'
 import { checklistSuggestion, inactiveSuggestion, pageChecklist } from '@/lib/page-checklist'
@@ -6,7 +6,7 @@ import { leadSuggestions } from '@/lib/lead-rules'
 import { useGetAccountDoc } from '@/pages/brand/queries'
 import { useGetPosts } from '@/pages/data/queries'
 import { useGetLeads } from '@/pages/leads/queries'
-import { useGetDecisions, useGetIdeas, useGetSimilarPosts, useGetSuggestions } from '@/pages/suggestions/queries'
+import { useCheckSuggestions, useGetDecisions, useGetIdeas, useGetSimilarPosts, useGetSuggestions } from '@/pages/suggestions/queries'
 import { deciders } from '@/lib/market'
 
 export type AreaId = 'content' | 'strategy' | 'brand' | 'leads' | 'sales' | 'outreach' | 'seo' | 'data'
@@ -197,5 +197,24 @@ export function useSuggestionItems(accountId: number | undefined) {
     suggestions: sugg.data,
     ideas: ideas.data,
     isLoading: sugg.isLoading || ideas.isLoading || decisions.isLoading || checklist.isLoading,
+    /** Every source of data-driven suggestions has loaded, so a missing one really is gone */
+    ready: sugg.isSuccess && decisions.isSuccess && checklist.isSuccess && posts.isSuccess && leads.isSuccess,
   }
+}
+
+const lastChecked = new Map<number, string>()
+
+/** Lets the app move suggestions to Tracking by itself: it sends the data-driven suggestions on the page whenever
+ * they change, and the server records the ones followed by later posts or no longer shown. Mounted once (sidebar). */
+export function useAutoTrack(accountId: number | undefined) {
+  const { items, ready } = useSuggestionItems(accountId)
+  const check = useCheckSuggestions(accountId)
+  const shown = useMemo(() => items.filter((it) => it.rule).map((it) => ({ key: it.key, title: it.title.slice(0, 300), area: it.area })), [items])
+  const signature = shown.map((s) => s.key).sort().join('|')
+  const { mutate } = check
+  useEffect(() => {
+    if (!accountId || !ready || lastChecked.get(accountId) === signature) return
+    lastChecked.set(accountId, signature)
+    mutate(shown)
+  }, [accountId, ready, signature, shown, mutate])
 }

@@ -88,7 +88,7 @@ function CombinedSuggestions() {
   if (tracking && account)
     return (
       <div className="mx-auto max-w-page space-y-5">
-        <PageHeader eyebrow="Content" title="Suggestions" description="Which suggestions were implemented, and whether they worked." />
+        <PageHeader eyebrow="Content" title="Suggestions" description="Which suggestions were done, and whether they worked." />
         {chips}
         <TrackingPanel accountId={account.id} />
       </div>

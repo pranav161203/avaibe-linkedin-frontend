@@ -17,7 +17,7 @@ export function RuleDetails({ s }: { s: Suggestion }) {
   )
 }
 
-export function IdeaDetails({ idea }: { idea: Idea }) {
+export function IdeaDetails({ idea, k }: { idea: Idea; k: string }) {
   const auth = useAuth()
   const openIdea = useOpenIdea()
 
@@ -45,7 +45,7 @@ export function IdeaDetails({ idea }: { idea: Idea }) {
                 <Copy /> Copy
               </Button>
               {auth.can('admin') && (
-                <Button size="xs" onClick={() => openIdea(idea)}>
+                <Button size="xs" onClick={() => openIdea(idea, k)}>
                   <PenLine /> Open in Create post
                 </Button>
               )}

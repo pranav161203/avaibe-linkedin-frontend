@@ -7,6 +7,9 @@ export const invalidatePlanned = (accountId: number) => {
   queryClient.invalidateQueries({ queryKey: ['posts'] })
   queryClient.invalidateQueries({ queryKey: ['analytics', accountId] })
   queryClient.invalidateQueries({ queryKey: ['calendar', accountId] })
+  // A post saved from an AI idea moves the idea to Tracking
+  queryClient.invalidateQueries({ queryKey: ['decisions', accountId] })
+  queryClient.invalidateQueries({ queryKey: ['suggestion-records', accountId] })
 }
 
 export const useGetPlannedPosts = (accountId: number | undefined) => {

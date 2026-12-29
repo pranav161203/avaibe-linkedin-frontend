@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { toast } from 'sonner'
-import { ClipboardCheck, Loader2 } from 'lucide-react'
+import { ClipboardCheck, Loader2, ScanEye } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -44,6 +44,7 @@ export function TrackingPanel({ accountId }: { accountId: number }) {
 
   const pending = items.filter((it) => COMBINED.includes(it.area) && itemState(it.decision?.status) !== 'closed').length
   const implemented = records.filter((r) => r.status === 'implemented')
+  const seen = implemented.filter((r) => r.how).length
   const judged = implemented.filter((r) => r.verdict)
   const worked = judged.filter((r) => r.verdict === 'worked').length
   const list = show === 'all' ? records : records.filter((r) => r.status === show)
@@ -51,9 +52,9 @@ export function TrackingPanel({ accountId }: { accountId: number }) {
   return (
     <div className="space-y-4">
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Pending" value={fmtNumber(pending)} hint="Open or snoozed" />
-        <Stat label="Implemented" value={fmtNumber(implemented.length)} />
-        <Stat label="Not implemented" value={fmtNumber(records.length - implemented.length)} />
+        <Stat label="Pending" value={fmtNumber(pending)} />
+        <Stat label="Done" value={fmtNumber(implemented.length)} hint={seen ? `${seen} seen by the app` : undefined} />
+        <Stat label="Not for us" value={fmtNumber(records.length - implemented.length)} />
         <Stat label="Worked" value={judged.length ? `${worked} of ${judged.length}` : '–'} hint={judged.length ? 'Of those judged' : 'None judged yet'} />
       </dl>
 
@@ -62,8 +63,8 @@ export function TrackingPanel({ accountId }: { accountId: number }) {
           label="Show"
           options={[
             { value: 'all', label: 'All' },
-            { value: 'implemented', label: 'Implemented' },
-            { value: 'not_implemented', label: 'Not implemented' },
+            { value: 'implemented', label: 'Done' },
+            { value: 'not_implemented', label: 'Not for us' },
           ]}
           value={show}
           onChange={setShow}
@@ -74,7 +75,7 @@ export function TrackingPanel({ accountId }: { accountId: number }) {
         <Skeleton className="h-28 rounded-xl" />
       ) : list.length === 0 ? (
         <EmptyState icon={ClipboardCheck}>
-          {records.length ? 'Nothing here.' : 'Mark a suggestion as Implemented or Not implementing to track it here.'}
+          {records.length ? 'Nothing here.' : 'Suggestions appear here once done: a post saved from an idea, later posts that follow a suggestion, or a gap that closed.'}
         </EmptyState>
       ) : (
         <ul className="space-y-3">
@@ -107,17 +108,22 @@ function RecordCard({ r, accountId }: { r: SuggestionRecord; accountId: number }
           <div className="min-w-0">
             <div className="leading-snug font-medium">{r.title}</div>
             <div className="mt-0.5 text-xs text-muted-foreground">
-              {[AREA_LABEL[r.area], `${r.status === 'implemented' ? 'Implemented' : 'Not implemented'} ${format(decided, 'd MMM yyyy')}`, r.decided_by && `by ${r.decided_by}`]
+              {[AREA_LABEL[r.area], `${r.status === 'implemented' ? 'Done' : 'Not for us'} ${format(decided, 'd MMM yyyy')}`, r.decided_by && `by ${r.decided_by}`]
                 .filter(Boolean)
                 .join(' · ')}
             </div>
+            {r.how && (
+              <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground" title="Seen by the app">
+                <ScanEye className="size-3.5 shrink-0" /> {r.how}
+              </div>
+            )}
           </div>
           {r.status === 'implemented' ? (
             <Badge variant="outline" className="tabular-nums">
               {r.measure_complete ? 'Measured over 30 days' : `Measuring: day ${day} of 30`}
             </Badge>
           ) : (
-            <Badge variant="secondary">Not implemented</Badge>
+            <Badge variant="secondary">Not for us</Badge>
           )}
         </div>
         {r.before && r.after && <Numbers before={r.before} after={r.after} complete={r.measure_complete} />}

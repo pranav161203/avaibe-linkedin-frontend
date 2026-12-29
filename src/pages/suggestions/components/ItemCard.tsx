@@ -86,7 +86,7 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
               )}
               {status && (
                 <Badge variant="secondary">
-                  {STATUS_LABEL[status]}
+                  {item.decision?.decided_by === null && status === 'implemented' ? 'Done (seen by the app)' : STATUS_LABEL[status]}
                   {status === 'later' && item.decision?.until && <> · until {tz.dateTime(item.decision.until).split(',')[0]}</>}
                 </Badge>
               )}
@@ -101,7 +101,7 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
             </Link>
           )}
           {draft && auth.can('admin') && (
-            <Button size="sm" onClick={() => openIdea(draft)}>
+            <Button size="sm" onClick={() => openIdea(draft, item.key)}>
               <PenLine /> Create post
             </Button>
           )}
@@ -124,7 +124,7 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
 
       {open && (
         <div className="border-t border-border/60 px-4 pt-3 pb-4 pl-10">
-          {item.rule ? <RuleDetails s={item.rule} /> : <IdeaDetails idea={item.idea!.idea} />}
+          {item.rule ? <RuleDetails s={item.rule} /> : <IdeaDetails idea={item.idea!.idea} k={item.key} />}
           {similar && (
             <div className="mt-3">
               <SimilarList s={similar} />

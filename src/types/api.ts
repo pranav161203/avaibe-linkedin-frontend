@@ -420,6 +420,8 @@ export interface SuggestionRecord {
   status: 'implemented' | 'not_implemented'
   decided_at: string
   decided_by: string | null
+  /** What the app saw when it moved the suggestion by itself; empty when someone marked it */
+  how: string
   verdict: Verdict | null
   note: string
   verdict_at: string | null
@@ -548,6 +550,8 @@ export interface PlannedPostInput {
   topic: string | null
   industry: string | null
   keywords: string[]
+  /** The AI idea the post was started from, so the idea moves to Tracking (new posts only) */
+  suggestion_key?: string
 }
 
 export type PostGoal = 'brand' | 'sales' | 'engagement'
