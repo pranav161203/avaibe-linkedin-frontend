@@ -1,7 +1,7 @@
 import { AI_TIP } from '@/lib/format'
 import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PenLine, Sparkles, TrendingUp } from 'lucide-react'
+import { Newspaper, PenLine, Sparkles, TrendingUp } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -81,6 +81,11 @@ export function ItemCard({ item, accountId, highlight, muted, showArea }: { item
               ) : (
                 <>
                   <Badge variant="outline">{IDEA_TYPE[item.idea!.idea.type]}</Badge>
+                  {!!item.idea!.idea.sources?.length && (
+                    <Badge variant="outline" title={item.idea!.idea.sources.map((s) => s.title).join('\n')}>
+                      <Newspaper className="size-3" /> In the news
+                    </Badge>
+                  )}
                   <Badge variant="outline" className="border-primary/30 text-brand-fg">
                     <Sparkles className="size-3" /> AI
                   </Badge>

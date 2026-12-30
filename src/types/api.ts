@@ -352,6 +352,8 @@ export interface Idea {
   /** Post ideas: the format and topic (older runs don't have them) */
   format?: PlannedFormat | null
   topic?: string | null
+  /** The news stories the idea builds on, from the News sources (older runs don't have them) */
+  sources?: { title: string; url: string }[]
 }
 
 export interface IdeasRun {

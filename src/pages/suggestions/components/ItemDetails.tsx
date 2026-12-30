@@ -1,5 +1,5 @@
 import { toast } from 'sonner'
-import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleAlert, Copy, PenLine } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleAlert, Copy, ExternalLink, Newspaper, PenLine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/auth'
 import type { Idea, Suggestion } from '@/lib/api'
@@ -35,6 +35,22 @@ export function IdeaDetails({ idea, k, start }: { idea: Idea; k: string; start: 
     <div className="space-y-4">
       <p className="text-sm">{idea.what}</p>
       <Facts rows={[['When', idea.when], ['Audience', idea.who], ['What is new', idea.novelty]]} />
+      {!!idea.sources?.length && (
+        <div>
+          <div className={cn(LABEL, 'flex items-center gap-1')}>
+            <Newspaper className="size-3.5" /> In the news
+          </div>
+          <ul className="mt-1 space-y-0.5 text-sm">
+            {idea.sources.map((s) => (
+              <li key={s.url}>
+                <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">
+                  {s.title} <ExternalLink className="size-3 shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Why items={idea.why} />
       <BoostRisk boost={idea.boost} risk={idea.risk} />
       {idea.draft_caption && (
