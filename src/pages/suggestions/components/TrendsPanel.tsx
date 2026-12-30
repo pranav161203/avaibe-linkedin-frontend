@@ -73,6 +73,57 @@ function Section({ icon: Icon, title, sub, children }: { icon: typeof Globe; tit
   )
 }
 
+const TRENDING_NOW_MAX = 3
+
+/** Suggestions → All: the freshest open trend ideas (soonest use-by first), with the full list on Brand */
+export function TrendingNow({ accountId }: { accountId: number }) {
+  const auth = useAuth()
+  const { data: state } = useGetTrends(accountId)
+  const { data: decisions = [] } = useGetDecisions(accountId)
+  const find = useFindTrends(accountId)
+  if (!state?.configured) return null
+  const run = state.latest
+  const today = companyToday()
+  const decided = new Set(decisions.map((d) => d.key))
+  const open = (run?.result?.ideas ?? [])
+    .map((idea, i) => ({ idea, k: `trend:${run!.id}:${i}` }))
+    .filter((x) => !decided.has(x.k) && x.idea.use_by >= today)
+    .sort((a, b) => a.idea.use_by.localeCompare(b.idea.use_by))
+  const busy = find.isPending || !!state.running
+  const quota = aiLeft(state.daily_limit, state.runs_today, state.service_left)
+  const news = state.web_search === false
+  if (!busy && open.length === 0 && !auth.can('admin')) return null
+
+  return (
+    <section className="space-y-2">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Trending now</h2>
+        {open.length > TRENDING_NOW_MAX && (
+          <Link to="/suggestions?area=brand" className="text-xs font-medium text-brand-fg underline-offset-2 hover:underline">
+            See all {open.length}
+          </Link>
+        )}
+      </div>
+      {busy ? (
+        <AiThinking label={news ? 'Reading the news for trends. This takes a few minutes.' : 'Searching the web for trends. This takes a few minutes.'} />
+      ) : open.length > 0 ? (
+        <ul className="space-y-2.5">
+          {open.slice(0, TRENDING_NOW_MAX).map(({ idea, k }) => (
+            <TrendCard key={k} idea={idea} k={k} accountId={accountId} />
+          ))}
+        </ul>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl p-4 text-sm text-muted-foreground ring-1 ring-border">
+          <span className="min-w-0 flex-1">{run ? 'No open trend ideas. Find new ones from today’s news.' : 'Turn today’s industry news into post ideas.'}</span>
+          <Button size="sm" disabled={quota.left === 0} onClick={() => find.mutate(undefined, { onError: (e) => toast.error(e.message) })}>
+            {news ? <Newspaper /> : <Globe />} Find trends
+          </Button>
+        </div>
+      )}
+    </section>
+  )
+}
+
 export function TrendsPanel({ accountId }: { accountId: number }) {
   return (
     <div className="space-y-3">
@@ -298,7 +349,7 @@ function TrendCard({ idea, k, accountId, status }: { idea: TrendIdea; k: string;
   return (
     <li className="rounded-xl p-4 ring-1 ring-border">
       <div className="flex flex-wrap items-start gap-3">
-        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex min-w-0 flex-1 items-start gap-2 text-left">
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex min-w-0 flex-1 basis-72 items-start gap-2 text-left">
           <ExpandArrow open={open} className="mt-0.5" />
           <span className="min-w-0">
             <span className="block leading-snug font-medium">{idea.title}</span>

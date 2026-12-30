@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/common'
 import { AreaPage } from './components/AreaPage'
 import { TrackingPanel } from './components/TrackingPanel'
-import { TrendsPanel } from './components/TrendsPanel'
+import { TrendingNow, TrendsPanel } from './components/TrendsPanel'
 
 /** The chips on the one Suggestions page: each is a set of areas */
 const FILTERS: { id: string; label: string; areas: AreaId[] }[] = [
@@ -102,7 +102,7 @@ function CombinedSuggestions() {
       title="Suggestions"
       description="Next posts to publish, posting advice, brand ideas and lead follow-ups."
       filter={chips}
-      above={current.id === 'brand' && account ? <TrendsPanel accountId={account.id} /> : undefined}
+      above={account && current.id === 'brand' ? <TrendsPanel accountId={account.id} /> : account && current.id === 'all' ? <TrendingNow accountId={account.id} /> : undefined}
       showArea={current.id === 'all'}
       empty={current.id === 'all' ? 'No suggestions available. New suggestions appear as post data is added or ideas are generated.' : undefined}
     />
