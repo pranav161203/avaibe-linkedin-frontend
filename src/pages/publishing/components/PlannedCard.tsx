@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { CalendarClock, CheckCircle2, Copy, ExternalLink, Link2, Pencil, Send, Trash2, Undo2 } from 'lucide-react'
+import { CalendarClock, CheckCircle2, Copy, Crosshair, ExternalLink, Images, Link2, Pencil, Send, Trash2, Undo2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PostRef } from '@/components/common'
@@ -74,7 +74,19 @@ export function PlannedCard({
                 : 'No date planned'}
           </span>
           {p.goal && <Badge variant="secondary">{POST_GOALS.find((g) => g.value === p.goal)?.label}</Badge>}
-          {p.topic && <Badge variant="secondary">{p.topic}</Badge>}
+          {p.target_geos.length > 0 && (
+            <Badge variant="outline" className="max-w-full" title={`Shown in the feed only to followers in ${p.target_geos.map((t) => t.name).join(', ')}`}>
+              <Crosshair />
+              <span className="truncate">
+                {p.target_geos.length === 1 ? `Followers in ${p.target_geos[0].name}` : `Followers in ${p.target_geos.length} countries`}
+              </span>
+            </Badge>
+          )}
+          {p.topic && (
+            <Badge variant="secondary" className="max-w-full" title={p.topic}>
+              <span className="truncate">{p.topic}</span>
+            </Badge>
+          )}
         </div>
         <div className="flex shrink-0 flex-wrap gap-1.5 sm:max-w-[55%] sm:justify-end">
           {p.status !== 'published' && (
@@ -158,8 +170,15 @@ export function PlannedCard({
       )}
 
       <div className="mt-3 flex gap-4">
-        {p.has_image && (
-          <img src={getPlannedImageUrl(p.id, p.approved_at ?? p.id.toString())} alt={p.image_alt ?? ''} className="size-24 shrink-0 rounded-md object-cover ring-1 ring-foreground/10" />
+        {p.images.length > 0 && (
+          <div className="relative size-24 shrink-0">
+            <img src={getPlannedImageUrl(p.id, p.images[0].id)} alt={p.images[0].alt ?? ''} className="size-full rounded-md object-cover ring-1 ring-foreground/10" />
+            {p.images.length > 1 && (
+              <span className="absolute right-1 bottom-1 inline-flex items-center gap-1 rounded-md bg-background/90 px-1.5 text-xs font-medium tabular-nums" title={`${p.images.length} images`}>
+                <Images className="size-3" /> {p.images.length}
+              </span>
+            )}
+          </div>
         )}
         <p className="line-clamp-5 text-sm whitespace-pre-wrap">{p.caption}</p>
       </div>

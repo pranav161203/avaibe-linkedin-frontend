@@ -522,8 +522,10 @@ export interface PlannedPost {
   has_media: boolean
   media_name: string | null
   caption: string
-  has_image: boolean
-  image_alt: string | null
+  /** Image posts: 1 image, or 2 to 20 posted as a multi-image post, in posting order */
+  images: PlannedImage[]
+  /** Targeted post: shown in the feed only to followers in these countries ([] = everyone) */
+  target_geos: { code: string; name: string }[]
   scheduled_at: string | null
   scheduled_at_local: string | null
   scheduled_day_local: string | null
@@ -544,12 +546,22 @@ export interface PlannedPost {
   post_id: number | null
 }
 
+export interface PlannedImage {
+  /** Changes whenever the file does, so its address is safe to cache */
+  id: string
+  alt: string | null
+}
+
+/** One image in the new list sent to the planner: a stored one, or a new file (index into the files sent) */
+export type PlannedImageSlot = { keep: string; alt: string | null } | { new: number; alt: string | null }
+
 export interface PlannedPostInput {
   account_id: number
   format: PlannedFormat
   details: PlannedDetails
   caption: string
-  image_alt: string | null
+  /** LinkedIn geo codes from the page's follower countries ([] = everyone) */
+  target_geos: string[]
   scheduled_at: string | null
   goal: PostGoal
   topic: string | null
@@ -689,6 +701,12 @@ export interface PageAudienceRow {
   value: string
   count: number | null
   pct: number | null
+}
+
+/** The countries a page's followers are in, for targeting a post (from the last LinkedIn sync) */
+export interface TargetCountries {
+  followers: number | null
+  countries: { code: string; name: string; followers: number | null }[]
 }
 
 export interface PageAudienceSnapshot {

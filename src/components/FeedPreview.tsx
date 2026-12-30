@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Globe } from 'lucide-react'
 import type { PlannedDetails, PlannedFormat } from '@/lib/api'
+import { cn } from '@/lib/utils'
 
 /** What LinkedIn shows before "…more": the first lines, up to about 210 characters. */
 function hookPreview(caption: string): string {
@@ -13,15 +14,14 @@ export function FeedPreview({
   caption,
   format,
   details,
-  imageSrc,
-  hasStoredImage = false,
+  images = [],
 }: {
   accountName: string
   caption: string
   format: PlannedFormat
   details: PlannedDetails
-  imageSrc?: string | null
-  hasStoredImage?: boolean
+  /** Image posts: the images' addresses in posting order */
+  images?: string[]
 }) {
   const [expanded, setExpanded] = useState(false)
   const short = hookPreview(caption)
@@ -51,15 +51,7 @@ export function FeedPreview({
           </button>
         )}
       </div>
-      {format === 'image' && (imageSrc || hasStoredImage) && (
-        <div className="border-t bg-muted/40">
-          {imageSrc ? (
-            <img src={imageSrc} alt="" className="max-h-80 w-full object-cover" />
-          ) : (
-            <div className="py-10 text-center text-xs text-muted-foreground">Saved image</div>
-          )}
-        </div>
-      )}
+      {format === 'image' && images.length > 0 && <ImageGrid images={images} />}
       {format === 'carousel' && (
         <div className="border-t bg-muted/40 py-10 text-center text-xs text-muted-foreground">PDF carousel: {details.document_title || 'untitled'}</div>
       )}
@@ -77,6 +69,37 @@ export function FeedPreview({
             ))}
         </div>
       )}
+    </div>
+  )
+}
+
+/** LinkedIn's layout: one image full width; two side by side; three or more as one large image over a row of up to
+ * three, the last showing how many more there are */
+function ImageGrid({ images }: { images: string[] }) {
+  if (images.length === 1) return <img src={images[0]} alt="" className="max-h-80 w-full border-t object-cover" />
+  if (images.length === 2)
+    return (
+      <div className="grid grid-cols-2 gap-0.5 border-t">
+        {images.map((src, i) => (
+          <img key={i} src={src} alt="" className="aspect-square w-full object-cover" />
+        ))}
+      </div>
+    )
+  const row = images.slice(1, 4)
+  const more = images.length - 4
+  return (
+    <div className="space-y-0.5 border-t">
+      <img src={images[0]} alt="" className="aspect-[3/2] w-full object-cover" />
+      <div className={cn('grid gap-0.5', row.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
+        {row.map((src, i) => (
+          <div key={i} className="relative">
+            <img src={src} alt="" className="aspect-square w-full object-cover" />
+            {more > 0 && i === row.length - 1 && (
+              <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-xl font-semibold text-white">+{more}</span>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

@@ -1,16 +1,5 @@
-import { useEffect, useState } from 'react'
 import { ExternalLink, Upload } from 'lucide-react'
 import { getPlannedMediaUrl, type PlannedPost } from '@/lib/api'
-
-export function FilePreview({ file }: { file: File }) {
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    const u = URL.createObjectURL(file)
-    setUrl(u)
-    return () => URL.revokeObjectURL(u)
-  }, [file])
-  return url ? <img src={url} alt="" className="mt-2 max-h-48 rounded-lg ring-1 ring-border" /> : null
-}
 
 export function MediaPicker({
   accept,
