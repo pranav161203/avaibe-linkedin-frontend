@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { FeedPreview } from '@/components/FeedPreview'
 import { useTz } from '@/context/timezone'
 import { getPlannedImageUrl, type PlannedPost } from '@/lib/api'
+import { targetWords } from '@/lib/publishing'
 
 /** Approve a draft: for its planned time (the app posts it then, or a reminder appears), or to post now (the text is
  * copied). `canAuto`: the app can post this one itself. */
@@ -59,7 +60,7 @@ export function ApproveDialog({
             : later
               ? `At ${when} a reminder appears to post it on LinkedIn.`
               : 'The text is copied for you to post on LinkedIn. Then select Mark as posted.'}
-          {!auto && p.target_geos.length > 0 && ` On LinkedIn, set the audience to followers in ${p.target_geos.map((t) => t.name).join(', ')}.`}
+          {!auto && targetWords(p) && ` On LinkedIn, set the audience to ${targetWords(p)}.`}
         </p>
         <DialogFooter className="flex-wrap gap-2">
           <Button variant="ghost" onClick={onClose} disabled={busy}>

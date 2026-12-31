@@ -4,7 +4,7 @@ import {
   createPlannedPost,
   getPostAssistStatus,
   getPostChatStatus,
-  getTargetCountries,
+  getTargets,
   plannedPostAction,
   sendPostChat,
   updatePlannedPost,
@@ -37,10 +37,10 @@ export const useGetPostChatStatus = (accountId: number) => {
   })
 }
 
-export const useGetTargetCountries = (accountId: number) => {
+export const useGetTargets = (accountId: number) => {
   return useQuery({
-    queryKey: ['target-countries', accountId],
-    queryFn: () => getTargetCountries(accountId),
+    queryKey: ['targets', accountId],
+    queryFn: () => getTargets(accountId),
     staleTime: 10 * 60_000,
   })
 }

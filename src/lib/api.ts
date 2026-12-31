@@ -35,7 +35,7 @@ import type {
   PageAudienceSnapshot,
   PageDay,
   PlannedImageSlot,
-  TargetCountries,
+  TargetOptions,
   PlannedPost,
   PlannedPostInput,
   Post,
@@ -271,8 +271,8 @@ export async function deleteCompany(body: { password: string; company_name: stri
   return res.data
 }
 
-export async function getTargetCountries(accountId: number): Promise<TargetCountries> {
-  const res = await axiosAuth.get(API_ENDPOINTS.ACCOUNTS.TARGET_COUNTRIES(accountId))
+export async function getTargets(accountId: number): Promise<TargetOptions> {
+  const res = await axiosAuth.get(API_ENDPOINTS.ACCOUNTS.TARGETS(accountId))
   return res.data
 }
 

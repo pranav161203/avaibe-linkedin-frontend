@@ -42,7 +42,7 @@ const API_ENDPOINTS = {
     /** One page: PUT changes its name and link, DELETE removes it with everything under it */
     ACCOUNT: (accountId: number) => `/accounts/${accountId}`,
     PAGE_AUDIENCE: (accountId: number) => `/accounts/${accountId}/page-audience`,
-    TARGET_COUNTRIES: (accountId: number) => `/accounts/${accountId}/target-countries`,
+    TARGETS: (accountId: number) => `/accounts/${accountId}/targets`,
     GET_PAGE_DAILY: (accountId: number) => `/accounts/${accountId}/page-daily`,
     DOC: (accountId: number, kind: string) => `/accounts/${accountId}/docs/${kind}`,
     /** The page's connection to LinkedIn's API: GET status, DELETE disconnects */

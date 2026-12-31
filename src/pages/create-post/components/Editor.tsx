@@ -12,13 +12,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import { BackButton, PostRef, IconTile } from '@/components/common'
 import { PostingTimeHint } from './PostingTimeHint'
 import { isoToZonedInput, useTz, zoneCity, zonedInputToIso } from '@/context/timezone'
-import { PLANNED_FORMATS, type PlannedDetails, type PlannedFormat, type PlannedPost, type PlannedPostInput, type PostGoal, POST_GOALS } from '@/lib/api'
+import { PLANNED_FORMATS, type PlannedDetails, type PlannedFormat, type PlannedPost, type PlannedPostInput, type PostGoal, POST_GOALS, type TargetField } from '@/lib/api'
 import { PLANNED_FORMAT_LABELS, POST_NOW_FORMATS } from '@/lib/publishing'
 import { PostNowDialog } from '@/components/PostNowDialog'
 import { useCanPostNow, usePublishPlanned } from '@/hooks/linkedin'
 import { cn } from '@/lib/utils'
 import { AiPanel } from './AiPanel'
-import { AudienceField } from './AudienceField'
+import { AudienceField, type Targets } from './AudienceField'
 import { FormatFields } from './FormatFields'
 import { PreviewDialog } from './PreviewDialog'
 import { MAX_CHARS, GOAL_ICON, FORMAT_ICON } from '../constants'
@@ -67,7 +67,10 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [industry, setIndustry] = useState(initial?.industry ?? '')
   const savedImages = (initial?.images ?? []).map((i): ImageSlot => ({ key: i.id, keep: i.id, alt: i.alt ?? '' }))
   const [images, setImages] = useState<ImageSlot[]>(savedImages)
-  const [targets, setTargets] = useState<string[]>((initial?.target_geos ?? []).map((t) => t.code))
+  const [targets, setTargets] = useState<Targets>(() => {
+    const codes = (f: TargetField) => (initial?.[f] ?? []).map((t) => t.code)
+    return { target_geos: codes('target_geos'), target_industries: codes('target_industries'), target_seniorities: codes('target_seniorities') }
+  })
   const imagesChanged = JSON.stringify(images.map((s) => [s.key, s.alt.trim()])) !== JSON.stringify(savedImages.map((s) => [s.key, s.alt.trim()]))
   const [saving, setSaving] = useState<'draft' | 'schedule' | 'post' | null>(null)
   const [confirmPost, setConfirmPost] = useState(false)
@@ -99,7 +102,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
       format: saveFormat,
       details: format === 'poll' ? { ...details, options } : details,
       caption,
-      target_geos: targets,
+      ...targets,
       scheduled_at: scheduled ? zonedInputToIso(scheduled, zone) : null,
       goal,
       topic: topic.trim() || null,

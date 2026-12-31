@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { PostRef } from '@/components/common'
 import { useTz } from '@/context/timezone'
 import { getPlannedImageUrl, type PlannedPost, POST_GOALS } from '@/lib/api'
-import { autoPosting, dueNow, PLANNED_FORMAT_LABELS, POST_NOW_FORMATS } from '@/lib/publishing'
+import { autoPosting, dueNow, PLANNED_FORMAT_LABELS, POST_NOW_FORMATS, targetWords } from '@/lib/publishing'
 import { PostNowDialog } from '@/components/PostNowDialog'
 import { useCanPostNow, usePublishPlanned } from '@/hooks/linkedin'
 import { ApproveDialog } from './ApproveDialog'
@@ -74,12 +74,10 @@ export function PlannedCard({
                 : 'No date planned'}
           </span>
           {p.goal && <Badge variant="secondary">{POST_GOALS.find((g) => g.value === p.goal)?.label}</Badge>}
-          {p.target_geos.length > 0 && (
-            <Badge variant="outline" className="max-w-full" title={`Shown in the feed only to followers in ${p.target_geos.map((t) => t.name).join(', ')}`}>
+          {targetWords(p) && (
+            <Badge variant="outline" className="max-w-full" title={`Shown in the feed only to matching followers: ${targetWords(p)}`}>
               <Crosshair />
-              <span className="truncate">
-                {p.target_geos.length === 1 ? `Followers in ${p.target_geos[0].name}` : `Followers in ${p.target_geos.length} countries`}
-              </span>
+              <span className="truncate">{targetWords(p)}</span>
             </Badge>
           )}
           {p.topic && (

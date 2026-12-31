@@ -525,7 +525,9 @@ export interface PlannedPost {
   /** Image posts: 1 image, or 2 to 20 posted as a multi-image post, in posting order */
   images: PlannedImage[]
   /** Targeted post: shown in the feed only to followers in these countries ([] = everyone) */
-  target_geos: { code: string; name: string }[]
+  target_geos: PlannedTarget[]
+  target_industries: PlannedTarget[]
+  target_seniorities: PlannedTarget[]
   scheduled_at: string | null
   scheduled_at_local: string | null
   scheduled_day_local: string | null
@@ -562,6 +564,8 @@ export interface PlannedPostInput {
   caption: string
   /** LinkedIn geo codes from the page's follower countries ([] = everyone) */
   target_geos: string[]
+  target_industries: string[]
+  target_seniorities: string[]
   scheduled_at: string | null
   goal: PostGoal
   topic: string | null
@@ -703,10 +707,24 @@ export interface PageAudienceRow {
   pct: number | null
 }
 
-/** The countries a page's followers are in, for targeting a post (from the last LinkedIn sync) */
-export interface TargetCountries {
+/** One chosen target of a planned post: a LinkedIn id and its name */
+export interface PlannedTarget {
+  code: string
+  name: string
+}
+
+export type TargetField = 'target_geos' | 'target_industries' | 'target_seniorities'
+
+/** The page's followers by country, industry and seniority, for targeting a post (from the last LinkedIn sync) */
+export interface TargetOptions {
   followers: number | null
-  countries: { code: string; name: string; followers: number | null }[]
+  geos: TargetOption[]
+  industries: TargetOption[]
+  seniorities: TargetOption[]
+}
+
+export interface TargetOption extends PlannedTarget {
+  followers: number | null
 }
 
 export interface PageAudienceSnapshot {
