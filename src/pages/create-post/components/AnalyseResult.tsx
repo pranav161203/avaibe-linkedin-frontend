@@ -1,4 +1,5 @@
-import { CalendarClock, Check, Clock, ImagePlus, TriangleAlert, Type } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, CalendarClock, Check, Clock, ImagePlus, Lightbulb, TriangleAlert, Type } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTz, zoneCity } from '@/context/timezone'
 import type { PlannedFormat, PostAssistResult } from '@/lib/api'
@@ -35,7 +36,8 @@ function Notes({ items, checks }: { items: string[]; checks?: boolean }) {
   )
 }
 
-/** The AI's review of a draft: what to check first, then each part that was reviewed */
+/** The AI's review of a draft: real risks first (the only warning), then each part that was reviewed, then optional tips
+ * shown as a plain part, not a warning. Runs saved before tips existed have none. */
 export function AnalyseResult({
   result: r,
   format,
@@ -130,6 +132,15 @@ export function AnalyseResult({
               ))}
             </ul>
             <Notes items={r.poll.notes} />
+          </Section>
+        )}
+
+        {(r.tips ?? []).length > 0 && (
+          <Section icon={Lightbulb} title="Make it stronger">
+            <Notes items={r.tips ?? []} />
+            <Link to="/settings?tab=brand" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+              Add proof points and facts in Brand & audience <ArrowRight className="size-3.5" />
+            </Link>
           </Section>
         )}
       </div>

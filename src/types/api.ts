@@ -921,7 +921,10 @@ export interface PostAssistResult {
   visual: { notes: string[]; prompt: VisualPrompt | null; slide_prompts: CarouselPrompts | null } | null
   timing: { verdict: string; suggestions: string[]; suggested_time: string | null } | null
   poll: { question: string; options: string[]; notes: string[] } | null
+  /** Real risks in the draft: shown as the "Check before posting" warning */
   cautions: string[]
+  /** Optional improvements (e.g. missing proof points): shown as a plain part, never as a warning. Missing on older runs */
+  tips?: string[]
 }
 
 export interface PostAssistRun {
