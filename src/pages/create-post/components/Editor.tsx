@@ -53,6 +53,9 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [details, setDetails] = useState<PlannedDetails>(initial?.details ?? (linkParam && /^https?:\/\//.test(linkParam) ? { link: linkParam } : {}))
   const setDetail = <K extends keyof PlannedDetails>(k: K, v: PlannedDetails[K]) => setDetails((d) => ({ ...d, [k]: v }))
   const [media, setMedia] = useState<File | null>(null)
+  // Carousel → Images: saved and posted as a multi-image post (LinkedIn has no image carousel for company posts)
+  const [carouselImages, setCarouselImages] = useState(false)
+  const saveFormat: PlannedFormat = format === 'carousel' && carouselImages ? 'image' : format
 
   const [caption, setCaption] = useState(initial?.caption ?? start.caption ?? '')
   const newAt = params.get('new_at')
@@ -69,7 +72,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [saving, setSaving] = useState<'draft' | 'schedule' | 'post' | null>(null)
   const [confirmPost, setConfirmPost] = useState(false)
   const publish = usePublishPlanned(accountId)
-  const postNow = useCanPostNow(accountId) && POST_NOW_FORMATS.includes(format)
+  const postNow = useCanPostNow(accountId) && POST_NOW_FORMATS.includes(saveFormat)
   // Scheduled posting: on by default when the app can post it and the time is ahead
   const [autoOn, setAutoOn] = useState(true)
   const ahead = !!scheduled && new Date(zonedInputToIso(scheduled, zone)).getTime() > Date.now()
@@ -89,11 +92,11 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
     const options = (details.options ?? []).map((o) => o.trim()).filter(Boolean)
     if (format === 'poll' && (!details.question?.trim() || options.length < 2)) return toast.error('A poll needs a question and at least 2 options')
     if (mode === 'schedule' && !scheduled) return toast.error('Select a date and time')
-    if (mode === 'post' && format === 'image' && images.length === 0) return toast.error('Add an image first')
+    if (mode === 'post' && saveFormat === 'image' && images.length === 0) return toast.error('Add an image first')
     if (mode === 'post' && format === 'article' && !details.link?.trim()) return toast.error('Add the link first')
     const body: PlannedPostInput = {
       account_id: accountId,
-      format,
+      format: saveFormat,
       details: format === 'poll' ? { ...details, options } : details,
       caption,
       target_geos: targets,
@@ -255,6 +258,8 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
               initial={initial}
               images={images}
               setImages={setImages}
+              carouselImages={carouselImages}
+              setCarouselImages={setCarouselImages}
             />
 
             <AudienceField accountId={accountId} value={targets} onChange={setTargets} initial={initial} />
@@ -312,9 +317,9 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
 
         <AiPanel
           accountId={accountId}
-          visual={visualFor(format, { images, media, initial })}
+          visual={visualFor(saveFormat, { images, media, initial })}
           ask={params.get('ask') ?? undefined}
-          draft={{ format, caption, topic, industry, goal, scheduledAt: scheduled ? zonedInputToIso(scheduled, zone) : null, details }}
+          draft={{ format: saveFormat, caption, topic, industry, goal, scheduledAt: scheduled ? zonedInputToIso(scheduled, zone) : null, details }}
           onUsePoll={(question, options) => {
             const before = details
             setDetails((d) => ({ ...d, question, options }))
@@ -336,7 +341,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
         onClose={() => setPreview(false)}
         accountName={accountName}
         caption={caption}
-        format={format}
+        format={saveFormat}
         details={details}
         images={images}
         postId={initial?.id}

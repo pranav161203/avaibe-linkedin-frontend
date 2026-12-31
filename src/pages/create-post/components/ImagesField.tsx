@@ -25,7 +25,18 @@ export function useSlotUrl(slot: ImageSlot, postId?: number) {
 let nextKey = 0
 
 /** Image posts: 1 image, or 2 to 20 posted as a multi-image post. Order is the posting order (drag or arrows). */
-export function ImagesField({ postId, images, setImages }: { postId?: number; images: ImageSlot[]; setImages: (f: (s: ImageSlot[]) => ImageSlot[]) => void }) {
+export function ImagesField({
+  postId,
+  images,
+  setImages,
+  showLabel = true,
+}: {
+  postId?: number
+  images: ImageSlot[]
+  setImages: (f: (s: ImageSlot[]) => ImageSlot[]) => void
+  /** Off when the field sits under another heading (Carousel → Images) */
+  showLabel?: boolean
+}) {
   const [dragging, setDragging] = useState<number | null>(null)
   const room = MAX_IMAGES - images.length
 
@@ -49,7 +60,7 @@ export function ImagesField({ postId, images, setImages }: { postId?: number; im
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <Label className="font-semibold">Images</Label>
+        {showLabel && <Label className="font-semibold">Images</Label>}
         {images.length > 0 && (
           <span className="text-xs text-muted-foreground tabular-nums">
             {images.length > 1 ? 'Multi-image post · ' : ''}
