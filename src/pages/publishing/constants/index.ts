@@ -14,7 +14,8 @@ export const DUE_BADGE = { label: 'Due: post on LinkedIn', cls: 'bg-warn/15 text
 export const SCHEDULED_BADGE = { label: 'Scheduled', cls: 'bg-info/10 text-info-fg border-info/30' }
 
 export const STATUS_FILTERS: { value: string; label: string; test: (p: PlannedPost) => boolean }[] = [
-  { value: 'all', label: 'All', test: () => true },
+  // The default: what still has to go out. Posted ones are kept apart so the queue stays short
+  { value: 'all', label: 'To post', test: (p) => p.status !== 'published' },
   { value: 'action', label: 'Needs action', test: needsAction },
   { value: 'draft', label: 'Drafts', test: (p) => p.status === 'draft' },
   { value: 'due', label: 'Due to post', test: dueNow },

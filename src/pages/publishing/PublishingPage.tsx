@@ -20,7 +20,10 @@ export function PublishingPage() {
   const setFilter = (key: 'format' | 'status', v: string) =>
     setParams((p) => { p.delete('tab'); if (v === 'all') p.delete(key); else p.set(key, v); return p }, { replace: true })
   const all = planned ?? []
-  const shown = all.filter((p) => (tab === 'all' || p.format === tab) && STATUS_FILTERS.find((f) => f.value === status)!.test(p))
+  const inStatus = all.filter(STATUS_FILTERS.find((f) => f.value === status)!.test)
+  const shown = inStatus.filter((p) => tab === 'all' || p.format === tab)
+  // Posted: newest first
+  if (status === 'published') shown.sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? ''))
   const waitingIn = (f: PlannedFormat | 'all') => all.filter((p) => (f === 'all' || p.format === f) && needsAction(p)).length
   const navigate = useNavigate()
   useEffect(() => {
@@ -43,11 +46,11 @@ export function PublishingPage() {
           value={tab}
           onChange={(v) => setFilter('format', v)}
           options={[
-            { value: 'all', label: 'All', count: all.length },
+            { value: 'all', label: 'All', count: inStatus.length },
             ...PLANNED_FORMATS.map((f) => ({
               value: f,
               label: PLANNED_FORMAT_LABELS[f],
-              count: all.filter((p) => p.format === f).length,
+              count: inStatus.filter((p) => p.format === f).length,
               countInList: false,
               dot: waitingIn(f) > 0,
               dotLabel: `${waitingIn(f)} waiting for someone`,
@@ -80,7 +83,7 @@ export function PublishingPage() {
           </button>
         )}
         <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-          {shown.length} of {all.length} post{all.length === 1 ? '' : 's'}
+          {shown.length} post{shown.length === 1 ? '' : 's'}
         </span>
       </div>
 
@@ -88,9 +91,9 @@ export function PublishingPage() {
         <Skeleton className="h-48" />
       ) : !shown.length ? (
         <EmptyState>
-          {all.length && (tab !== 'all' || status !== 'all')
+          {tab !== 'all' || status !== 'all'
             ? 'No posts match these filters.'
-            : 'No posts in the queue. Create a post or plan one from the Calendar.'}
+            : 'Nothing waiting to post. Create a post or plan one from the Calendar.'}
         </EmptyState>
       ) : (
         <div className="space-y-3">
