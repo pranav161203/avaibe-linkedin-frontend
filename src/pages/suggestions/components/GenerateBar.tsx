@@ -9,7 +9,6 @@ import { useAuth } from '@/context/auth'
 import { useTz } from '@/context/timezone'
 import { aiLeft, leftText } from '@/lib/ai-left'
 import type { IdeasState } from '@/lib/api'
-import { cn } from '@/lib/utils'
 import { useGenerateIdeas } from '@/pages/suggestions/queries'
 import { useRunFinished } from '../hooks/useRunFinished'
 
@@ -18,7 +17,6 @@ export function GenerateBar({ accountId, state }: { accountId: number; state: Id
   const tz = useTz()
   const generate = useGenerateIdeas(accountId)
   const [focus, setFocus] = useState('')
-  const [readMore, setReadMore] = useState(false)
   const ideasReady = useCallback(() => {
     const n = state?.latest?.result?.ideas.length ?? 0
     return `${n} new ${n === 1 ? 'idea' : 'ideas'} added to your suggestions`
@@ -41,7 +39,6 @@ export function GenerateBar({ accountId, state }: { accountId: number; state: Id
   const quota = aiLeft(state.daily_limit, state.runs_today, state.service_left)
   const left = quota.left
   const busy = generate.isPending || state.running
-  const situation = latest?.result?.situation
   const submit = (e: FormEvent) => {
     e.preventDefault()
     generate.mutate(focus.trim() || null, { onError: (err) => toast.error(err.message) })
@@ -73,18 +70,6 @@ export function GenerateBar({ accountId, state }: { accountId: number; state: Id
         <p className="flex items-start gap-1.5 text-sm text-bad-fg">
           <CircleAlert className="mt-0.5 size-4 shrink-0" /> {state.error}
         </p>
-      )}
-
-      {situation && (
-        <div className="flex gap-3 border-t border-border/60 pt-3">
-          <AiMark />
-          <p className="min-w-0 text-sm">
-            <span className={cn(!readMore && 'line-clamp-2')}>{situation}</span>
-            <button type="button" onClick={() => setReadMore((v) => !v)} className="text-xs font-medium text-muted-foreground underline-offset-2 hover:underline">
-              {readMore ? 'Less' : 'More'}
-            </button>
-          </p>
-        </div>
       )}
 
       {(latest || auth.can('admin')) && (

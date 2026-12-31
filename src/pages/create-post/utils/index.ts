@@ -1,34 +1,35 @@
 import { toast } from 'sonner'
 import { getPlannedImageUrl, getPlannedMediaUrl, type PlannedFormat, type PlannedPost, type ChatTurn } from '@/lib/api'
 import { fetchAsFile } from '@/lib/attachment'
-import type { Visual } from '../types'
+import type { ImageSlot, Visual } from '../types'
 
 export function visualFor(
   format: PlannedFormat,
   {
-    file,
+    images,
     media,
-    removeImage,
     initial,
   }: {
-    file: File | null
+    images: ImageSlot[]
     media: File | null
-    removeImage: boolean
     initial?: PlannedPost
   },
 ): Visual {
-  if (format === 'image') {
+  // Image posts: the AI looks at the first image, the one people see first
+  const first = images[0]
+  if (format === 'image' && first) {
+    const file = first.file
     if (file)
       return {
-        key: `new:${file.name}:${file.size}`,
+        key: `new:${first.key}`,
         name: file.name,
         kind: 'image',
         load: async () => file,
       }
-    if (initial?.has_image && !removeImage) {
-      const url = getPlannedImageUrl(initial.id, initial.approved_at ?? 'x')
+    if (first.keep && initial) {
+      const url = getPlannedImageUrl(initial.id, first.keep)
       return {
-        key: `saved-image:${initial.id}`,
+        key: `saved-image:${first.keep}`,
         name: 'the saved image',
         kind: 'image',
         load: () => fetchAsFile(url, 'image.jpg'),

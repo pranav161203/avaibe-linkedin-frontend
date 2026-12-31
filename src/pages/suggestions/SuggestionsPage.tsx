@@ -5,14 +5,15 @@ import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/common'
 import { AreaPage } from './components/AreaPage'
 import { TrackingPanel } from './components/TrackingPanel'
-import { TrendsPanel } from './components/TrendsPanel'
+import { TrendingNow, TrendsPanel } from './components/TrendsPanel'
 
 /** The chips on the one Suggestions page: each is a set of areas */
 const FILTERS: { id: string; label: string; areas: AreaId[] }[] = [
   { id: 'all', label: 'All', areas: COMBINED },
   { id: 'content', label: 'Content', areas: ['content'] },
+  { id: 'posting', label: 'Posting', areas: ['strategy'] },
   { id: 'brand', label: 'Brand', areas: ['brand'] },
-  { id: 'leads', label: 'Leads & sales', areas: ['leads', 'sales'] },
+  { id: 'leads', label: 'Leads', areas: ['leads', 'sales'] },
 ]
 /** The last chip: the record of implemented and not-implemented suggestions, not a set of areas */
 const TRACKING = 'tracking'
@@ -87,7 +88,7 @@ function CombinedSuggestions() {
   if (tracking && account)
     return (
       <div className="mx-auto max-w-page space-y-5">
-        <PageHeader eyebrow="Content" title="Suggestions" description="Which suggestions were implemented, and whether they worked." />
+        <PageHeader eyebrow="Content" title="Suggestions" description="Which suggestions were done, and whether they worked." />
         {chips}
         <TrackingPanel accountId={account.id} />
       </div>
@@ -99,9 +100,9 @@ function CombinedSuggestions() {
       areas={current.areas}
       eyebrow="Content"
       title="Suggestions"
-      description="Recommended actions for content, brand, and lead conversion."
+      description="Next posts to publish, posting advice, brand ideas and lead follow-ups."
       filter={chips}
-      above={current.id === 'brand' && account ? <TrendsPanel accountId={account.id} /> : undefined}
+      above={account && current.id === 'brand' ? <TrendsPanel accountId={account.id} /> : account && current.id === 'all' ? <TrendingNow accountId={account.id} /> : undefined}
       showArea={current.id === 'all'}
       empty={current.id === 'all' ? 'No suggestions available. New suggestions appear as post data is added or ideas are generated.' : undefined}
     />

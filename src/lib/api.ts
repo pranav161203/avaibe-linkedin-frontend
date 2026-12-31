@@ -34,6 +34,8 @@ import type {
   Overview,
   PageAudienceSnapshot,
   PageDay,
+  PlannedImageSlot,
+  TargetCountries,
   PlannedPost,
   PlannedPostInput,
   Post,
@@ -266,6 +268,11 @@ export async function removePage(id: number): Promise<void> {
 /** The owner deletes the company and all its data, and keeps their own account */
 export async function deleteCompany(body: { password: string; company_name: string }): Promise<{ company_deleted: string; members_removed: number }> {
   const res = await axiosAuth.post(API_ENDPOINTS.COMPANY.DELETE, body)
+  return res.data
+}
+
+export async function getTargetCountries(accountId: number): Promise<TargetCountries> {
+  const res = await axiosAuth.get(API_ENDPOINTS.ACCOUNTS.TARGET_COUNTRIES(accountId))
   return res.data
 }
 
@@ -526,6 +533,11 @@ export async function saveDecision(body: {
   return res.data
 }
 
+export async function checkSuggestions(body: { account_id: number; items: { key: string; title: string; area: string }[] }): Promise<{ moved: number }> {
+  const res = await axiosAuth.post(API_ENDPOINTS.SUGGESTIONS.CHECK, body)
+  return res.data
+}
+
 export async function getSuggestionRecords(accountId: number): Promise<SuggestionRecord[]> {
   const res = await axiosAuth.get(API_ENDPOINTS.SUGGESTIONS.RECORDS, { params: { account_id: accountId } })
   return res.data
@@ -639,13 +651,12 @@ export async function markPlannedPosted({ id, postUrl }: { id: number; postUrl: 
   return res.data
 }
 
-export async function uploadPlannedImage({ id, file }: { id: number; file: File }): Promise<PlannedPost> {
-  const res = await axiosAuth.post(API_ENDPOINTS.PLANNER.IMAGE(id), fileForm(file))
-  return res.data
-}
-
-export async function removePlannedImage(id: number): Promise<PlannedPost> {
-  const res = await axiosAuth.delete(API_ENDPOINTS.PLANNER.IMAGE(id))
+/** Set an image post's images in one step: `layout` in posting order, `files` the new images it points at */
+export async function setPlannedImages({ id, layout, files }: { id: number; layout: PlannedImageSlot[]; files: File[] }): Promise<PlannedPost> {
+  const form = new FormData()
+  form.append('layout', JSON.stringify(layout))
+  files.forEach((f) => form.append('files', f))
+  const res = await axiosAuth.post(API_ENDPOINTS.PLANNER.IMAGES(id), form)
   return res.data
 }
 
@@ -654,8 +665,8 @@ export async function uploadPlannedMedia({ id, file }: { id: number; file: File 
   return res.data
 }
 
-export function getPlannedImageUrl(id: number, bust?: string): string {
-  return `${BASE_URL}${API_ENDPOINTS.PLANNER.IMAGE(id)}${bust ? `?v=${encodeURIComponent(bust)}` : ''}`
+export function getPlannedImageUrl(id: number, imageId: string): string {
+  return `${BASE_URL}${API_ENDPOINTS.PLANNER.IMAGE(id, imageId)}`
 }
 
 export function getPlannedMediaUrl(id: number): string {

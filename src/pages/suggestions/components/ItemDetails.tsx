@@ -1,10 +1,11 @@
-import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleAlert, Copy, PenLine } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleAlert, Copy, ExternalLink, Newspaper, PenLine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/auth'
-import type { Idea, PostGoal, Suggestion } from '@/lib/api'
+import type { Idea, Suggestion } from '@/lib/api'
+import type { IdeaStart } from '@/hooks/suggestion-items'
 import { cn } from '@/lib/utils'
+import { useOpenIdea } from '../hooks/useOpenIdea'
 
 export function RuleDetails({ s }: { s: Suggestion }) {
   return (
@@ -17,14 +18,9 @@ export function RuleDetails({ s }: { s: Suggestion }) {
   )
 }
 
-export function IdeaDetails({ idea }: { idea: Idea }) {
+export function IdeaDetails({ idea, k, start }: { idea: Idea; k: string; start: IdeaStart }) {
   const auth = useAuth()
-  const navigate = useNavigate()
-  // Opens Create post with the draft filled in; nothing is saved until the team saves or posts it there
-  const openInEditor = () =>
-    navigate(`/create?${new URLSearchParams({ from: 'suggestions', topic: idea.title.slice(0, 200) })}`, {
-      state: { caption: idea.draft_caption, goal: IDEA_GOAL[idea.type] ?? 'engagement' },
-    })
+  const openIdea = useOpenIdea()
 
   const copy = async () => {
     try {
@@ -39,6 +35,22 @@ export function IdeaDetails({ idea }: { idea: Idea }) {
     <div className="space-y-4">
       <p className="text-sm">{idea.what}</p>
       <Facts rows={[['When', idea.when], ['Audience', idea.who], ['What is new', idea.novelty]]} />
+      {!!idea.sources?.length && (
+        <div>
+          <div className={cn(LABEL, 'flex items-center gap-1')}>
+            <Newspaper className="size-3.5" /> In the news
+          </div>
+          <ul className="mt-1 space-y-0.5 text-sm">
+            {idea.sources.map((s) => (
+              <li key={s.url}>
+                <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">
+                  {s.title} <ExternalLink className="size-3 shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Why items={idea.why} />
       <BoostRisk boost={idea.boost} risk={idea.risk} />
       {idea.draft_caption && (
@@ -50,7 +62,7 @@ export function IdeaDetails({ idea }: { idea: Idea }) {
                 <Copy /> Copy
               </Button>
               {auth.can('admin') && (
-                <Button size="xs" onClick={openInEditor}>
+                <Button size="xs" onClick={() => openIdea(idea, k, start)}>
                   <PenLine /> Open in Create post
                 </Button>
               )}
@@ -63,9 +75,6 @@ export function IdeaDetails({ idea }: { idea: Idea }) {
     </div>
   )
 }
-
-/** Leads isn't a post goal: lead and sales ideas count as Sales */
-const IDEA_GOAL: Partial<Record<Idea['type'], PostGoal>> = { leads: 'sales', sales: 'sales', brand: 'brand' }
 
 const LABEL = 'text-xs font-medium text-muted-foreground'
 

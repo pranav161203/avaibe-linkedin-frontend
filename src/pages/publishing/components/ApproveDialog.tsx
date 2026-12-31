@@ -45,7 +45,7 @@ export function ApproveDialog({
           caption={p.caption}
           format={p.format}
           details={p.details ?? {}}
-          imageSrc={p.has_image ? getPlannedImageUrl(p.id, p.approved_at ?? p.id.toString()) : null}
+          images={p.images.map((i) => getPlannedImageUrl(p.id, i.id))}
         />
         {later && canAuto && (
           <label className="flex cursor-pointer items-center gap-2.5 text-sm">
@@ -59,6 +59,7 @@ export function ApproveDialog({
             : later
               ? `At ${when} a reminder appears to post it on LinkedIn.`
               : 'The text is copied for you to post on LinkedIn. Then select Mark as posted.'}
+          {!auto && p.target_geos.length > 0 && ` On LinkedIn, set the audience to followers in ${p.target_geos.map((t) => t.name).join(', ')}.`}
         </p>
         <DialogFooter className="flex-wrap gap-2">
           <Button variant="ghost" onClick={onClose} disabled={busy}>

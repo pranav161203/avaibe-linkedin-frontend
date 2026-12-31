@@ -1,11 +1,11 @@
-import { ImagePlus } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SimpleSelect } from '@/components/common'
-import { getPlannedImageUrl, type PlannedDetails, type PlannedFormat, type PlannedPost } from '@/lib/api'
-import { FilePreview, MediaPicker } from './MediaPicker'
+import { type PlannedDetails, type PlannedFormat, type PlannedPost } from '@/lib/api'
+import { MediaPicker } from './MediaPicker'
+import { ImagesField } from './ImagesField'
+import type { ImageSlot } from '../types'
 import { DURATION_LABELS } from '@/lib/publishing'
 
 export function FormatFields(props: {
@@ -15,43 +15,11 @@ export function FormatFields(props: {
   media: File | null
   setMedia: (f: File | null) => void
   initial?: PlannedPost
-  file: File | null
-  setFile: (f: File | null) => void
-  removeImage: boolean
-  setRemoveImage: (v: boolean) => void
-  imageAlt: string
-  setImageAlt: (v: string) => void
+  images: ImageSlot[]
+  setImages: (f: (s: ImageSlot[]) => ImageSlot[]) => void
 }) {
-  const { format, details, setDetail, media, setMedia, initial, file, setFile, removeImage, setRemoveImage, imageAlt, setImageAlt } = props
-  if (format === 'image') {
-    return (
-      <div>
-        <Label className="mb-2 block font-semibold">Image</Label>
-        {initial?.has_image && !removeImage && !file && (
-          <div className="mb-2 flex items-center gap-3">
-            <img src={getPlannedImageUrl(initial.id, initial.approved_at ?? 'x')} alt="" className="size-16 rounded-lg object-cover" />
-            <Button size="xs" variant="outline" onClick={() => setRemoveImage(true)}>
-              Remove image
-            </Button>
-          </div>
-        )}
-        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed px-3 py-3 text-sm text-muted-foreground hover:bg-muted">
-          <ImagePlus className="size-4" />
-          {file ? file.name : initial?.has_image && !removeImage ? 'Replace image (JPG, PNG or GIF, up to 10 MB)' : 'Add image (JPG, PNG or GIF, up to 10 MB)'}
-          <input type="file" accept="image/jpeg,image/png,image/gif" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        </label>
-        {(file || (initial?.has_image && !removeImage)) && (
-          <Input
-            className="mt-2 h-10 rounded-xl"
-            value={imageAlt}
-            onChange={(e) => setImageAlt(e.target.value)}
-            placeholder="Alt text for screen readers"
-          />
-        )}
-        {file && <FilePreview file={file} />}
-      </div>
-    )
-  }
+  const { format, details, setDetail, media, setMedia, initial, images, setImages } = props
+  if (format === 'image') return <ImagesField postId={initial?.id} images={images} setImages={setImages} />
   if (format === 'carousel') {
     return (
       <div className="space-y-2">

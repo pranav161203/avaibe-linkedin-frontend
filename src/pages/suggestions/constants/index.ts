@@ -1,4 +1,4 @@
-import type { DecisionStatus, Idea, SimilarResult, Suggestion } from '@/lib/api'
+import type { DecisionStatus, Idea, Suggestion } from '@/lib/api'
 
 export const TOP = 3
 
@@ -22,12 +22,6 @@ export const IDEA_TYPE: Record<Idea['type'], string> = {
 
 export const STATUS_LABEL: Record<DecisionStatus, string> = {
   later: 'Later',
-  not_implemented: 'Not implemented',
-  implemented: 'Implemented',
-}
-
-export const VERDICT: Record<NonNullable<SimilarResult['verdict']>, { text: string; cls: string }> = {
-  above: { text: 'above your typical post', cls: 'text-good-fg' },
-  similar: { text: 'about your typical post', cls: 'text-muted-foreground' },
-  below: { text: 'below your typical post', cls: 'text-bad-fg' },
+  not_implemented: 'Removed',
+  implemented: 'Done',
 }

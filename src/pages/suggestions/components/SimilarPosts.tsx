@@ -1,36 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { SimilarResult } from '@/lib/api'
 import { fmtNumber } from '@/lib/format'
-import { cn } from '@/lib/utils'
-import { VERDICT } from '../constants'
-
-export function SimilarLine({ s, baseline }: { s: SimilarResult; baseline: number | null }) {
-  if (s.count === 0) {
-    return (
-      <span className="mt-1 block text-xs text-muted-foreground">
-        New ground: no past posts on {s.topic ? `“${s.topic}”` : 'this topic'} yet.
-      </span>
-    )
-  }
-  const v = s.verdict ? VERDICT[s.verdict] : null
-  return (
-    <span className="mt-1 block text-xs text-muted-foreground">
-      Done before: {s.count} past post{s.count === 1 ? '' : 's'} on “{s.topic}”
-      {s.median_impressions != null && (
-        <>
-          {' '}
-          · median {fmtNumber(s.median_impressions)} impressions
-          {v && baseline != null && (
-            <span className={cn('font-medium', v.cls)}>
-              {' '}
-              ({v.text}, {fmtNumber(baseline)})
-            </span>
-          )}
-        </>
-      )}
-    </span>
-  )
-}
 
 export function SimilarList({ s }: { s: SimilarResult }) {
   if (!s.posts.length) return null

@@ -95,6 +95,7 @@ export function SearchSelect(props: Props) {
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
             autoFocus
+            autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {

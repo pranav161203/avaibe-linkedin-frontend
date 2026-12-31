@@ -18,10 +18,12 @@ import { PostNowDialog } from '@/components/PostNowDialog'
 import { useCanPostNow, usePublishPlanned } from '@/hooks/linkedin'
 import { cn } from '@/lib/utils'
 import { AiPanel } from './AiPanel'
+import { AudienceField } from './AudienceField'
 import { FormatFields } from './FormatFields'
 import { PreviewDialog } from './PreviewDialog'
 import { MAX_CHARS, GOAL_ICON, FORMAT_ICON } from '../constants'
 import { visualFor } from '../utils'
+import type { ImageSlot } from '../types'
 import { useSavePlannedPost } from '@/pages/create-post/queries'
 import { market, topicNames } from '@/lib/market'
 
@@ -30,7 +32,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const navigate = useNavigate()
   const [params] = useSearchParams()
   // A post started elsewhere (an AI idea on Suggestions) can arrive with its text and goal; nothing is saved until Save
-  const start = (useLocation().state ?? {}) as { caption?: string; goal?: PostGoal }
+  const start = (useLocation().state ?? {}) as { caption?: string; goal?: PostGoal; suggestion_key?: string }
   const [zone] = useState(tz.zone)
   const formatParam = params.get('format') as PlannedFormat | null
   // Where the editor was opened from: the back link and "save" return there
@@ -60,9 +62,10 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
   const [goalMissing, setGoalMissing] = useState(false)
   const [topic, setTopic] = useState(initial?.topic ?? params.get('topic')?.slice(0, 200) ?? '')
   const [industry, setIndustry] = useState(initial?.industry ?? '')
-  const [imageAlt, setImageAlt] = useState(initial?.image_alt ?? '')
-  const [file, setFile] = useState<File | null>(null)
-  const [removeImage, setRemoveImage] = useState(false)
+  const savedImages = (initial?.images ?? []).map((i): ImageSlot => ({ key: i.id, keep: i.id, alt: i.alt ?? '' }))
+  const [images, setImages] = useState<ImageSlot[]>(savedImages)
+  const [targets, setTargets] = useState<string[]>((initial?.target_geos ?? []).map((t) => t.code))
+  const imagesChanged = JSON.stringify(images.map((s) => [s.key, s.alt.trim()])) !== JSON.stringify(savedImages.map((s) => [s.key, s.alt.trim()]))
   const [saving, setSaving] = useState<'draft' | 'schedule' | 'post' | null>(null)
   const [confirmPost, setConfirmPost] = useState(false)
   const publish = usePublishPlanned(accountId)
@@ -86,27 +89,27 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
     const options = (details.options ?? []).map((o) => o.trim()).filter(Boolean)
     if (format === 'poll' && (!details.question?.trim() || options.length < 2)) return toast.error('A poll needs a question and at least 2 options')
     if (mode === 'schedule' && !scheduled) return toast.error('Select a date and time')
-    if (mode === 'post' && format === 'image' && !file && (!initial?.has_image || removeImage)) return toast.error('Add the image first')
+    if (mode === 'post' && format === 'image' && images.length === 0) return toast.error('Add an image first')
     if (mode === 'post' && format === 'article' && !details.link?.trim()) return toast.error('Add the link first')
     const body: PlannedPostInput = {
       account_id: accountId,
       format,
       details: format === 'poll' ? { ...details, options } : details,
       caption,
-      image_alt: imageAlt.trim() || null,
+      target_geos: targets,
       scheduled_at: scheduled ? zonedInputToIso(scheduled, zone) : null,
       goal,
       topic: topic.trim() || null,
       industry: industry.trim() || null,
       keywords: [],
+      ...(!initial && start.suggestion_key ? { suggestion_key: start.suggestion_key } : {}),
     }
     setSaving(mode)
     try {
       const saved = await savePost.mutateAsync({
         id: initial?.id,
         body,
-        image: file,
-        removeImage: removeImage && !!initial?.has_image,
+        images: imagesChanged ? images : undefined,
         media,
         approve: mode === 'schedule',
         auto: mode === 'schedule' && auto,
@@ -250,13 +253,11 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
               media={media}
               setMedia={setMedia}
               initial={initial}
-              file={file}
-              setFile={setFile}
-              removeImage={removeImage}
-              setRemoveImage={setRemoveImage}
-              imageAlt={imageAlt}
-              setImageAlt={setImageAlt}
+              images={images}
+              setImages={setImages}
             />
+
+            <AudienceField accountId={accountId} value={targets} onChange={setTargets} initial={initial} />
 
             <div>
               <Label className="mb-2 block font-semibold">Post on ({zoneCity(zone)})</Label>
@@ -311,7 +312,7 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
 
         <AiPanel
           accountId={accountId}
-          visual={visualFor(format, { file, media, removeImage, initial })}
+          visual={visualFor(format, { images, media, initial })}
           ask={params.get('ask') ?? undefined}
           draft={{ format, caption, topic, industry, goal, scheduledAt: scheduled ? zonedInputToIso(scheduled, zone) : null, details }}
           onUsePoll={(question, options) => {
@@ -337,8 +338,8 @@ export function Editor({ accountId, accountName, initial }: { accountId: number;
         caption={caption}
         format={format}
         details={details}
-        image={file}
-        hasStoredImage={!!initial?.has_image && !removeImage}
+        images={images}
+        postId={initial?.id}
       />
     </div>
   )

@@ -46,6 +46,7 @@ export function TagInput({ value, onChange, placeholder, id, max, disabled, layo
   const input = !full && !disabled && (
     <input
       id={id}
+      autoComplete="off"
       value={text}
       onChange={(e) => setText(e.target.value)}
       onKeyDown={onKey}

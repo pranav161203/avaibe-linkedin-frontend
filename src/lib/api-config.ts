@@ -42,6 +42,7 @@ const API_ENDPOINTS = {
     /** One page: PUT changes its name and link, DELETE removes it with everything under it */
     ACCOUNT: (accountId: number) => `/accounts/${accountId}`,
     PAGE_AUDIENCE: (accountId: number) => `/accounts/${accountId}/page-audience`,
+    TARGET_COUNTRIES: (accountId: number) => `/accounts/${accountId}/target-countries`,
     GET_PAGE_DAILY: (accountId: number) => `/accounts/${accountId}/page-daily`,
     DOC: (accountId: number, kind: string) => `/accounts/${accountId}/docs/${kind}`,
     /** The page's connection to LinkedIn's API: GET status, DELETE disconnects */
@@ -85,6 +86,8 @@ const API_ENDPOINTS = {
     DECISIONS: '/suggestions/decisions',
     /** Implemented and not-implemented suggestions, with before / after numbers */
     RECORDS: '/suggestions/records',
+    /** The suggestions on the page now: the app moves the followed or resolved ones to Tracking */
+    CHECK: '/suggestions/check',
     /** The team's verdict on one */
     RECORD: (id: number) => `/suggestions/records/${id}`,
   },
@@ -106,7 +109,8 @@ const API_ENDPOINTS = {
     POST_PLANNED: '/planner',
     PLANNED: (id: number) => `/planner/${id}`,
     POST_ACTION: (id: number, action: string) => `/planner/${id}/${action}`,
-    IMAGE: (id: number) => `/planner/${id}/image`,
+    IMAGES: (id: number) => `/planner/${id}/images`,
+    IMAGE: (id: number, imageId: string) => `/planner/${id}/images/${encodeURIComponent(imageId)}`,
     MEDIA: (id: number) => `/planner/${id}/media`,
     POST_MARK_POSTED: (id: number) => `/planner/${id}/mark-posted`,
     POST_IMPORT: '/planner/import',

@@ -37,7 +37,7 @@ export function AreaPage({ areas, eyebrow = 'Suggestions', title, description, f
   const top = open.slice(0, TOP)
   const rest = open.slice(TOP)
   const restShown = showAll ? rest : rest.slice(0, VISIBLE - TOP)
-  const usesData = areas.includes('content') || areaId === 'data'
+  const usesData = areas.includes('strategy') || areaId === 'data'
   const gaps = areaId === 'data' ? (ideas?.latest?.result?.data_gaps ?? []) : []
 
   if (!account) return null
@@ -101,7 +101,7 @@ export function AreaPage({ areas, eyebrow = 'Suggestions', title, description, f
           {closed.length > 0 && (
             <div>
               <Button size="sm" variant="ghost" onClick={() => setShowClosed((v) => !v)} className="text-muted-foreground">
-                {showClosed ? <ChevronDown /> : <ChevronRight />} Implemented, not implemented &amp; later ({closed.length})
+                {showClosed ? <ChevronDown /> : <ChevronRight />} Done &amp; removed ({closed.length})
               </Button>
               {showClosed && <ItemList items={closed} accountId={account.id} muted showArea={showArea} />}
             </div>

@@ -349,6 +349,11 @@ export interface Idea {
   effort: Level
   measure: { metric: string; period: string; target: string }
   draft_caption: string | null
+  /** Post ideas: the format and topic (older runs don't have them) */
+  format?: PlannedFormat | null
+  topic?: string | null
+  /** The news stories the idea builds on, from the News sources (older runs don't have them) */
+  sources?: { title: string; url: string }[]
 }
 
 export interface IdeasRun {
@@ -420,6 +425,8 @@ export interface SuggestionRecord {
   status: 'implemented' | 'not_implemented'
   decided_at: string
   decided_by: string | null
+  /** What the app saw when it moved the suggestion by itself; empty when someone marked it */
+  how: string
   verdict: Verdict | null
   note: string
   verdict_at: string | null
@@ -515,8 +522,10 @@ export interface PlannedPost {
   has_media: boolean
   media_name: string | null
   caption: string
-  has_image: boolean
-  image_alt: string | null
+  /** Image posts: 1 image, or 2 to 20 posted as a multi-image post, in posting order */
+  images: PlannedImage[]
+  /** Targeted post: shown in the feed only to followers in these countries ([] = everyone) */
+  target_geos: { code: string; name: string }[]
   scheduled_at: string | null
   scheduled_at_local: string | null
   scheduled_day_local: string | null
@@ -537,17 +546,29 @@ export interface PlannedPost {
   post_id: number | null
 }
 
+export interface PlannedImage {
+  /** Changes whenever the file does, so its address is safe to cache */
+  id: string
+  alt: string | null
+}
+
+/** One image in the new list sent to the planner: a stored one, or a new file (index into the files sent) */
+export type PlannedImageSlot = { keep: string; alt: string | null } | { new: number; alt: string | null }
+
 export interface PlannedPostInput {
   account_id: number
   format: PlannedFormat
   details: PlannedDetails
   caption: string
-  image_alt: string | null
+  /** LinkedIn geo codes from the page's follower countries ([] = everyone) */
+  target_geos: string[]
   scheduled_at: string | null
   goal: PostGoal
   topic: string | null
   industry: string | null
   keywords: string[]
+  /** The AI idea the post was started from, so the idea moves to Tracking (new posts only) */
+  suggestion_key?: string
 }
 
 export type PostGoal = 'brand' | 'sales' | 'engagement'
@@ -682,6 +703,12 @@ export interface PageAudienceRow {
   pct: number | null
 }
 
+/** The countries a page's followers are in, for targeting a post (from the last LinkedIn sync) */
+export interface TargetCountries {
+  followers: number | null
+  countries: { code: string; name: string; followers: number | null }[]
+}
+
 export interface PageAudienceSnapshot {
   as_of: string
   audience: 'followers' | 'visitors'
@@ -777,6 +804,14 @@ export interface SuggestionsResult {
   checkpoint?: string
   generated_at?: string
   suggestions: Suggestion[]
+  /** The slot, format and topic that beat the typical post by 10%+: Content's post ideas show the ones they follow */
+  levers?: Levers | null
+}
+
+export interface Levers {
+  slot: { day: string; slot: string; lift: number; posts: number; next_at: string | null } | null
+  format: { format: string; name: string; planned: PlannedFormat | null; lift: number; posts: number } | null
+  topic: { topic: string; lift: number; posts: number } | null
 }
 
 /** Company knowledge base (shared by the workspace): sources split into searchable chunks */
